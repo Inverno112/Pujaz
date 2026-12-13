@@ -3,12 +3,14 @@ import { ConfigError, SCHEMA_PATH, type Config } from './config.js';
 import { createGatewayPubSub } from './core/pubsub.js';
 import { HttpAuctionClient } from './infrastructure/clients/http/auction.http.js';
 import { HttpDeliveryClient } from './infrastructure/clients/http/delivery.http.js';
+import { HttpExchangeRateClient } from './infrastructure/clients/http/exchange.http.js';
 import { HttpItemClient } from './infrastructure/clients/http/item.http.js';
 import { HttpNotificationClient } from './infrastructure/clients/http/notification.http.js';
 import { HttpUserClient } from './infrastructure/clients/http/user.http.js';
 import { HttpWalletClient } from './infrastructure/clients/http/wallet.http.js';
 import { MockAuctionClient } from './infrastructure/clients/mock/auction.mock.js';
 import { MockDeliveryClient } from './infrastructure/clients/mock/delivery.mock.js';
+import { MockExchangeRateClient } from './infrastructure/clients/mock/exchange.mock.js';
 import { MockItemClient } from './infrastructure/clients/mock/item.mock.js';
 import { MockNotificationClient } from './infrastructure/clients/mock/notification.mock.js';
 import { MockUserClient } from './infrastructure/clients/mock/user.mock.js';
@@ -25,6 +27,7 @@ import {
 import { AuthService, TokenService, createAuthResolvers } from './modules/auth/index.js';
 import { CatalogService, createCatalogResolvers, type ItemClient } from './modules/catalog/index.js';
 import { DeliveriesService, createDeliveriesResolvers, type DeliveryClient } from './modules/deliveries/index.js';
+import { ExchangeService, createExchangeResolvers, type ExchangeRateClient } from './modules/exchange/index.js';
 import {
   NotificationsService,
   createNotificationsResolvers,
@@ -34,6 +37,8 @@ import { UsersService, createUsersResolvers, type UserClient } from './modules/u
 import { WalletService, createWalletResolvers, type WalletClient } from './modules/wallet/index.js';
 import { createGateway } from './server.js';
 
+const EXCHANGE_TIMEOUT_MS = 3000;
+
 export interface Clients {
   userClient: UserClient;
   itemClient: ItemClient;
@@ -41,6 +46,8 @@ export interface Clients {
   walletClient: WalletClient;
   deliveryClient: DeliveryClient;
   notificationClient: NotificationClient;
+  // Proveedor externo de tasas de cambio, detrás de su adaptador.
+  exchangeRateClient: ExchangeRateClient;
   // De dónde llegan los avisos de precio: el broker con los MS reales, o el mock de subastas.
   priceEvents: PriceEvents;
 }
@@ -63,6 +70,7 @@ export function buildGateway(config: Config, clients: Clients = createClients(co
   const walletService = new WalletService(clients.walletClient);
   const deliveriesService = new DeliveriesService(clients.deliveryClient);
   const notificationsService = new NotificationsService(clients.notificationClient);
+  const exchangeService = new ExchangeService(clients.exchangeRateClient);
 
   const authResolvers = createAuthResolvers(authService);
   const usersResolvers = createUsersResolvers(usersService);
@@ -71,6 +79,7 @@ export function buildGateway(config: Config, clients: Clients = createClients(co
   const walletResolvers = createWalletResolvers(walletService);
   const deliveriesResolvers = createDeliveriesResolvers(deliveriesService, auctionsResolvers.loadAuctionById);
   const notificationsResolvers = createNotificationsResolvers(notificationsService, auctionsResolvers.loadAuctionById);
+  const exchangeResolvers = createExchangeResolvers(exchangeService);
 
   const yoga = createGateway({
     typeDefs: readFileSync(SCHEMA_PATH, 'utf8'),
@@ -82,6 +91,7 @@ export function buildGateway(config: Config, clients: Clients = createClients(co
         ...walletResolvers.Query,
         ...deliveriesResolvers.Query,
         ...notificationsResolvers.Query,
+        ...exchangeResolvers.Query,
       },
       Mutation: {
         ...authResolvers.Mutation,
@@ -92,7 +102,7 @@ export function buildGateway(config: Config, clients: Clients = createClients(co
       },
       Subscription: { ...auctionsResolvers.Subscription },
       Item: { ...auctionsResolvers.Item },
-      Auction: { ...auctionsResolvers.Auction },
+      Auction: { ...auctionsResolvers.Auction, ...exchangeResolvers.Auction },
       WalletMovement: { ...auctionsResolvers.WalletMovement },
       Delivery: { ...deliveriesResolvers.Delivery },
       Notification: { ...notificationsResolvers.Notification },
@@ -129,6 +139,10 @@ export function createHttpClients(config: Config): Clients {
     walletClient: new HttpWalletClient(billetera),
     deliveryClient: new HttpDeliveryClient(postpuja),
     notificationClient: new HttpNotificationClient(notificaciones),
+    // Servicio externo (sale a internet): espera menos que a los MS internos.
+    exchangeRateClient: new HttpExchangeRateClient(
+      new HttpClient('Tasas de cambio', config.exchangeApiUrl, { timeoutMs: EXCHANGE_TIMEOUT_MS }),
+    ),
     priceEvents: new RabbitPriceEvents(url(config.rabbitmqUrl, 'RABBITMQ_URL')),
   };
 }
@@ -144,6 +158,7 @@ export function createMockClients(): Clients {
     walletClient,
     deliveryClient: new MockDeliveryClient(),
     notificationClient: new MockNotificationClient(),
+    exchangeRateClient: new MockExchangeRateClient(),
     priceEvents,
   };
 }

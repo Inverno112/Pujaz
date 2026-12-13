@@ -28,7 +28,7 @@ const itemsQuery = r'''
 query GetItems($search: String) {
   items(search: $search) {
     id name category images basePrice
-    auction { id currentPrice status endsAt }
+    auction { id currentPrice currentPriceUsd status endsAt }
   }
 }
 ''';
@@ -38,18 +38,19 @@ query GetItem($id: ID!) {
   item(id: $id) {
     id name description category images documents basePrice
     auction {
-      id currentPrice status endsAt
+      id currentPrice currentPriceUsd status endsAt
       winningBid { id amount createdAt bidder { id name } }
       participants { id name }
     }
   }
+  exchangeRate { source updatedAt }
 }
 ''';
 
 const auctionUpdatedSubscription = r'''
 subscription AuctionUpdated($auctionId: ID!) {
   auctionUpdated(auctionId: $auctionId) {
-    id currentPrice status endsAt
+    id currentPrice currentPriceUsd status endsAt
     winningBid { id amount createdAt bidder { id name } }
     participants { id name }
   }

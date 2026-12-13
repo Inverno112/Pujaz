@@ -131,10 +131,13 @@ services:
       MS_POSTPUJA_URL: ${MS_POSTPUJA_URL:-http://pz-postpuja-cl:8000}
       MS_NOTIFICACIONES_URL: ${MS_NOTIFICACIONES_URL:-http://pz-notificaciones-cl:8000}
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@pz-eventos-mq:5672/}
+      # Proveedor externo de tasas de cambio (adaptador de interoperabilidad).
+      EXCHANGE_API_URL: ${EXCHANGE_API_URL:-https://open.er-api.com}
     networks:
     - edge
     - backend
     - eventos
+    - salida-externa
     depends_on:
       pz-catalogo-cl:
         condition: service_healthy
@@ -452,6 +455,10 @@ services:
 networks:
   # Zona pública: lo único que el host ve. Solo el firewall.
   public:
+    driver: bridge
+  # Salida a internet, solo del Gateway, para el proveedor de tasas de cambio.
+  # No publica puertos: desde afuera no se puede entrar por aquí.
+  salida-externa:
     driver: bridge
   # Perímetro: el firewall y los dos proxies inversos. Nadie llega a los proxies sin pasar por el firewall.
   perimetro:

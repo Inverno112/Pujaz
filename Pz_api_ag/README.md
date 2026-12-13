@@ -163,6 +163,51 @@ Todos los errores llegan en `errors[].extensions.code` con **uno de estos 9 valo
 
 ---
 
+## Servicio externo: tasas de cambio (escenario de interoperabilidad)
+
+El Gateway muestra el precio de cada subasta también en dólares (`Auction.currentPriceUsd`), con la tasa de un proveedor externo: [ExchangeRate-API](https://www.exchangerate-api.com), en su endpoint libre y sin clave `GET https://open.er-api.com/v6/latest/COP`.
+
+La integración sigue el patrón **Adapter / Anti-Corruption Layer**, igual que los clientes de los MS:
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Puerto | `src/modules/exchange/exchange.client.ts` | Interfaz en términos de Pujaz: `getRate('COP', 'USD') → { base, quote, rate, updatedAt, source }`. |
+| Adaptador (ACL) | `src/infrastructure/clients/http/exchange.http.ts` | Único archivo que conoce el JSON del proveedor (`result`, `base_code`, `rates`, `time_last_update_unix`). Lo valida y lo traduce; si no sirve, no inventa una tasa. |
+| Mock | `src/infrastructure/clients/mock/exchange.mock.ts` | 1 USD = 4.000 COP, para las pruebas y `USE_MOCKS=true`. |
+| Servicio | `src/modules/exchange/exchange.service.ts` | Convierte y redondea a centavos. Guarda la tasa 10 minutos y hace una sola llamada aunque lleguen muchas consultas a la vez. |
+| Lenguaje publicado | `docs/contrato/schema.graphql` | `Auction.currentPriceUsd` y `Query.exchangeRate`. Es lo único que ven los front-ends. |
+
+**Si el proveedor falla** (caído, sin internet, respuesta mal formada o más de 3 s sin responder), la subasta responde igual: se usa la última tasa conocida y, si nunca hubo una, `currentPriceUsd` y `exchangeRate` llegan en `null`. El Gateway espera 1 minuto antes de volver a intentar y deja el motivo en el log (`tasas de cambio no disponibles`).
+
+**Red.** El Gateway es el único servicio con salida a internet, por la red `salida-externa` de `docker-compose.yml`. Esa red no publica puertos: desde afuera no se puede entrar por ahí.
+
+**Cambiar de proveedor** es escribir otro adaptador que cumpla `ExchangeRateClient` y cambiar una línea en `src/app.ts`. Ni el contrato, ni los front-ends, ni el resto del Gateway cambian.
+
+### Cómo demostrarlo
+
+1. Con el sistema levantado (`docker compose up --build`), consulta la tasa y una subasta desde afuera, como lo haría cualquier cliente:
+
+   ```bash
+   curl -sk https://localhost:8080/graphql -H 'content-type: application/json' \
+     -d '{"query":"{ exchangeRate { rate updatedAt source } items { name auction { currentPrice currentPriceUsd } } }"}'
+   ```
+
+   Respuesta esperada: la tasa de ExchangeRate-API y cada subasta con su precio en pesos y en dólares.
+2. En la app móvil, abre una subasta: debajo del precio aparece «≈ US$ …» y «Tasa de cambio: ExchangeRate-API». Al pujar, el precio en dólares se actualiza en vivo.
+3. Corta la salida a internet del Gateway y reinícialo. La app sigue funcionando y solo desaparece el precio en dólares:
+
+   ```bash
+   RED=$(docker network ls -q --filter name=salida-externa)
+   GATEWAY=$(docker compose ps -q pz-api-ag)
+   docker network disconnect "$RED" "$GATEWAY" && docker compose restart pz-api-ag
+   # Para volver a conectarla:
+   docker network connect "$RED" "$GATEWAY" && docker compose restart pz-api-ag
+   ```
+
+Las pruebas están en `test/unit/exchange.test.ts` (traducción del adaptador, respuestas mal formadas, caché y respaldo) y `test/integration/exchange.test.ts` (GraphQL de punta a punta, proveedor caído y precio en vivo por WebSocket).
+
+---
+
 ## Cómo correrlo
 
 ### Con Docker Compose (la forma oficial)
@@ -214,6 +259,7 @@ npm run dev
 | `USE_MOCKS` | `true`: clientes falsos; `false`: MS reales | No | `false` |
 | `MS_TRANSACCIONAL_URL` | Dirección del MS transaccional | Si `USE_MOCKS=false` | — |
 | `MS_CATALOGO_URL` | Dirección del MS catálogo | Si `USE_MOCKS=false` | — |
+| `EXCHANGE_API_URL` | Proveedor externo de tasas de cambio (solo con `USE_MOCKS=false`) | No | `https://open.er-api.com` |
 | `PORT` | Puerto del Gateway | No | `4000` |
 | `CORS_ORIGIN` | Origen permitido de la SPA | No | `http://localhost:5173` |
 

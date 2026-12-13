@@ -98,6 +98,7 @@ class _AuctionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final auction = item['auction'] as Map<String, dynamic>?;
     final images = item['images'] as List<dynamic>? ?? const [];
+    final usd = approxUsd(auction?['currentPriceUsd']);
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
@@ -135,6 +136,7 @@ class _AuctionCard extends StatelessWidget {
                             .textTheme
                             .titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold)),
+                    if (usd != null) Text(usd),
                     const SizedBox(height: 8),
                     Text(auction == null
                         ? 'Aún sin subasta'

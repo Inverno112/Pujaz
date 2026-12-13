@@ -13,11 +13,14 @@ export interface Config {
   msPostpujaUrl: string | null;
   msNotificacionesUrl: string | null;
   rabbitmqUrl: string | null;
+  // Proveedor externo de tasas de cambio (ExchangeRate-API). Solo se usa con USE_MOCKS=false.
+  exchangeApiUrl: string;
   port: number;
   corsOrigin: string;
 }
 
 const MIN_JWT_SECRET_LENGTH = 32;
+const DEFAULT_EXCHANGE_API_URL = 'https://open.er-api.com';
 
 // Contrato del equipo en docs/contrato/ de la raíz del repositorio. La ruta es relativa al
 // archivo compilado: vale igual desde src/ (tsx) y desde dist/ (build y Docker).
@@ -68,6 +71,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     msPostpujaUrl,
     msNotificacionesUrl,
     rabbitmqUrl,
+    exchangeApiUrl: parseHttpUrl('EXCHANGE_API_URL', env.EXCHANGE_API_URL, DEFAULT_EXCHANGE_API_URL),
     port: parsePort(env.PORT),
     corsOrigin: env.CORS_ORIGIN || 'http://localhost:5173',
   };
@@ -78,6 +82,20 @@ function parseBoolean(name: string, value: string | undefined, fallback: boolean
   if (value === 'true') return true;
   if (value === 'false') return false;
   throw new ConfigError(`${name} debe ser "true" o "false".`);
+}
+
+function parseHttpUrl(name: string, value: string | undefined, fallback: string): string {
+  if (value === undefined || value === '') return fallback;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ConfigError(`${name} no es una URL válida.`);
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new ConfigError(`${name} debe empezar por https:// o http://.`);
+  }
+  return value;
 }
 
 function parsePort(value: string | undefined): number {

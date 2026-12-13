@@ -23,6 +23,8 @@ class AuctionDetailPage extends StatelessWidget {
           if (item == null) return const Scaffold(body: Center(child: Text('Artículo no encontrado.')));
           final images = item['images'] as List<dynamic>? ?? const [];
           final auction = item['auction'] as Map<String, dynamic>?;
+          // Proveedor de la tasa de cambio, para la atribución. null si el Gateway no tiene tasa.
+          final rateSource = (result.data?['exchangeRate'] as Map<String, dynamic>?)?['source'] as String?;
           return AppScaffold(
             title: item['name'] as String,
             body: CustomScrollView(slivers: [
@@ -55,7 +57,7 @@ class AuctionDetailPage extends StatelessWidget {
                       ],
                     ]),
                   ),
-                  if (auction != null) _AuctionPanel(auction: auction),
+                  if (auction != null) _AuctionPanel(auction: auction, rateSource: rateSource),
                 ]),
               ),
             ]),
@@ -65,8 +67,9 @@ class AuctionDetailPage extends StatelessWidget {
 }
 
 class _AuctionPanel extends StatefulWidget {
-  const _AuctionPanel({required this.auction});
+  const _AuctionPanel({required this.auction, this.rateSource});
   final Map<String, dynamic> auction;
+  final String? rateSource;
 
   @override
   State<_AuctionPanel> createState() => _AuctionPanelState();
@@ -132,6 +135,7 @@ class _AuctionPanelState extends State<_AuctionPanel> {
 
   Widget _buildPanel(BuildContext context, Map<String, dynamic> auction) {
     final isOpen = auction['status'] == 'OPEN';
+    final usd = approxUsd(auction['currentPriceUsd']);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -139,6 +143,12 @@ class _AuctionPanelState extends State<_AuctionPanel> {
         const SizedBox(height: 8),
         Text('Precio actual', style: Theme.of(context).textTheme.labelLarge),
         Text(formatCop(auction['currentPrice'] as num), style: Theme.of(context).textTheme.headlineSmall),
+        // Precio en dólares: lo calcula el Gateway con la tasa del proveedor externo y llega también en vivo.
+        if (usd != null) ...[
+          Text(usd, style: Theme.of(context).textTheme.titleMedium),
+          if (widget.rateSource != null)
+            Text('Tasa de cambio: ${widget.rateSource}', style: Theme.of(context).textTheme.bodySmall),
+        ],
         if (auction['endsAt'] != null) Text('Termina: ${formatDate(auction['endsAt'] as String)}'),
         const SizedBox(height: 12),
         Text(_winnerText(auction)),

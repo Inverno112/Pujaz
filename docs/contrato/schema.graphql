@@ -10,6 +10,11 @@
 #   - Entregas (Pz_postpuja_cl): tipo Delivery, query myDeliveries y mutación confirmDelivery.
 #   - Notificaciones (Pz_notificaciones_cl): tipo Notification y query myNotifications.
 #   - No hay códigos de error nuevos.
+#
+# Cambios de la v3.1 (interoperabilidad, adaptador de tasas de cambio):
+#   - Auction.currentPriceUsd y query exchangeRate. Son campos nuevos y opcionales: los
+#     clientes que no los piden no cambian. El Gateway traduce la tasa de un proveedor externo
+#     (ExchangeRate-API); su formato nunca llega a los front-ends.
 
 scalar DateTime
 
@@ -67,6 +72,16 @@ type Auction {
   participants: [Bidder!]! # Quienes han pujado (solo id y nombre)
   endsAt: DateTime!
   status: AuctionStatus!
+  currentPriceUsd: Float # currentPrice en dólares, redondeado a centavos. null si no hay tasa de cambio disponible
+}
+
+# Tasa de cambio que usa el Gateway para currentPriceUsd. Viene de un proveedor externo.
+type ExchangeRate {
+  base: String!          # "COP"
+  quote: String!         # "USD"
+  rate: Float!           # Cuántos quote vale 1 base. Ejemplo: 0.000285 (1 USD ≈ 3.509 COP)
+  updatedAt: DateTime!   # Cuándo publicó el proveedor la tasa
+  source: String!        # Proveedor, para mostrar la atribución
 }
 
 type Wallet {
@@ -159,6 +174,7 @@ type Query {
   wallet: Wallet!                          # Requiere JWT · billetera del usuario autenticado
   myDeliveries: [Delivery!]!               # Requiere JWT · entregas de las subastas que ganó el usuario, de la más reciente a la más antigua
   myNotifications: [Notification!]!        # Requiere JWT · notificaciones del usuario, de la más reciente a la más antigua
+  exchangeRate: ExchangeRate               # Tasa COP → USD vigente (o la última conocida). null si el proveedor nunca respondió
 }
 
 # ---------- Escritura ----------

@@ -44,6 +44,7 @@ describe('loadConfig', () => {
       msPostpujaUrl: MS_URLS.MS_POSTPUJA_URL,
       msNotificacionesUrl: MS_URLS.MS_NOTIFICACIONES_URL,
       rabbitmqUrl: MS_URLS.RABBITMQ_URL,
+      exchangeApiUrl: 'https://open.er-api.com',
       port: 4000,
       corsOrigin: 'http://localhost:5173',
     });
@@ -57,6 +58,13 @@ describe('loadConfig', () => {
 
   it('con USE_MOCKS=true no exige las URL de los MS', () => {
     expect(loadConfig({ JWT_SECRET: VALID_SECRET, USE_MOCKS: 'true' }).useMocks).toBe(true);
+  });
+
+  it('acepta otra URL del proveedor de tasas y rechaza una inválida', () => {
+    const env = { JWT_SECRET: VALID_SECRET, USE_MOCKS: 'true' };
+    expect(loadConfig({ ...env, EXCHANGE_API_URL: 'https://tasas.example.com' }).exchangeApiUrl).toBe('https://tasas.example.com');
+    expect(() => loadConfig({ ...env, EXCHANGE_API_URL: 'open.er-api.com' })).toThrow(/EXCHANGE_API_URL/);
+    expect(() => loadConfig({ ...env, EXCHANGE_API_URL: 'ftp://open.er-api.com' })).toThrow(/EXCHANGE_API_URL/);
   });
 
   it('rechaza USE_MOCKS y PORT inválidos', () => {
