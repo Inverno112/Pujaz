@@ -9,7 +9,7 @@ Esta vista muestra la **estructura de descomposición** de Pujaz desde sus funci
 | Elemento | Qué es en Pujaz |
 |---|---|
 | **Sistema** | Pujaz, la casa de subastas. |
-| **Módulo** | Un área de funciones del sistema. Hay 7. |
+| **Módulo** | Un área de funciones del sistema. Hay 8. |
 | **Submódulo** | Un grupo de funciones relacionadas dentro de un módulo. |
 | **Función** | Algo que el sistema hace o le ofrece al usuario. |
 
@@ -41,8 +41,9 @@ El fuente editable está en [vista-descomposicion-funcional.drawio](vista-descom
 | Catálogo | Las piezas: listado, búsqueda, ficha y publicación. | Pz_catalogo_cl |
 | Postpuja | La entrega de la pieza ganada. | Pz_postpuja_cl |
 | Notificaciones | Los avisos de cada usuario. | Pz_notificaciones_cl |
+| Divisas | El precio de las subastas en dólares, con la tasa de un servicio externo. | Pz_api_ag (módulo `exchange` y su adaptador hacia ExchangeRate-API) |
 
-Pz_web_fe, Pz_movil_fe, Pz_api_ag y los componentes del perímetro no aparecen como módulos: exponen o coordinan estas funciones, pero no tienen funciones de negocio propias.
+Pz_web_fe, Pz_movil_fe y los componentes del perímetro no aparecen como módulos: exponen estas funciones, pero no tienen funciones de negocio propias. Pz_api_ag coordina los demás módulos y, además, implementa el módulo Divisas: es el único componente que habla con el servicio externo de tasas de cambio.
 
 ## Funciones por módulo
 
@@ -73,3 +74,7 @@ Pz_web_fe, Pz_movil_fe, Pz_api_ag y los componentes del perímetro no aparecen c
 ### 7. Notificaciones
 - **Avisos:** bienvenida al registrarse; puja superada; subasta ganada o perdida.
 - **Suelta:** ver mis notificaciones.
+
+### 8. Divisas
+- **Conversión de moneda:** ver el precio de las subastas en dólares (en el listado, en el detalle y en el precio en vivo); consultar la tasa de cambio vigente, con su fecha y su proveedor.
+- La tasa viene de un servicio externo (ExchangeRate-API). Si el servicio no responde, se usa la última tasa conocida y, si nunca hubo una, solo se muestra el precio en pesos.

@@ -81,6 +81,7 @@ El navegador web no es un tier: igual que en la [vista C&C](../cc/vista-cc-broke
 | Orquestación | Lógica de negocio | *allowed-to-use* | Pz_api_ag llama a los microservicios. |
 | Lógica de negocio | Datos | *allowed-to-use* | Cada microservicio usa su propia base y el broker. |
 | Pz_api_ag | Pz_eventos_mq | *allowed-to-use-below* | El gateway recibe `PrecioActualizado` para el precio en vivo. Se salta el tier de Lógica de negocio. |
+| Pz_api_ag | ExchangeRate-API (externo) | *allowed-to-use* | El gateway pide la tasa de cambio COP → USD a un servicio de internet. Ese servicio no es parte de Pujaz, así que no está en ningún tier: en el diagrama aparece con borde discontinuo al lado de Pz_api_ag. |
 | Pz_cierre_cl | Pz_subastas_cl | *allowed-to-use* (componentes vecinos) | El cierre pide a subastas que cierre las vencidas. |
 
 ### Por qué la web y la móvil están en tiers distintos
@@ -207,7 +208,7 @@ El detalle del canal cifrado (escenario de seis partes, táctica y patrón) est�
 | Interfaz | Receptor HTTP | Recibe consultas y mutaciones GraphQL. | Control de sesión; Despacho de operaciones; Traducción de errores |
 | Interfaz | Receptor WebSocket | Mantiene abiertas las suscripciones `auctionUpdated`. | Despacho de operaciones |
 | Interfaz | Control de sesión | Lee el token (encabezado o cookie) y exige sesión en las operaciones protegidas. | Autenticación |
-| Interfaz | Despacho de operaciones | Lleva cada operación GraphQL a su coordinador. | Las seis piezas de Orquestación |
+| Interfaz | Despacho de operaciones | Lleva cada operación GraphQL a su coordinador. | Las siete piezas de Orquestación |
 | Interfaz | Traducción de errores | Todo error sale con un código permitido; la causa solo va al log. | — |
 | Orquestación | Autenticación | Firma el token tras el login o el registro y verifica que el usuario del token siga existiendo. | Clientes de los microservicios |
 | Orquestación | Coordinación de la puja | Reserva en billetera → puja en subastas → libera la reserva si la puja falla; libera la reserva anterior si el usuario sube su propia puja. | Clientes de los microservicios |
@@ -215,13 +216,17 @@ El detalle del canal cifrado (escenario de seis partes, táctica y patrón) est�
 | Orquestación | Composición de consultas | Junta datos de varios servicios en una respuesta (un ítem con su subasta, una entrega con su subasta…) con una sola llamada por servicio. | Clientes de los microservicios |
 | Orquestación | Precio en vivo | Por cada `PrecioActualizado`, relee la subasta y la reparte a los suscriptores. | Clientes de los microservicios; Consumidor de PrecioActualizado |
 | Orquestación | Delegación directa | Pasa la llamada a un solo microservicio, sin combinar nada (perfil, recarga, confirmar entrega). | Clientes de los microservicios |
+| Orquestación | Conversión de moneda | Calcula `currentPriceUsd` de cada subasta y responde `exchangeRate`. Guarda la tasa 10 minutos; si el proveedor falla, usa la última conocida o deja el precio en dólares en `null`. | Cliente de tasas de cambio |
 | Integración | Clientes de los microservicios | Llaman por REST a usuarios, subastas, billetera, catálogo, postpuja y notificaciones. | Validación del contrato; **sale al tier Lógica de negocio** |
 | Integración | Validación del contrato | Revisa que cada respuesta cumpla `rest.md` antes de dejarla pasar. | — |
 | Integración | Consumidor de PrecioActualizado | Cola propia en el broker por cada copia del gateway. | **sale a Pz_eventos_mq** (*below*) |
+| Integración | Cliente de tasas de cambio | Adaptador (*Anti-Corruption Layer*): llama a ExchangeRate-API por HTTPS, valida su respuesta y la traduce al modelo de Pujaz. Es la única pieza que conoce el formato del proveedor. | **sale a ExchangeRate-API** (servicio externo) |
 
 **Recorrido de una puja:** *Receptor HTTP* → *Control de sesión* → *Despacho de operaciones* → *Coordinación de la puja* → *Clientes de los microservicios* → sale a **Pz_usuarios_cl** (nombre del postor), **Pz_billetera_cl** (reserva) y **Pz_subastas_cl** (puja).
 
 **Recorrido del precio en vivo:** el evento entra por *Consumidor de PrecioActualizado* → *Precio en vivo* relee la subasta con *Clientes de los microservicios* → la envía por *Receptor WebSocket* a los suscriptores.
+
+**Recorrido del precio en dólares:** *Receptor HTTP* (o *Receptor WebSocket*, en el precio en vivo) → *Despacho de operaciones* → *Conversión de moneda* → *Cliente de tasas de cambio* → sale a **ExchangeRate-API**, solo si la tasa guardada ya venció.
 
 ### 3.7 Pz_subastas_cl · microservicio
 
@@ -340,3 +345,4 @@ El detalle del canal cifrado (escenario de seis partes, táctica y patrón) est�
 5. **En Pz_api_ag, la pieza *Delegación directa* reúne las operaciones de perfil, billetera, entregas y notificaciones, que solo pasan la llamada a un servicio.** La coordinación de varios servicios está en la autenticación, la puja, la creación de ítems, la composición de consultas y el precio en vivo.
 6. **Pz_waf_fw está hecho con Nginx y reglas propias,** no con ModSecurity y OWASP CRS como propone la [vista C&C](../cc/vista-cc-broker.md). Esta vista describe lo que hay hoy en el código.
 7. **Pz_waf_fw, Pz_web_rp y Pz_movil_rp no tienen código de aplicación:** son configuración de Nginx. Sus piezas se nombran por lo que hace cada bloque de la configuración.
+8. **ExchangeRate-API está fuera de Pujaz.** Es un servicio de internet que Pujaz no controla, así que no pertenece a ningún tier. Solo Pz_api_ag lo usa, por la red `salida-externa` de la [vista de despliegue](../despliegue/vista-despliegue-dasayo.md). La flecha hacia él sale por el costado derecho del componente, y la del consumidor de `PrecioActualizado` hacia Pz_eventos_mq ahora baja por debajo de la layer Integración para no cruzarla.
