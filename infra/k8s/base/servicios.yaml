@@ -70,7 +70,7 @@ kind: Deployment
 metadata:
   name: pz-usuarios-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-usuarios-cl}
   template:
@@ -134,7 +134,7 @@ kind: Deployment
 metadata:
   name: pz-subastas-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-subastas-cl}
   template:
@@ -197,7 +197,7 @@ kind: Deployment
 metadata:
   name: pz-billetera-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-billetera-cl}
   template:
@@ -268,7 +268,7 @@ kind: Deployment
 metadata:
   name: pz-catalogo-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-catalogo-cl}
   template:
@@ -327,7 +327,7 @@ kind: Deployment
 metadata:
   name: pz-postpuja-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-postpuja-cl}
   template:
@@ -387,7 +387,7 @@ kind: Deployment
 metadata:
   name: pz-notificaciones-cl
 spec:
-  replicas: 2
+  # Sin replicas: las decide el HPA (hpa.yaml), entre 2 y 4.
   selector:
     matchLabels: {app: pz-notificaciones-cl}
   template:

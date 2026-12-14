@@ -1,0 +1,93 @@
+# Autoescalado de los 6 servicios de lógica (vista de despliegue): mín. 2, máx. 4 réplicas,
+# CPU al 70 %. Se mide solo el contenedor del servicio: el sidecar pz-latido-sc no cuenta.
+# En GKE metrics-server ya viene; en kind lo instala infra/local.sh.
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-usuarios-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-usuarios-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-usuarios-cl
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-subastas-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-subastas-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-subastas-cl
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-billetera-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-billetera-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-billetera-cl
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-catalogo-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-catalogo-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-catalogo-cl
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-postpuja-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-postpuja-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-postpuja-cl
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pz-notificaciones-cl
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: pz-notificaciones-cl}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pz-notificaciones-cl
+        target: {type: Utilization, averageUtilization: 70}
