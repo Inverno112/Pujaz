@@ -1,6 +1,6 @@
-// Regreso desde Wompi: /billetera/recarga?id=<transacción>. El servidor confirma la recarga con el
-// gateway, que le pregunta a Wompi por la transacción (no se le cree al navegador). Confirmar es
-// idempotente: recargar esta página no acredita dos veces.
+// Regreso desde la pasarela de pagos: /billetera/recarga?ref=<referencia> (Wompi agrega &id=<transacción>).
+// El servidor confirma la recarga con el gateway, que le pregunta a la pasarela por el pago (no se le
+// cree al navegador). Confirmar es idempotente: recargar esta página no acredita dos veces.
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cookies } from 'next/headers'
@@ -15,19 +15,20 @@ export const metadata: Metadata = { title: 'Resultado de la recarga · Pujaz' }
 type Busqueda = PageProps<'/billetera/recarga'>['searchParams']
 
 async function Resultado({ searchParams }: { searchParams: Busqueda }) {
-  const id = (await searchParams).id
-  const transaccion = typeof id === 'string' ? id.trim() : ''
+  const { ref, id } = await searchParams
+  const referencia = typeof ref === 'string' ? ref.trim() : ''
+  const transaccion = typeof id === 'string' && id.trim() ? id.trim() : null
   const token = (await cookies()).get('pujaz_token')?.value
   if (!token) redirect('/login?desde=%2Fbilletera')
 
-  if (!transaccion) {
-    return <Aviso tipo="error" titulo="No llegó el pago">Wompi no devolvió el número de la transacción.</Aviso>
+  if (!referencia) {
+    return <Aviso tipo="error" titulo="No llegó el pago">La pasarela no devolvió la referencia de la recarga.</Aviso>
   }
 
   let resultado: ResultadoRecarga | null = null
   let codigo: string | null = null
   try {
-    resultado = (await consultarGateway(CONFIRM_TOPUP, { transactionId: transaccion }, token)).confirmTopup
+    resultado = (await consultarGateway(CONFIRM_TOPUP, { reference: referencia, transactionId: transaccion }, token)).confirmTopup
   } catch (e) {
     codigo = e instanceof ErrorGateway ? e.codigo : null
   }
@@ -62,7 +63,7 @@ async function Resultado({ searchParams }: { searchParams: Busqueda }) {
   }
   return (
     <Aviso tipo="error" titulo="Pago en proceso">
-      Wompi todavía está procesando el pago de {formatearPrecio(topup.amount)}. Recarga esta página en un momento.
+      La pasarela todavía está procesando el pago de {formatearPrecio(topup.amount)}. Recarga esta página en un momento.
     </Aviso>
   )
 }
@@ -80,7 +81,7 @@ export default function RecargaPage({ searchParams }: PageProps<'/billetera/reca
   return (
     <section className="pagina-angosta">
       <h1>Recarga con tarjeta</h1>
-      <Suspense fallback={<p className="nota">Confirmando el pago con Wompi…</p>}>
+      <Suspense fallback={<p className="nota">Confirmando el pago con la pasarela…</p>}>
         <Resultado searchParams={searchParams} />
       </Suspense>
       <p>

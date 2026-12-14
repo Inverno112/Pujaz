@@ -1,9 +1,10 @@
 'use client'
-// Recarga con tarjeta por la pasarela de pagos Wompi. Pide a la billetera una recarga firmada y
-// manda al usuario al Web Checkout de Wompi; Wompi lo devuelve a /billetera/recarga?id=<transacción>.
+// Recarga con tarjeta por la pasarela de pagos (Rapyd por defecto, Wompi opcional). Pide a la
+// billetera una recarga, que abre el pago en la pasarela, y manda al usuario a esa página; la
+// pasarela lo devuelve a /billetera/recarga?ref=<referencia>.
 import { useState, type FormEvent } from 'react'
 import { useMutation } from '@apollo/client/react'
-import { START_TOPUP, urlCheckout } from '../api/billetera'
+import { START_TOPUP, destinoCheckout } from '../api/billetera'
 import { codigoError } from '../api/errores'
 
 export const MONTO_MINIMO = 1500
@@ -14,7 +15,7 @@ export const navegador = {
   ir: (url: string) => window.location.assign(url),
 }
 
-export function RecargaWompi() {
+export function RecargaPasarela() {
   const [monto, setMonto] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [iniciar, { loading }] = useMutation(START_TOPUP)
@@ -30,7 +31,7 @@ export function RecargaWompi() {
     try {
       const { data } = await iniciar({ variables: { amount: cantidad } })
       if (!data) throw new Error('Sin respuesta')
-      navegador.ir(urlCheckout(data.startTopup, `${window.location.origin}/billetera/recarga`))
+      navegador.ir(destinoCheckout(data.startTopup))
     } catch (e) {
       setError(
         codigoError(e) === 'BAD_USER_INPUT'
@@ -42,9 +43,9 @@ export function RecargaWompi() {
 
   return (
     <form className="formulario pagina-angosta" onSubmit={enviar} aria-label="Recargar con tarjeta">
-      <label htmlFor="monto-wompi">Monto a recargar con tarjeta (COP)</label>
+      <label htmlFor="monto-pasarela">Monto a recargar con tarjeta (COP)</label>
       <input
-        id="monto-wompi"
+        id="monto-pasarela"
         type="number"
         inputMode="numeric"
         min={MONTO_MINIMO}
@@ -55,9 +56,9 @@ export function RecargaWompi() {
         onChange={(evento) => setMonto(evento.target.value)}
       />
       <button type="submit" disabled={loading}>
-        {loading ? 'Abriendo Wompi…' : 'Pagar con Wompi'}
+        {loading ? 'Abriendo la pasarela…' : 'Pagar con tarjeta'}
       </button>
-      <p className="categoria">Pagas en la página de Wompi y vuelves a Pujaz con el resultado.</p>
+      <p className="categoria">Pagas en la página segura de la pasarela de pagos y vuelves a Pujaz con el resultado.</p>
       {error && (
         <p role="alert" className="mensaje-error">
           {error}

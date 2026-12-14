@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useMutation } from '@apollo/client/react'
 import { DEPOSIT, type Billetera, type TipoMovimiento } from '../api/billetera'
 import { codigoError } from '../api/errores'
-import { RecargaWompi } from './RecargaWompi'
+import { RecargaPasarela } from './RecargaPasarela'
 import { formatearFecha, formatearPrecio } from '../utils/formato'
 
 const NOMBRE_MOVIMIENTO: Record<TipoMovimiento, string> = {
@@ -126,7 +126,7 @@ export function BilleteraUsuario({ wallet }: { wallet: Billetera }) {
       </form>
 
       <h2>Recargar con tarjeta</h2>
-      <RecargaWompi />
+      <RecargaPasarela />
 
       <h2>Movimientos</h2>
       {movimientosVisibles.length === 0 ? (

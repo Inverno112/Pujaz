@@ -64,14 +64,11 @@ export const DEPOSIT: TypedDocumentNode<{ deposit: Billetera }, { amount: number
   }
 `
 
-// ---------- Recargas con tarjeta (pasarela de pagos Wompi) ----------
+// ---------- Recargas con tarjeta (pasarela de pagos: Rapyd o Wompi) ----------
 
+// A dónde mandar al usuario para pagar. Las llaves y firmas se quedan en la billetera.
 export interface DatosCheckout {
   reference: string
-  amountInCents: number
-  currency: string
-  publicKey: string
-  signature: string
   checkoutUrl: string
 }
 
@@ -86,18 +83,17 @@ export const START_TOPUP: TypedDocumentNode<{ startTopup: DatosCheckout }, { amo
   mutation StartTopup($amount: Float!) {
     startTopup(amount: $amount) {
       reference
-      amountInCents
-      currency
-      publicKey
-      signature
       checkoutUrl
     }
   }
 `
 
-export const CONFIRM_TOPUP: TypedDocumentNode<{ confirmTopup: ResultadoRecarga }, { transactionId: string }> = gql`
-  mutation ConfirmTopup($transactionId: String!) {
-    confirmTopup(transactionId: $transactionId) {
+export const CONFIRM_TOPUP: TypedDocumentNode<
+  { confirmTopup: ResultadoRecarga },
+  { reference: string; transactionId?: string | null }
+> = gql`
+  mutation ConfirmTopup($reference: String!, $transactionId: String) {
+    confirmTopup(reference: $reference, transactionId: $transactionId) {
       topup {
         reference
         amount
@@ -111,22 +107,19 @@ export const CONFIRM_TOPUP: TypedDocumentNode<{ confirmTopup: ResultadoRecarga }
   }
 `
 
-// Solo se envía al checkout oficial de Wompi.
-const CHECKOUT_WOMPI = 'https://checkout.wompi.co/'
+// Solo se manda al usuario a las páginas de pago oficiales de las pasarelas que usa la billetera.
+const CHECKOUTS_PERMITIDOS = ['sandboxcheckout.rapyd.net', 'checkout.rapyd.net', 'checkout.wompi.co']
 
-// URL del Web Checkout de Wompi (formulario GET con los parámetros firmados por la billetera).
-// Wompi vuelve a `redirectUrl` con ?id=<transacción>.
-export function urlCheckout(datos: DatosCheckout, redirectUrl: string): string {
-  if (!datos.checkoutUrl.startsWith(CHECKOUT_WOMPI)) {
+// Devuelve la URL de pago si es de una pasarela conocida y por https; si no, lanza un error.
+export function destinoCheckout(datos: DatosCheckout): string {
+  let url: URL
+  try {
+    url = new URL(datos.checkoutUrl)
+  } catch {
+    throw new Error('Dirección de checkout inválida.')
+  }
+  if (url.protocol !== 'https:' || !CHECKOUTS_PERMITIDOS.includes(url.hostname)) {
     throw new Error('Dirección de checkout inesperada.')
   }
-  const parametros = new URLSearchParams({
-    'public-key': datos.publicKey,
-    currency: datos.currency,
-    'amount-in-cents': String(datos.amountInCents),
-    reference: datos.reference,
-    'signature:integrity': datos.signature,
-    'redirect-url': redirectUrl,
-  })
-  return `${datos.checkoutUrl}?${parametros.toString()}`
+  return url.toString()
 }
