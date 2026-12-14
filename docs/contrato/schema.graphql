@@ -10,6 +10,11 @@
 #   - Entregas (Pz_postpuja_cl): tipo Delivery, query myDeliveries y mutación confirmDelivery.
 #   - Notificaciones (Pz_notificaciones_cl): tipo Notification y query myNotifications.
 #   - No hay códigos de error nuevos.
+#
+# Cambios de la v3.1 (escenario de interoperabilidad · pasarela de pagos Wompi):
+#   - Recarga con tarjeta: tipos TopupCheckout, Topup y TopupResult; mutaciones startTopup y confirmTopup.
+#   - No hay códigos de error nuevos. Un pago rechazado no es un error: confirmTopup lo devuelve
+#     con status REJECTED y su motivo.
 
 scalar DateTime
 
@@ -89,6 +94,39 @@ type WalletMovement {
   amount: Float!
   auction: Auction       # Subasta relacionada (null en recargas)
   createdAt: DateTime!
+}
+
+# ---------- Recargas con Wompi (v3.1 · las resuelve Pz_billetera_cl) ----------
+
+# Datos para abrir el Web Checkout de Wompi (https://checkout.wompi.co/p/) con un formulario GET.
+# La firma de integridad la calcula la billetera: el secreto nunca llega al front.
+type TopupCheckout {
+  reference: String!     # Referencia única de la recarga (va a Wompi como "reference")
+  amountInCents: Int!    # Monto en centavos ("amount-in-cents")
+  currency: String!      # "COP"
+  publicKey: String!     # Llave pública del comercio ("public-key"), pub_test_... en sandbox
+  signature: String!     # Firma de integridad ("signature:integrity")
+  checkoutUrl: String!   # A dónde enviar el formulario
+}
+
+enum TopupStatus {
+  PENDING    # Falta el pago o Wompi todavía no termina; se puede volver a confirmar
+  APPROVED   # Wompi aprobó el pago y el saldo ya se acreditó, una sola vez
+  REJECTED   # El pago se rechazó o llegó alterado; el saldo no cambió
+}
+
+type Topup {
+  reference: String!
+  amount: Float!          # En pesos
+  status: TopupStatus!
+  reason: String          # Por qué se rechazó; null si no se rechazó
+  transactionId: String   # Transacción de Wompi que la resolvió
+  createdAt: DateTime!
+}
+
+type TopupResult {
+  topup: Topup!
+  wallet: Wallet!         # La billetera después de confirmar
 }
 
 # ---------- Entregas (v3 · viene de Pz_postpuja_cl) ----------
@@ -174,6 +212,15 @@ type Mutation {
   #          INSUFFICIENT_FUNDS (saldo disponible insuficiente), NOT_FOUND
 
   deposit(amount: Float!, promoCode: String!): Wallet!                         # Requiere JWT · Error: BAD_USER_INPUT si amount <= 0 o promoCode es inválido
+
+  startTopup(amount: Float!): TopupCheckout!               # Requiere JWT · recarga con tarjeta (Wompi)
+  # Errores: BAD_USER_INPUT (monto fuera de 1500..20000000 o con centavos),
+  #          INTERNAL (la pasarela no está configurada)
+  confirmTopup(transactionId: String!): TopupResult!       # Requiere JWT · idempotente: acredita una sola vez
+  # transactionId es el parámetro "id" con el que Wompi vuelve a Pujaz. La billetera le pregunta a
+  # Wompi por esa transacción: no le cree al navegador.
+  # Errores: NOT_FOUND (transacción desconocida o de otro usuario), BAD_USER_INPUT (id inválido),
+  #          INTERNAL (Wompi no responde; la recarga sigue PENDING y se puede volver a confirmar)
 
   createItem(input: CreateItemInput!): Item!               # Requiere JWT · Error: BAD_USER_INPUT
 

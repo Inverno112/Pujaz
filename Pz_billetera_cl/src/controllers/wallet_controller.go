@@ -12,6 +12,8 @@ import (
 
 type WalletController struct {
 	service *services.WalletService
+	// Recargas con la pasarela de pagos; nil si no se configuran (por ejemplo, en pruebas).
+	Topups *TopupController
 }
 
 func NewWalletController(service *services.WalletService) *WalletController {
@@ -30,6 +32,10 @@ func (c *WalletController) HandleUsers(w http.ResponseWriter, r *http.Request) {
 	// POST /users/{id}/wallet/deposits
 	if len(parts) == 5 && parts[3] == "wallet" && parts[4] == "deposits" && r.Method == http.MethodPost {
 		c.Deposit(w, r, parts[2])
+		return
+	}
+	// POST /users/{id}/wallet/topups y /users/{id}/wallet/topups/confirm
+	if c.Topups.Handle(w, r, parts) {
 		return
 	}
 	// POST /users/{id}/wallet/reservations

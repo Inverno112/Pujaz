@@ -19,7 +19,7 @@ import (
 
 func setupRouter(t *testing.T) *http.ServeMux {
 	db := getPgDB(t)
-	db.Exec("DROP TABLE IF EXISTS schema_migrations CASCADE; DROP TABLE IF EXISTS wallet_movements CASCADE; DROP TABLE IF EXISTS wallets CASCADE; DROP TABLE IF EXISTS users CASCADE; DROP TABLE IF EXISTS reservations CASCADE;")
+	db.Exec("DROP TABLE IF EXISTS schema_migrations CASCADE; DROP TABLE IF EXISTS wallet_movements CASCADE; DROP TABLE IF EXISTS wallets CASCADE; DROP TABLE IF EXISTS users CASCADE; DROP TABLE IF EXISTS reservations CASCADE; DROP TABLE IF EXISTS topups CASCADE;")
 	driver, _ := postgres.WithInstance(db, &postgres.Config{})
 	m, _ := migrate.NewWithDatabaseInstance("file://migrations", "postgres", driver)
 	_ = m.Down(); m.Up()

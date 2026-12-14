@@ -12,7 +12,7 @@ Estado de cada requisito del enunciado del Prototipo 4 a la fecha (13-dic-2026),
 | Service Discovery | Hecho | — |
 | Cluster | Hecho en local | Falta el despliegue en GCP. |
 | Health Endpoint Monitoring | Hecho | — |
-| Escenario de interoperabilidad | Falta | Propuesta: recarga de la billetera con la pasarela Wompi (sandbox). |
+| Escenario de interoperabilidad | Hecho (falta probar con las llaves del sandbox) | Recarga de la billetera con la pasarela Wompi. Ver [interoperabilidad-wompi.md](interoperabilidad-wompi.md). |
 | Mantener la seguridad del P3 | Hecho | — |
 | Documento con las 4 vistas | A medias | Elegir la opción A o B de C&C y despliegue y ajustarla a lo construido. |
 

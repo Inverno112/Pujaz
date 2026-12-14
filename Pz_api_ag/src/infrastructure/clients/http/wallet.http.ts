@@ -1,5 +1,18 @@
-import type { Reservation, ReservationResult, Wallet, WalletClient } from '../../../modules/wallet/index.js';
-import { parseReservation, parseReservationResult, parseWallet } from '../../http/contract.js';
+import type {
+  Reservation,
+  ReservationResult,
+  TopupCheckout,
+  TopupResult,
+  Wallet,
+  WalletClient,
+} from '../../../modules/wallet/index.js';
+import {
+  parseReservation,
+  parseReservationResult,
+  parseTopupCheckout,
+  parseTopupResult,
+  parseWallet,
+} from '../../http/contract.js';
 import type { HttpClient } from '../../http/http-client.js';
 
 // Pz_billetera_cl, rest.md §2.
@@ -27,6 +40,18 @@ export class HttpWalletClient implements WalletClient {
       `/users/${encodeURIComponent(userId)}/wallet/reservations/${encodeURIComponent(reservationId)}/release`,
       undefined,
       parseReservation,
+    );
+  }
+
+  startTopup(userId: string, amount: number): Promise<TopupCheckout> {
+    return this.http.post(`/users/${encodeURIComponent(userId)}/wallet/topups`, { amount }, parseTopupCheckout);
+  }
+
+  confirmTopup(userId: string, transactionId: string): Promise<TopupResult> {
+    return this.http.post(
+      `/users/${encodeURIComponent(userId)}/wallet/topups/confirm`,
+      { transactionId },
+      parseTopupResult,
     );
   }
 }

@@ -19,6 +19,12 @@ var Submodulos = []comun.Submodulo{
 		{Nombre: "Ver saldo e historial", Metodo: "GET", Patron: "/users/{id}/wallet", Reintento: true},
 		{Nombre: "Recargar con código promocional", Metodo: "POST", Patron: "/users/{id}/wallet/deposits", Reintento: false},
 	}},
+	// Recargas con la pasarela de pagos Wompi. Iniciar crea una recarga: no se repite.
+	// Confirmar es idempotente (acredita una sola vez): se puede repetir en otra réplica.
+	{Nombre: "Recargas con Wompi", Funciones: []comun.Funcion{
+		{Nombre: "Iniciar recarga con Wompi", Metodo: "POST", Patron: "/users/{id}/wallet/topups", Reintento: false},
+		{Nombre: "Confirmar recarga con Wompi", Metodo: "POST", Patron: "/users/{id}/wallet/topups/confirm", Reintento: true},
+	}},
 	{Nombre: "Reservas", Funciones: []comun.Funcion{
 		{Nombre: "Reservar monto al pujar", Metodo: "POST", Patron: "/users/{id}/wallet/reservations", Reintento: false},
 		{Nombre: "Liberar reserva", Metodo: "POST", Patron: "/users/{id}/wallet/reservations/{r}/release", Reintento: true}, // idempotente por contrato

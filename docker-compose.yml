@@ -210,6 +210,7 @@ services:
     - billetera_data:/var/lib/postgresql/data
     - ./Pz_billetera_cl/migrations/000001_init_schema.up.sql:/docker-entrypoint-initdb.d/000001_init_schema.sql:ro
     - ./Pz_billetera_cl/migrations/000002_seed_data.up.sql:/docker-entrypoint-initdb.d/000002_seed_data.sql:ro
+    - ./Pz_billetera_cl/migrations/000003_topups.up.sql:/docker-entrypoint-initdb.d/000003_topups.sql:ro
     networks:
     - datos-billetera
     healthcheck:
@@ -394,10 +395,16 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-pujaz_user}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@pz-billetera-db:5432/${POSTGRES_BILLETERA_DB:-pujaz_billetera}?sslmode=disable
       PORT: '8082'
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@pz-eventos-mq:5672/}
+      # Pasarela de pagos Wompi (escenario de interoperabilidad). Las llaves van en .env, nunca en el repo.
+      WOMPI_API_URL: ${WOMPI_API_URL:-https://sandbox.wompi.co/v1}
+      WOMPI_PUBLIC_KEY: ${WOMPI_PUBLIC_KEY:-}
+      WOMPI_PRIVATE_KEY: ${WOMPI_PRIVATE_KEY:-}
+      WOMPI_INTEGRITY_SECRET: ${WOMPI_INTEGRITY_SECRET:-}
     networks:
     - backend
     - eventos
     - datos-billetera
+    - salida-wompi
     depends_on:
       pz-billetera-db:
         condition: service_healthy
@@ -452,6 +459,10 @@ services:
 networks:
   # Zona pública: lo único que el host ve. Solo el firewall.
   public:
+    driver: bridge
+  # Salida a internet, solo de la billetera, para consultar a Wompi. No publica puertos:
+  # desde afuera no se entra por aquí.
+  salida-wompi:
     driver: bridge
   # Perímetro: el firewall y los dos proxies inversos. Nadie llega a los proxies sin pasar por el firewall.
   perimetro:

@@ -37,7 +37,7 @@ func TestMigrationsUpAndDown(t *testing.T) {
 	db := getPgDB(t)
 	defer db.Close()
 
-	db.Exec("DROP TABLE IF EXISTS schema_migrations CASCADE; DROP TABLE IF EXISTS wallet_movements CASCADE; DROP TABLE IF EXISTS wallets CASCADE; DROP TABLE IF EXISTS users CASCADE; DROP TABLE IF EXISTS reservations CASCADE;")
+	db.Exec("DROP TABLE IF EXISTS schema_migrations CASCADE; DROP TABLE IF EXISTS wallet_movements CASCADE; DROP TABLE IF EXISTS wallets CASCADE; DROP TABLE IF EXISTS users CASCADE; DROP TABLE IF EXISTS reservations CASCADE; DROP TABLE IF EXISTS topups CASCADE;")
 	driver, err := postgres.WithInstance(db, &postgres.Config{})
 	if err != nil {
 		t.Fatalf("Fallo al crear driver Postgres: %v", err)

@@ -151,6 +151,35 @@ Errores: 422 `INSUFFICIENT_FUNDS` (`available` < `amount`), 400 `BAD_USER_INPUT`
 - **Idempotente:** si ya estaba `RELEASED`, responde 200 igual y no crea otro movimiento. Si está `CHARGED`, no la toca y responde 200 con su estado actual.
 - Errores: 404 `NOT_FOUND` (no existe o no es de ese usuario).
 
+**Recargas con la pasarela de pagos Wompi** (escenario de interoperabilidad). La billetera es la única que habla con Wompi; ver [docs/interoperabilidad-wompi.md](../interoperabilidad-wompi.md).
+
+**POST `/users/{userId}/wallet/topups`** — inicia una recarga: la guarda como `PENDING` y devuelve los datos firmados para el Web Checkout.
+
+```json
+// Request
+{ "amount": 50000 }
+// 201
+{ "reference": "pz-7-1a2b3c4d5e6f7a8b", "amountInCents": 5000000, "currency": "COP",
+  "publicKey": "pub_test_...", "signature": "<SHA-256 de referencia + centavos + moneda + secreto de integridad>",
+  "checkoutUrl": "https://checkout.wompi.co/p/" }
+```
+Errores: 400 `BAD_USER_INPUT` (`amount` fuera de 1500..20000000 o con centavos), 404 `NOT_FOUND`, 503 `INTERNAL` (faltan las llaves de Wompi).
+
+**POST `/users/{userId}/wallet/topups/confirm`** — confirma con el id de la transacción con el que Wompi devuelve al usuario. La billetera consulta `GET /v1/transactions/{id}` en Wompi y solo acredita si el estado es `APPROVED`, la referencia es una recarga de ese usuario, el monto y la moneda coinciden y la recarga no se había acreditado.
+
+```json
+// Request
+{ "transactionId": "11004-1718123303-80111" }
+// 200 (también si el pago se rechazó: el resultado va en topup.status y topup.reason)
+{ "topup": { "reference": "pz-7-1a2b3c4d5e6f7a8b", "userId": "7", "amount": 50000.00, "currency": "COP",
+             "status": "APPROVED", "transactionId": "11004-1718123303-80111", "reason": null,
+             "createdAt": "2026-12-13T20:00:00Z", "resolvedAt": "2026-12-13T20:01:00Z" },
+  "wallet": { "userId": "7", "available": 550000.00, "reserved": 0.00, "movements": [] } }
+```
+- `topup.status`: `PENDING` (Wompi no ha terminado; se puede volver a confirmar), `APPROVED` (acreditada, movimiento `DEPOSIT`) o `REJECTED` (declinada, anulada, con error o con el monto alterado; `reason` dice por qué).
+- **Idempotente:** confirmar otra vez no acredita dos veces. Una recarga rechazada solo cambia si llega otra transacción aprobada de la misma referencia (el usuario reintentó el pago).
+- Errores: 400 `BAD_USER_INPUT` (id inválido), 404 `NOT_FOUND` (Wompi no conoce la transacción, o no es una recarga de este usuario), 502 `INTERNAL` (Wompi no responde; la recarga sigue `PENDING`), 503 `INTERNAL` (faltan las llaves).
+
 El cobro al ganador **no tiene endpoint**: lo hace la billetera al recibir `SubastaCerrada` (`eventos.md`, §4).
 
 ---
@@ -373,6 +402,8 @@ Dueño de: las notificaciones de cada usuario. Las crea al recibir `UsuarioRegis
 | `deleteUser` | Pz_usuarios_cl `DELETE /users/{userId}` |
 | `placeBid` | Saga del §3.4: Pz_billetera_cl reservar -> Pz_subastas_cl pujar -> (si falla) Pz_billetera_cl liberar |
 | `deposit` | Pz_billetera_cl `POST /users/{userId}/wallet/deposits` |
+| `startTopup` | Pz_billetera_cl `POST /users/{userId}/wallet/topups` |
+| `confirmTopup` | Pz_billetera_cl `POST /users/{userId}/wallet/topups/confirm` (la billetera consulta a Wompi) |
 | `createItem` | Pz_catalogo_cl `POST /items` -> Pz_subastas_cl `POST /auctions` (si `endsAt` no viene, el Gateway usa una duración por defecto) |
 | `confirmDelivery(id)` | Pz_postpuja_cl `POST /deliveries/{id}/confirm` con `{ "winnerId": userId }` |
 

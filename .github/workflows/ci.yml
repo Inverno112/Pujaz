@@ -28,7 +28,10 @@ jobs:
           assert len(services) in (18, 19), "Se esperan 17 componentes"
           # Segmentación de red (escenario 3): solo "public" sale al host.
           for net, cfg in c["networks"].items():
-              assert net == "public" or cfg.get("internal"), net
+              assert net in ("public", "salida-wompi") or cfg.get("internal"), net
+          # "salida-wompi" solo sale a internet (sin puertos) y solo la usa la billetera.
+          salida = [s for s, x in services.items() if "salida-wompi" in x["networks"]]
+          assert salida == ["pz-billetera-cl"], salida
           for name, service in services.items():
               nets = set(service["networks"])
               # Solo el firewall está en la red pública y publica puertos.

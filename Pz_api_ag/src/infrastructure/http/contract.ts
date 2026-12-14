@@ -11,6 +11,10 @@ import type {
   Reservation,
   ReservationResult,
   ReservationStatus,
+  Topup,
+  TopupCheckout,
+  TopupResult,
+  TopupStatus,
   Wallet,
   WalletMovement,
 } from '../../modules/wallet/index.js';
@@ -177,6 +181,46 @@ export function parseReservationResult(value: unknown): ReservationResult {
   return {
     reservation: parseReservation(field(json, 'reservation', 'ReservationResult')),
     wallet: parseWallet(field(json, 'wallet', 'ReservationResult')),
+  };
+}
+
+const TOPUP_STATUSES: readonly TopupStatus[] = ['PENDING', 'APPROVED', 'REJECTED'];
+
+// rest.md §2 · Topup
+export function parseTopup(value: unknown): Topup {
+  const json = object(value, 'Topup');
+  return {
+    reference: string(json, 'reference', 'Topup'),
+    userId: string(json, 'userId', 'Topup'),
+    amount: number(json, 'amount', 'Topup'),
+    currency: string(json, 'currency', 'Topup'),
+    status: oneOf(json, 'status', TOPUP_STATUSES, 'Topup'),
+    transactionId: nullableString(json, 'transactionId', 'Topup'),
+    reason: nullableString(json, 'reason', 'Topup'),
+    createdAt: string(json, 'createdAt', 'Topup'),
+    resolvedAt: nullableString(json, 'resolvedAt', 'Topup'),
+  };
+}
+
+// rest.md §2 · respuesta de POST /users/{userId}/wallet/topups
+export function parseTopupCheckout(value: unknown): TopupCheckout {
+  const json = object(value, 'TopupCheckout');
+  return {
+    reference: string(json, 'reference', 'TopupCheckout'),
+    amountInCents: number(json, 'amountInCents', 'TopupCheckout'),
+    currency: string(json, 'currency', 'TopupCheckout'),
+    publicKey: string(json, 'publicKey', 'TopupCheckout'),
+    signature: string(json, 'signature', 'TopupCheckout'),
+    checkoutUrl: string(json, 'checkoutUrl', 'TopupCheckout'),
+  };
+}
+
+// rest.md §2 · respuesta de POST /users/{userId}/wallet/topups/confirm
+export function parseTopupResult(value: unknown): TopupResult {
+  const json = object(value, 'TopupResult');
+  return {
+    topup: parseTopup(field(json, 'topup', 'TopupResult')),
+    wallet: parseWallet(field(json, 'wallet', 'TopupResult')),
   };
 }
 
