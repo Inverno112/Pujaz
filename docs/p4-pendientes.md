@@ -125,18 +125,10 @@ Wompi tiene un ambiente sandbox con tarjetas de prueba: `4242 4242 4242 4242` sa
 
 **Por qué consultar y no esperar el webhook:** el webhook `transaction.updated` necesita una URL pública. En local no la hay. En GCP se puede agregar, verificando su firma (SHA-256 de las propiedades + timestamp + secreto de eventos).
 
-**El escenario según Bass:**
-
-| Parte | Pujaz + Wompi |
-|---|---|
-| Fuente | Wompi, sistema externo de pagos (sandbox) |
-| Estímulo | El resultado de una transacción de recarga |
-| Artefacto | `Pz_billetera_cl` y su adaptador de Wompi |
-| Entorno | Operación normal; Wompi se conoce antes de ejecutar |
-| Respuesta | Si es válida y está aprobada, acredita el saldo una sola vez; si está declinada, alterada o repetida, la rechaza y la registra |
-| Medida | 100 % de las aprobadas acreditadas exactamente una vez; 100 % de las declinadas o alteradas rechazadas |
-
-Táctica: *adaptar la interfaz*. El adaptador traduce el modelo de Wompi al de Pujaz: centavos a pesos y estados de Wompi a estados de recarga.
+**Redacción del escenario (por hacer):** debe contarse desde una situación concreta del negocio, no como un intercambio genérico entre sistemas. La idea es esta: un postor quiere recargar su billetera con dinero real, a través de una pasarela de pagos externa, para poder pujar. El escenario tiene que dejar claro:
+- Qué pasa cuando el pago se aprueba: el saldo aparece en la billetera una sola vez y el postor puede pujar con él.
+- Qué pasa cuando el pago se rechaza o llega alterado: el saldo no cambia y el postor sabe por qué.
+- Cómo se mide que se cumple.
 
 **Requisitos:**
 - Una cuenta de comercio en Wompi en modo sandbox, que da las llaves pública, privada, de integridad y de eventos.
