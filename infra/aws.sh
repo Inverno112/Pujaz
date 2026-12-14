@@ -45,7 +45,7 @@ imagenes() {
     echo "== construyendo $n:$TAG"
     local extra=()
     [ "$c" = api_ag ] && extra=(--build-context contrato=./docs/contrato)
-    docker buildx build --platform linux/amd64 --provenance=false "${extra[@]}" \
+    docker buildx build --platform linux/amd64 --provenance=false ${extra[@]+"${extra[@]}"} \
       -t "$reg/$n:$TAG" --push "Pz_$c"
   done
 }
