@@ -229,6 +229,14 @@ spec:
             - {name: DATABASE_URL, value: "postgres://pujaz_user:$(POSTGRES_PASSWORD)@pz-billetera-db:5432/pujaz_billetera?sslmode=disable"}
             - {name: PORT, value: "8082"}
             - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+            # Pasarela de pagos Wompi: las llaves salen del Secret (de .env); si faltan, las recargas responden 503.
+            - {name: WOMPI_API_URL, value: "https://sandbox.wompi.co/v1"}
+            - name: WOMPI_PUBLIC_KEY
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: WOMPI_PUBLIC_KEY, optional: true}}
+            - name: WOMPI_PRIVATE_KEY
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: WOMPI_PRIVATE_KEY, optional: true}}
+            - name: WOMPI_INTEGRITY_SECRET
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: WOMPI_INTEGRITY_SECRET, optional: true}}
           # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
           lifecycle:
             preStop: {sleep: {seconds: 3}}

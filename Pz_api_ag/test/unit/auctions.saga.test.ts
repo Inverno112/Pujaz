@@ -43,6 +43,8 @@ function setup() {
       wallet: { userId: '7', available: 0, reserved: 130000, movements: [] },
     }),
     releaseReservation: vi.fn<WalletClient['releaseReservation']>().mockResolvedValue({ ...RESERVATION, status: 'RELEASED' }),
+    startTopup: vi.fn(),
+    confirmTopup: vi.fn(),
   } satisfies WalletClient;
   const auctions = {
     getAuctionsByItemIds: vi.fn(),

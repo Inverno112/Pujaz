@@ -9,6 +9,11 @@ export function createWalletResolvers(walletService: WalletService) {
     Mutation: {
       deposit: (_parent: unknown, args: { amount: number; promoCode?: string }, ctx: GatewayContext) =>
         walletService.deposit(requireUser(ctx).id, args.amount, args.promoCode),
+      // El usuario sale del token: nadie puede iniciar ni confirmar recargas de otro.
+      startTopup: (_parent: unknown, args: { amount: number }, ctx: GatewayContext) =>
+        walletService.startTopup(requireUser(ctx).id, args.amount),
+      confirmTopup: (_parent: unknown, args: { transactionId: string }, ctx: GatewayContext) =>
+        walletService.confirmTopup(requireUser(ctx).id, args.transactionId),
     },
   };
 }
