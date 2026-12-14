@@ -1,0 +1,14 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+kubeconfig
+
+# Para GCP: variables con datos del proyecto, llaves de cuentas de servicio y
+# archivos que Terraform crea localmente.
+*.tfvars
+*.tfvars.json
+*credentials*.json
+*-key.json
+crash.log
+override.tf
+*_override.tf

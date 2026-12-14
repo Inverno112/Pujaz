@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../base
+
+# Puertos que Terraform publica en el Mac.
+patches:
+  - target: {kind: Service, name: pz-waf-fw}
+    patch: |
+      - {op: add, path: /spec/type, value: NodePort}
+      # Cada nodo atiende solo con su WAF: HAProxy descarta el nodo que no lo tenga.
+      - {op: add, path: /spec/externalTrafficPolicy, value: Local}
+      - {op: add, path: /spec/ports/0/nodePort, value: 30080}
+      - {op: add, path: /spec/ports/1/nodePort, value: 30081}
+
+# Imágenes construidas con Docker Compose y cargadas por Terraform.
+images:
+  - {name: pujaz/pz-waf-fw, newName: pujaz-replicas-pz-waf-fw, newTag: latest}
+  - {name: pujaz/pz-web-fe, newName: pujaz-replicas-pz-web-fe, newTag: latest}
+  - {name: pujaz/pz-api-ag, newName: pujaz-replicas-pz-api-ag, newTag: latest}
+  - {name: pujaz/pz-usuarios-cl, newName: pujaz-replicas-pz-usuarios-cl, newTag: latest}
+  - {name: pujaz/pz-subastas-cl, newName: pujaz-replicas-pz-subastas-cl, newTag: latest}
+  - {name: pujaz/pz-billetera-cl, newName: pujaz-replicas-pz-billetera-cl, newTag: latest}
+  - {name: pujaz/pz-catalogo-cl, newName: pujaz-replicas-pz-catalogo-cl, newTag: latest}
+  - {name: pujaz/pz-postpuja-cl, newName: pujaz-replicas-pz-postpuja-cl, newTag: latest}
+  - {name: pujaz/pz-notificaciones-cl, newName: pujaz-replicas-pz-notificaciones-cl, newTag: latest}
+  - {name: pujaz/pz-cierre-cl, newName: pujaz-replicas-pz-cierre-cl, newTag: latest}
+  - {name: pujaz/pz-balanceador-lb, newName: pujaz-replicas-pz-balanceador-lb, newTag: latest}
+  - {name: pujaz/pz-registro-sd, newName: pujaz-replicas-pz-registro-sd, newTag: latest}
+  - {name: pujaz/pz-latido-sc, newName: pujaz-replicas-pz-latido-sc, newTag: latest}

@@ -53,7 +53,9 @@ func main() {
 	go func() {
 		for {
 			time.Sleep(10 * time.Second)
-			svc.CloseExpiredAuctions(context.Background())
+			if _, err := svc.CloseExpiredAuctions(context.Background()); err != nil {
+				log.Printf("Cierre de subastas pendiente, se reintentará: %v", err)
+			}
 		}
 	}()
 

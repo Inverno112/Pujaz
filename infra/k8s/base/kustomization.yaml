@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pujaz
+
+resources:
+  - espacio.yaml
+  - borde.yaml
+  - servicios.yaml
+  - distribucion.yaml
+  - datos.yaml
+
+# Se reutilizan los mismos archivos que usa Docker Compose, sin copiarlos.
+configMapGenerator:
+  - name: web-rp
+    files: [default.conf.template=../../../docker/nginx/default.conf.template]
+  - name: movil-rp
+    files: [default.conf.template=../../../docker/nginx/movil.conf.template]
+  - name: usuarios-inicio
+    files:
+      - 000001_init_schema.sql=../../../Pz_usuarios_cl/migrations/000001_init_schema.up.sql
+      - 000002_seed_data.sql=../../../Pz_usuarios_cl/migrations/000002_seed_data.up.sql
+  - name: catalogo-inicio
+    files: [init.js=../../../Pz_catalogo_db/init.js]

@@ -1,0 +1,229 @@
+# Firewall, proxies inversos y front web: dos copias, en los nodos app.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-waf-fw
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-waf-fw}
+  template:
+    metadata:
+      labels: {app: pz-waf-fw}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-waf-fw}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-waf-fw
+          image: pujaz/pz-waf-fw:local
+          imagePullPolicy: IfNotPresent
+          command: [sh, -c]
+          args:
+            # El firewall trae los nombres de Docker; aquí se usa el DNS de Kubernetes.
+            - |
+              sed -i -e 's|resolver 127.0.0.11|resolver kube-dns.kube-system.svc.cluster.local|' \
+                     -e 's|http://\(pz-[a-z-]*\):80|http://\1.pujaz.svc.cluster.local:80|' /etc/nginx/nginx.conf
+              exec nginx -g 'daemon off;'
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+          volumeMounts:
+            - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
+      volumes:
+        - name: tls
+          secret:
+            secretName: pujaz-tls
+            items:
+              - {key: tls.crt, path: server.crt}
+              - {key: tls.key, path: server.key}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-waf-fw
+spec:
+  selector: {app: pz-waf-fw}
+  ports:
+    - {name: p8080, port: 8080, targetPort: 8080}
+    - {name: p8081, port: 8081, targetPort: 8081}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-web-rp
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-web-rp}
+  template:
+    metadata:
+      labels: {app: pz-web-rp}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-web-rp}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-web-rp
+          image: nginx:stable-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 80}]
+          env:
+            - {name: GATEWAY_PORT, value: "4000"}
+            - {name: NGINX_ENVSUBST_FILTER, value: "^GATEWAY_PORT$"}
+          readinessProbe:
+            httpGet: {path: "/healthz", port: 80}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+          volumeMounts:
+            - {name: plantilla, mountPath: /etc/nginx/templates}
+      volumes:
+        - name: plantilla
+          configMap: {name: web-rp}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-web-rp
+spec:
+  selector: {app: pz-web-rp}
+  trafficDistribution: PreferSameNode
+  ports:
+    - {name: p80, port: 80, targetPort: 80}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-movil-rp
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-movil-rp}
+  template:
+    metadata:
+      labels: {app: pz-movil-rp}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-movil-rp}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-movil-rp
+          image: nginx:stable-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 80}]
+          env:
+            - {name: GATEWAY_PORT, value: "4000"}
+            - {name: NGINX_ENVSUBST_FILTER, value: "^GATEWAY_PORT$"}
+          readinessProbe:
+            httpGet: {path: "/healthz", port: 80}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+          volumeMounts:
+            - {name: plantilla, mountPath: /etc/nginx/templates}
+      volumes:
+        - name: plantilla
+          configMap: {name: movil-rp}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-movil-rp
+spec:
+  selector: {app: pz-movil-rp}
+  trafficDistribution: PreferSameNode
+  ports:
+    - {name: p80, port: 80, targetPort: 80}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-web-fe
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-web-fe}
+  template:
+    metadata:
+      labels: {app: pz-web-fe}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-web-fe}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-web-fe
+          image: pujaz/pz-web-fe:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          env:
+            - {name: GATEWAY_URL, value: "http://pz-api-ag:4000/graphql"}
+            - {name: HOSTNAME, value: "0.0.0.0"}
+          readinessProbe:
+            httpGet: {path: "/healthz", port: 3000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-web-fe
+spec:
+  selector: {app: pz-web-fe}
+  trafficDistribution: PreferSameNode
+  ports:
+    - {name: p3000, port: 3000, targetPort: 3000}

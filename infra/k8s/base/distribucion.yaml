@@ -1,0 +1,114 @@
+# Tier Distribución: Pz_registro_sd y Pz_balanceador_lb, dos copias cada uno en los
+# nodos app. Pz_latido_sc va como un contenedor más en el Pod de cada microservicio
+# (servicios.yaml).
+#
+# Service del registro sin IP propia (headless): el DNS devuelve la IP de cada copia,
+# así el latido le avisa a las dos y el balanceador puede preguntarle a la otra.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-registro-sd
+spec:
+  clusterIP: None
+  # Una copia que arranca está "no lista" 15 s (espera de arranque), pero ya debe
+  # recibir latidos para llenar su lista.
+  publishNotReadyAddresses: true
+  selector: {app: pz-registro-sd}
+  ports:
+    - {name: p8500, port: 8500, targetPort: 8500}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-registro-sd
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-registro-sd}
+  template:
+    metadata:
+      labels: {app: pz-registro-sd}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: [pod-template-hash]
+          labelSelector:
+            matchLabels: {app: pz-registro-sd}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-registro-sd
+          image: pujaz/pz-registro-sd:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8500}]
+          env:
+            - {name: PUERTO, value: "8500"}
+            - {name: VENCIMIENTO, value: "15s"}
+            - {name: ESPERA_ARRANQUE, value: "15s"}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8500}
+            periodSeconds: 5
+            timeoutSeconds: 2
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-balanceador-lb
+spec:
+  selector: {app: pz-balanceador-lb}
+  # El gateway y el cierre usan el balanceador de su propio nodo; si falta, el del otro.
+  trafficDistribution: PreferSameNode
+  ports:
+    - {name: p8090, port: 8090, targetPort: 8090}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-balanceador-lb
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-balanceador-lb}
+  template:
+    metadata:
+      labels: {app: pz-balanceador-lb}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: [pod-template-hash]
+          labelSelector:
+            matchLabels: {app: pz-balanceador-lb}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-balanceador-lb
+          image: pujaz/pz-balanceador-lb:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8090}]
+          env:
+            - {name: PUERTO, value: "8090"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+          # Listo solo con la primera lista del registro cargada.
+          readinessProbe:
+            httpGet: {path: "/health", port: 8090}
+            periodSeconds: 2
+            timeoutSeconds: 2
+          lifecycle:
+            preStop: {sleep: {seconds: 3}} # que el Service lo saque antes de cerrar
+          resources:
+            requests: {cpu: 50m, memory: 16Mi}

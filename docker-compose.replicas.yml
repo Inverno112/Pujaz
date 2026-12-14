@@ -1,0 +1,22 @@
+# Simulación de réplicas en local: dos copias de cada servicio con HTTP. Uso:
+#   docker compose -p pujaz-replicas -f docker-compose.yml -f docker-compose.replicas.yml up -d --build
+# El proyecto aparte (-p) usa volúmenes propios y no toca los datos del entorno normal.
+x-dos-copias: &dos-copias
+  deploy:
+    replicas: 2
+
+services:
+  pz-web-fe: *dos-copias
+  pz-api-ag: *dos-copias
+  pz-usuarios-cl: *dos-copias
+  pz-subastas-cl: *dos-copias
+  pz-billetera-cl: *dos-copias
+  pz-catalogo-cl: *dos-copias
+  pz-postpuja-cl: *dos-copias
+  pz-notificaciones-cl: *dos-copias
+
+  # Con un volumen nuevo, el healthcheck (root) puede crear .erlang.cookie antes que RabbitMQ y
+  # dejarlo sin acceso. Como usuario rabbitmq no pasa.
+  pz-eventos-mq:
+    healthcheck:
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "check_running"]

@@ -50,7 +50,6 @@ func main() {
 	userSvc := services.NewUserService(userRepo)
 	userCtrl := controllers.NewUserController(userSvc)
 
-services.InitRabbitMQ(walletSvc)
 	mux := http.NewServeMux()
 	routes.SetupUserRoutes(mux, userCtrl, walletCtrl)
 	routes.SetupHealthRoutes(mux)
