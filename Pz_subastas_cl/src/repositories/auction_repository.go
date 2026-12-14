@@ -109,14 +109,19 @@ func (r *AuctionRepository) GetAuctionByItemID(ctx context.Context, itemID strin
 
 func (r *AuctionRepository) GetAuctionForUpdate(ctx context.Context, tx *sql.Tx, auctionID int) (*models.Auction, error) {
 	var aID int
-	err := tx.QueryRowContext(ctx, "SELECT id FROM auctions WHERE id = $1 FOR UPDATE", auctionID).Scan(&aID)
+	var status string
+	err := tx.QueryRowContext(ctx, "SELECT id, status FROM auctions WHERE id = $1 FOR UPDATE", auctionID).Scan(&aID, &status)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
-	return r.getAuction(ctx, tx, aID)
+	auction, err := r.getAuction(ctx, tx, aID)
+	if err == nil && status == "CERRADA" {
+		auction.Status = "CLOSED"
+	}
+	return auction, err
 }
 
 func (r *AuctionRepository) CreateAuction(ctx context.Context, itemID string, basePrice float64, endsAt time.Time) (*models.Auction, error) {
@@ -220,53 +225,67 @@ type ExpiredAuction struct {
 	Participants []string
 }
 
-func (r *AuctionRepository) GetExpiredOpenAuctions(ctx context.Context) ([]ExpiredAuction, error) {
-	query := `
-		SELECT a.id, a.item_id, a.current_price, 
-		       (SELECT user_id FROM bids b WHERE b.auction_id = a.id ORDER BY amount DESC, created_at ASC LIMIT 1) as winner_id,
-		       (SELECT reservation_id FROM bids b WHERE b.auction_id = a.id ORDER BY amount DESC, created_at ASC LIMIT 1) as res_id
-		FROM auctions a
-		WHERE a.status = 'abierta' AND a.ends_at < NOW()
-	`
-	rows, err := r.db.QueryContext(ctx, query)
+// CloseNextExpired cierra una subasta vencida y llama a publish con sus datos. Devuelve false si no
+// queda ninguna. La fila se bloquea, y SKIP LOCKED hace que otra copia del servicio no tome la misma.
+// Si publish falla se deshace todo, así la subasta sigue abierta en la base y se reintenta después.
+func (r *AuctionRepository) CloseNextExpired(ctx context.Context, publish func(ExpiredAuction) error) (bool, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	defer rows.Close()
+	defer tx.Rollback()
 
-	var result []ExpiredAuction
+	ea := ExpiredAuction{Participants: []string{}}
+	err = tx.QueryRowContext(ctx, `
+		SELECT id, item_id, current_price FROM auctions
+		WHERE status = 'abierta' AND ends_at < NOW()
+		ORDER BY ends_at, id
+		LIMIT 1
+		FOR UPDATE SKIP LOCKED
+	`).Scan(&ea.IDInt, &ea.ItemID, &ea.CurrentPrice)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	var winnerID int
+	var reservationID string
+	err = tx.QueryRowContext(ctx, `
+		SELECT user_id, reservation_id FROM bids WHERE auction_id = $1
+		ORDER BY amount DESC, created_at ASC LIMIT 1
+	`, ea.IDInt).Scan(&winnerID, &reservationID)
+	if err == nil {
+		ea.WinnerID, ea.ReservationID = &winnerID, &reservationID
+	} else if err != sql.ErrNoRows {
+		return false, err
+	}
+
+	rows, err := tx.QueryContext(ctx, "SELECT DISTINCT user_id FROM bids WHERE auction_id = $1", ea.IDInt)
+	if err != nil {
+		return false, err
+	}
 	for rows.Next() {
-		var ea ExpiredAuction
-		var winnerID sql.NullInt64
-		var resID sql.NullString
-		if err := rows.Scan(&ea.IDInt, &ea.ItemID, &ea.CurrentPrice, &winnerID, &resID); err == nil {
-			if winnerID.Valid {
-				wid := int(winnerID.Int64)
-				ea.WinnerID = &wid
-			}
-			if resID.Valid {
-				ea.ReservationID = &resID.String
-			}
-			
-			// get participants
-			pRows, pErr := r.db.QueryContext(ctx, "SELECT DISTINCT user_id FROM bids WHERE auction_id = $1", ea.IDInt)
-			if pErr == nil {
-				for pRows.Next() {
-					var p int
-					if err := pRows.Scan(&p); err == nil {
-						ea.Participants = append(ea.Participants, strconv.Itoa(p))
-					}
-				}
-				pRows.Close()
-			}
-			
-			result = append(result, ea)
+		var p int
+		if err := rows.Scan(&p); err != nil {
+			rows.Close()
+			return false, err
 		}
+		ea.Participants = append(ea.Participants, strconv.Itoa(p))
 	}
-	return result, nil
-}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return false, err
+	}
 
-func (r *AuctionRepository) MarkAsClosed(ctx context.Context, id int) error {
-	_, err := r.db.ExecContext(ctx, "UPDATE auctions SET status = 'CERRADA' WHERE id = $1", id)
-	return err
+	if _, err := tx.ExecContext(ctx, "UPDATE auctions SET status = 'CERRADA' WHERE id = $1", ea.IDInt); err != nil {
+		return false, err
+	}
+	// Se publica antes del COMMIT: si fallara después, se publicaría dos veces (los consumidores lo
+	// toleran), pero nunca quedaría cerrada sin avisar.
+	if err := publish(ea); err != nil {
+		return false, err
+	}
+	return true, tx.Commit()
 }

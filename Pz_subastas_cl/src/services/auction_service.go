@@ -95,9 +95,11 @@ func (s *AuctionService) PlaceBid(ctx context.Context, auctionIDStr string, req 
 	if err != nil {
 		return nil, err
 	}
+	// Puede estar cerrada en la base aunque el reloj de esta copia vaya atrasado.
+	alreadyClosed := auction.Status == "CLOSED"
 	s.updateStatus(auction)
 
-	if auction.Status == "CLOSED" {
+	if alreadyClosed || auction.Status == "CLOSED" {
 		return nil, ErrAuctionClosed
 	}
 
@@ -117,17 +119,6 @@ func (s *AuctionService) PlaceBid(ctx context.Context, auctionIDStr string, req 
 		prevWinnerID = wUID
 	}
 
-	if prevWinnerID != 0 && prevWinnerID != userID {
-		PublishEvent("eventos", "PujaSuperada", map[string]interface{}{
-			"auctionId":     auctionID,
-			"itemId":        auction.ItemID,
-			"userId":        prevWinnerID,
-			"reservationId": auction.WinningBid.ReservationID,
-			"amount":        auction.WinningBid.Amount,
-			"newAmount":     amount,
-		})
-	}
-
 	bid, err := s.repo.CreateBid(ctx, tx, auctionID, userID, req.UserName, amount, reservationID)
 	if err != nil {
 		return nil, err
@@ -141,7 +132,19 @@ func (s *AuctionService) PlaceBid(ctx context.Context, auctionIDStr string, req 
 		return nil, err
 	}
 
-	PublishEvent("eventos", "PrecioActualizado", map[string]interface{}{
+	// Los eventos salen después del COMMIT: antes la puja todavía podría deshacerse.
+	if prevWinnerID != 0 && prevWinnerID != userID {
+		PublishEventAsync("eventos", "PujaSuperada", map[string]interface{}{
+			"auctionId":     strconv.Itoa(auctionID),
+			"itemId":        auction.ItemID,
+			"userId":        strconv.Itoa(prevWinnerID),
+			"reservationId": auction.WinningBid.ReservationID,
+			"amount":        auction.WinningBid.Amount,
+			"newAmount":     amount,
+		})
+	}
+
+	PublishEventAsync("eventos", "PrecioActualizado", map[string]interface{}{
 		"auctionId":    strconv.Itoa(auctionID),
 		"currentPrice": amount,
 		"bidId":        bid.ID,
@@ -189,26 +192,38 @@ func (s *AuctionService) GetAuctionsByIDs(ctx context.Context, idsStr []string) 
 	return auctions, nil
 }
 
+// CloseExpiredAuctions cierra las subastas vencidas. Varias copias del servicio pueden llamarlo a
+// la vez: cada subasta la cierra una sola.
 func (s *AuctionService) CloseExpiredAuctions(ctx context.Context) (int, error) {
-	auctions, err := s.repo.GetExpiredOpenAuctions(ctx)
-	if err != nil {
-		return 0, err
-	}
 	count := 0
-	for _, a := range auctions {
-		err := s.repo.MarkAsClosed(ctx, a.IDInt)
-		if err == nil {
-			count++
-			PublishEvent("eventos", "SubastaCerrada", map[string]interface{}{
-				"auctionId":      strconv.Itoa(a.IDInt),
-				"itemId":         a.ItemID,
-				"winnerId":       a.WinnerID,
-				"amount":         a.CurrentPrice,
-				"reservationId":  a.ReservationID,
-				"participantIds": a.Participants,
-				"closedAt":       time.Now().UTC().Format(time.RFC3339),
-			})
+	for {
+		closed, err := s.repo.CloseNextExpired(ctx, func(a repositories.ExpiredAuction) error {
+			return PublishEvent(ctx, "eventos", "SubastaCerrada", closedEvent(a))
+		})
+		if err != nil {
+			return count, err
 		}
+		if !closed {
+			return count, nil
+		}
+		count++
 	}
-	return count, nil
+}
+
+func closedEvent(a repositories.ExpiredAuction) map[string]interface{} {
+	event := map[string]interface{}{
+		"auctionId":      strconv.Itoa(a.IDInt),
+		"itemId":         a.ItemID,
+		"winnerId":       nil,
+		"amount":         nil,
+		"reservationId":  nil,
+		"participantIds": a.Participants,
+		"closedAt":       time.Now().UTC().Format(time.RFC3339),
+	}
+	if a.WinnerID != nil {
+		event["winnerId"] = strconv.Itoa(*a.WinnerID)
+		event["amount"] = a.CurrentPrice
+		event["reservationId"] = a.ReservationID
+	}
+	return event
 }
