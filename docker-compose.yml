@@ -395,7 +395,13 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-pujaz_user}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@pz-billetera-db:5432/${POSTGRES_BILLETERA_DB:-pujaz_billetera}?sslmode=disable
       PORT: '8082'
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@pz-eventos-mq:5672/}
-      # Pasarela de pagos Wompi (escenario de interoperabilidad). Las llaves van en .env, nunca en el repo.
+      # Pasarela de pagos (escenario de interoperabilidad): rapyd (por defecto) o wompi.
+      # Las llaves van en .env, nunca en el repo. Sin llaves, las recargas responden 503.
+      PASARELA: ${PASARELA:-rapyd}
+      PAGOS_URL_REGRESO: ${PAGOS_URL_REGRESO:-https://localhost:8080/billetera/recarga}
+      RAPYD_API_URL: ${RAPYD_API_URL:-https://sandboxapi.rapyd.net}
+      RAPYD_ACCESS_KEY: ${RAPYD_ACCESS_KEY:-}
+      RAPYD_SECRET_KEY: ${RAPYD_SECRET_KEY:-}
       WOMPI_API_URL: ${WOMPI_API_URL:-https://sandbox.wompi.co/v1}
       WOMPI_PUBLIC_KEY: ${WOMPI_PUBLIC_KEY:-}
       WOMPI_PRIVATE_KEY: ${WOMPI_PRIVATE_KEY:-}
@@ -404,7 +410,7 @@ services:
     - backend
     - eventos
     - datos-billetera
-    - salida-wompi
+    - salida-pagos
     depends_on:
       pz-billetera-db:
         condition: service_healthy
@@ -460,9 +466,9 @@ networks:
   # Zona pública: lo único que el host ve. Solo el firewall.
   public:
     driver: bridge
-  # Salida a internet, solo de la billetera, para consultar a Wompi. No publica puertos:
-  # desde afuera no se entra por aquí.
-  salida-wompi:
+  # Salida a internet, solo de la billetera, para hablar con la pasarela de pagos. No publica
+  # puertos: desde afuera no se entra por aquí.
+  salida-pagos:
     driver: bridge
   # Perímetro: el firewall y los dos proxies inversos. Nadie llega a los proxies sin pasar por el firewall.
   perimetro:

@@ -12,7 +12,7 @@ Estado de cada requisito del enunciado del Prototipo 4 a la fecha (13-dic-2026),
 | Service Discovery | Hecho | — |
 | Cluster | Hecho en local | Falta el despliegue en GCP. |
 | Health Endpoint Monitoring | Hecho | — |
-| Escenario de interoperabilidad | Hecho (falta probar con las llaves del sandbox) | Recarga de la billetera con la pasarela Wompi. Ver [interoperabilidad-wompi.md](interoperabilidad-wompi.md). |
+| Escenario de interoperabilidad | Hecho (falta la prueba de punta a punta en el sistema) | Recarga de la billetera con una pasarela de pagos detrás de un puerto: Rapyd por defecto (sandbox probado), Wompi opcional. Ver [interoperabilidad-pagos.md](interoperabilidad-pagos.md). |
 | Mantener la seguridad del P3 | Hecho | — |
 | Documento con las 4 vistas | A medias | Elegir la opción A o B de C&C y despliegue y ajustarla a lo construido. |
 
@@ -112,34 +112,32 @@ Si no alcanza el tiempo, priorizar las PostgreSQL, que guardan el dinero y las p
 4. Comparar el tiempo de respuesta, el throughput y la rodilla, por ejemplo con 1 y con 2 réplicas por módulo, y luego con el HPA activo.
 5. Repetirla en GCP una vez desplegado: esa es la medición que cuenta.
 
-### 3.4 Escenario de interoperabilidad: recarga con Wompi (sandbox)
+### 3.4 Escenario de interoperabilidad: recarga con una pasarela de pagos (sandbox)
 
-Wompi tiene un ambiente sandbox con tarjetas de prueba: `4242 4242 4242 4242` sale aprobada y `4111 1111 1111 1111` sale declinada.
+**Estado:** implementado. La billetera habla con la pasarela por un puerto (`PasarelaPagos`) con dos adaptadores: **Rapyd** (por defecto) y **Wompi** (opcional, `PASARELA=wompi`). Wompi se dejó como secundario porque no se logró conectar con su sandbox, y PayU porque sus credenciales públicas de prueba ya no funcionan. El sandbox de Rapyd sí se probó: crear la página de pago, pagar con tarjeta y consultar el pago por su id, que devuelve `paid: true`, `CLO` y la referencia de Pujaz. Detalle en [interoperabilidad-pagos.md](interoperabilidad-pagos.md).
 
-**Flujo propuesto:**
+**Flujo:**
 1. El usuario pide recargar un monto.
-2. `Pz_billetera_cl` crea una recarga pendiente: una referencia única y el monto en centavos. Firma los datos con el secreto de integridad de Wompi (SHA-256 de referencia + monto + moneda + secreto) y los devuelve para el Web Checkout.
-3. El usuario paga en el checkout de Wompi y vuelve a Pujaz con el id de la transacción.
-4. La billetera consulta a Wompi la transacción. Solo acredita si el estado es `APPROVED`, la referencia es suya, el monto y la moneda coinciden y esa recarga no se había acreditado. Si no, la rechaza y la registra.
-5. El gateway y el balanceador exponen las dos funciones nuevas: iniciar recarga sin reintento, y confirmar recarga con reintento, porque es idempotente.
+2. `Pz_billetera_cl` crea una recarga pendiente con una referencia única y abre el pago en la pasarela (`IniciarPago`). Devuelve solo la URL de la página de pago.
+3. El usuario paga en la página de la pasarela y vuelve a `/billetera/recarga?ref=<referencia>`.
+4. La billetera consulta el pago (`ConsultarPago`). Solo acredita si está aprobado, el pago es de esa recarga, el monto y la moneda coinciden y no se había acreditado. Si no, la rechaza con el motivo.
+5. El gateway y el balanceador exponen las dos funciones: iniciar sin reintento y confirmar con reintento, porque es idempotente.
 
-**Por qué consultar y no esperar el webhook:** el webhook `transaction.updated` necesita una URL pública. En local no la hay. En GCP se puede agregar, verificando su firma (SHA-256 de las propiedades + timestamp + secreto de eventos).
+**Por qué consultar y no esperar el webhook:** el webhook necesita una URL pública. En local no la hay. En GCP se puede agregar.
+
+**Falta:**
+- Probarlo de punta a punta con el sistema arriba y las llaves de Rapyd en `.env` (`python3 infra/pruebas/recarga_pagos.py aprobada`).
+- Confirmar si Rapyd acepta `localhost` como URL de regreso. Si no, se abre a mano `/billetera/recarga?ref=…`.
+- Un proceso que revise solo las recargas que quedaron `PENDING` porque el usuario pagó y no volvió.
 
 **Redacción del escenario (por hacer):** debe contarse desde una situación concreta del negocio, no como un intercambio genérico entre sistemas. La idea es esta: un postor quiere recargar su billetera con dinero real, a través de una pasarela de pagos externa, para poder pujar. El escenario tiene que dejar claro:
 - Qué pasa cuando el pago se aprueba: el saldo aparece en la billetera una sola vez y el postor puede pujar con él.
 - Qué pasa cuando el pago se rechaza o llega alterado: el saldo no cambia y el postor sabe por qué.
 - Cómo se mide que se cumple.
 
-**Requisitos:**
-- Una cuenta de comercio en Wompi en modo sandbox, que da las llaves pública, privada, de integridad y de eventos.
-- Las llaves van en `.env` y en el Secret `pujaz-secretos`, nunca en el repo.
-- Confirmar en la documentación de Wompi la URL base del API de pagos del sandbox.
-
-Recorte posible si falta tiempo: solo el backend, demostrado con un script que paga con la tarjeta de prueba. El botón en el front queda para después.
-
 #### Otras opciones de escenario
 
-Si Wompi no se alcanza o el equipo prefiere otro, estas opciones también son intercambios con un sistema externo a partir de un momento real de la subasta. Ninguna está implementada. Antes de elegir, hay que confirmar que el proveedor ofrece un ambiente de pruebas gratuito.
+Si el equipo prefiere otro escenario, estas opciones también son intercambios con un sistema externo a partir de un momento real de la subasta. Ninguna está implementada. Antes de elegir, hay que confirmar que el proveedor ofrece un ambiente de pruebas gratuito.
 
 | Escenario | Situación | Módulo | Sistema externo (ejemplos) | Dificultad |
 |---|---|---|---|---|
@@ -149,7 +147,7 @@ Si Wompi no se alcanza o el equipo prefiere otro, estas opciones también son in
 | Iniciar sesión con una cuenta externa | El usuario entra a Pujaz con su cuenta de Google en lugar de crear una contraseña. Pujaz recibe y valida la identidad que envía Google. | Usuarios | Proveedor de identidad con OpenID Connect | Media: toca el gateway y la sesión del front |
 | Casa de subastas aliada | Un sistema aliado consulta las subastas activas de Pujaz por una API pública con un formato acordado, para mostrarlas en su propio sitio. | Subastas (vía gateway) | Un cliente externo, simulado con un script | Baja, pero es el más débil: el sistema externo sería inventado |
 
-**Criterio para elegir:** que el sistema externo sea real y tenga ambiente de pruebas, que se pueda demostrar en vivo, y que el resultado se vea en Pujaz (saldo, guía o aviso). Wompi sigue siendo el que mejor cumple las tres condiciones. Le siguen el aviso fuera de la app, por lo poco que hay que cambiar, y el envío de la pieza, por lo cercano al negocio.
+**Criterio para elegir:** que el sistema externo sea real y tenga ambiente de pruebas, que se pueda demostrar en vivo, y que el resultado se vea en Pujaz (saldo, guía o aviso). La recarga con pasarela de pagos sigue siendo la que mejor cumple las tres condiciones. Le siguen el aviso fuera de la app, por lo poco que hay que cambiar, y el envío de la pieza, por lo cercano al negocio.
 
 ### 3.5 Despliegue en GCP
 
