@@ -100,3 +100,18 @@ def test_api_and_dependency_health():
             app.state.redis.lrange.side_effect = ConnectionError()
             assert (await client.get("/notificaciones/7")).status_code == 503
     asyncio.run(scenario())
+
+
+def test_redis_client_directo_o_por_sentinel():
+    from redis.asyncio import Redis
+    from main import redis_client
+
+    directo = redis_client({"REDIS_HOST": "pz-notificaciones-db", "REDIS_PORT": "6379"})
+    assert isinstance(directo, Redis)
+    assert directo.connection_pool.connection_kwargs["host"] == "pz-notificaciones-db"
+
+    centinela = redis_client({"REDIS_SENTINELS": "pz-notificaciones-sentinel:26379, otro:26380", "REDIS_MASTER": "notificaciones"})
+    pool = centinela.connection_pool
+    assert pool.service_name == "notificaciones"
+    assert [(c.connection_pool.connection_kwargs["host"], c.connection_pool.connection_kwargs["port"])
+            for c in pool.sentinel_manager.sentinels] == [("pz-notificaciones-sentinel", 26379), ("otro", 26380)]
