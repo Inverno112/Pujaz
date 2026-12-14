@@ -53,10 +53,10 @@ function seedReservations(now: number): Reservation[] {
   ];
 }
 
-// Recargas con Wompi sin Wompi: la transacción `mock-aprobada-<referencia>` sale aprobada y
-// `mock-declinada-<referencia>` sale declinada. Mismas reglas que el MS (rest.md §2).
-export const MOCK_TOPUP_APPROVED = 'mock-aprobada-';
-export const MOCK_TOPUP_DECLINED = 'mock-declinada-';
+// Recargas sin pasarela: la página de pago falsa devuelve ?ref=<referencia> y el transactionId
+// `mock-aprobada` o `mock-declinada` decide el resultado. Mismas reglas que el MS (rest.md §2).
+export const MOCK_TOPUP_APPROVED = 'mock-aprobada';
+export const MOCK_TOPUP_DECLINED = 'mock-declinada';
 
 export class MockWalletClient implements WalletClient {
   private readonly wallets: Wallet[] = seedWallets(Date.now());
@@ -141,23 +141,18 @@ export class MockWalletClient implements WalletClient {
     this.topups.push(topup);
     return {
       reference: topup.reference,
-      amountInCents: amount * 100,
-      currency: 'COP',
-      publicKey: 'pub_test_mock',
-      signature: 'firma-mock',
-      checkoutUrl: 'https://checkout.wompi.co/p/',
+      checkoutUrl: `https://sandboxcheckout.rapyd.net/?token=checkout_mock${this.nextTopupId - 1}`,
     };
   }
 
-  async confirmTopup(userId: string, transactionId: string): Promise<TopupResult> {
-    const approved = transactionId.startsWith(MOCK_TOPUP_APPROVED);
-    const declined = transactionId.startsWith(MOCK_TOPUP_DECLINED);
-    const reference = transactionId.slice((approved ? MOCK_TOPUP_APPROVED : MOCK_TOPUP_DECLINED).length);
+  async confirmTopup(userId: string, reference: string, transactionId?: string | null): Promise<TopupResult> {
     const topup = this.topups.find((candidate) => candidate.reference === reference && candidate.userId === userId);
-    if ((!approved && !declined) || !topup) {
+    if (!topup) {
       throw new AppError('NOT_FOUND', 'Recarga no encontrada.');
     }
-    if (topup.status === 'PENDING') {
+    const approved = transactionId === MOCK_TOPUP_APPROVED;
+    const declined = transactionId === MOCK_TOPUP_DECLINED;
+    if (topup.status === 'PENDING' && (approved || declined)) {
       topup.transactionId = transactionId;
       topup.resolvedAt = new Date().toISOString();
       if (approved) {

@@ -207,10 +207,6 @@ export function parseTopupCheckout(value: unknown): TopupCheckout {
   const json = object(value, 'TopupCheckout');
   return {
     reference: string(json, 'reference', 'TopupCheckout'),
-    amountInCents: number(json, 'amountInCents', 'TopupCheckout'),
-    currency: string(json, 'currency', 'TopupCheckout'),
-    publicKey: string(json, 'publicKey', 'TopupCheckout'),
-    signature: string(json, 'signature', 'TopupCheckout'),
     checkoutUrl: string(json, 'checkoutUrl', 'TopupCheckout'),
   };
 }

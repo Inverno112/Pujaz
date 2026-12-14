@@ -19,28 +19,28 @@ function setup() {
 }
 
 const START = `mutation ($amount: Float!) {
-  startTopup(amount: $amount) { reference amountInCents currency publicKey signature checkoutUrl }
+  startTopup(amount: $amount) { reference checkoutUrl }
 }`;
-const CONFIRM = `mutation ($tx: String!) {
-  confirmTopup(transactionId: $tx) { topup { reference amount status reason transactionId } wallet { available } }
+const CONFIRM = `mutation ($ref: String!, $tx: String) {
+  confirmTopup(reference: $ref, transactionId: $tx) { topup { reference amount status reason transactionId } wallet { available } }
 }`;
 
-describe('recargas con Wompi (contrato GraphQL)', () => {
+describe('recargas con la pasarela de pagos (contrato GraphQL)', () => {
   it('startTopup y confirmTopup piden sesión', async () => {
     const { graphql } = setup();
     expect((await graphql(START, { amount: 50000 })).errors[0].extensions.code).toBe('UNAUTHENTICATED');
-    expect((await graphql(CONFIRM, { tx: 'x' })).errors[0].extensions.code).toBe('UNAUTHENTICATED');
+    expect((await graphql(CONFIRM, { ref: 'x' })).errors[0].extensions.code).toBe('UNAUTHENTICATED');
   });
 
   it('un pago aprobado suma el saldo una sola vez aunque se confirme dos veces', async () => {
     const { graphql, tokenFor } = setup();
     const token = await tokenFor(ANA);
     const { data } = await graphql(START, { amount: 50000 }, token);
-    expect(data.startTopup).toMatchObject({ amountInCents: 5000000, currency: 'COP' });
+    expect(data.startTopup.checkoutUrl).toMatch(/^https:\/\/sandboxcheckout\.rapyd\.net\//);
 
-    const tx = MOCK_TOPUP_APPROVED + data.startTopup.reference;
-    const first = await graphql(CONFIRM, { tx }, token);
-    const second = await graphql(CONFIRM, { tx }, token);
+    const vars = { ref: data.startTopup.reference, tx: MOCK_TOPUP_APPROVED };
+    const first = await graphql(CONFIRM, vars, token);
+    const second = await graphql(CONFIRM, vars, token);
     expect(first.data.confirmTopup.topup).toMatchObject({ status: 'APPROVED', amount: 50000, reason: null });
     expect(second.data.confirmTopup.wallet.available).toBe(380000 + 50000);
   });
@@ -49,7 +49,7 @@ describe('recargas con Wompi (contrato GraphQL)', () => {
     const { graphql, tokenFor } = setup();
     const token = await tokenFor(ANA);
     const { data } = await graphql(START, { amount: 50000 }, token);
-    const result = await graphql(CONFIRM, { tx: MOCK_TOPUP_DECLINED + data.startTopup.reference }, token);
+    const result = await graphql(CONFIRM, { ref: data.startTopup.reference, tx: MOCK_TOPUP_DECLINED }, token);
     expect(result.errors).toBeUndefined();
     expect(result.data.confirmTopup.topup.status).toBe('REJECTED');
     expect(result.data.confirmTopup.topup.reason).toEqual(expect.any(String));
@@ -59,7 +59,7 @@ describe('recargas con Wompi (contrato GraphQL)', () => {
   it('nadie confirma la recarga de otro usuario', async () => {
     const { graphql, tokenFor } = setup();
     const { data } = await graphql(START, { amount: 50000 }, await tokenFor(ANA));
-    const result = await graphql(CONFIRM, { tx: MOCK_TOPUP_APPROVED + data.startTopup.reference }, await tokenFor(LUIS));
+    const result = await graphql(CONFIRM, { ref: data.startTopup.reference, tx: MOCK_TOPUP_APPROVED }, await tokenFor(LUIS));
     expect(result.errors[0].extensions.code).toBe('NOT_FOUND');
   });
 
