@@ -9,16 +9,16 @@ import (
 	"Pz_billetera_cl/src/models"
 )
 
-const topupColumns = "reference, user_id, amount_in_cents, currency, status, transaction_id, reason, created_at, resolved_at"
+const topupColumns = "reference, user_id, amount_in_cents, currency, status, transaction_id, reason, created_at, resolved_at, gateway, checkout_id"
 
 type rowScanner interface{ Scan(dest ...any) error }
 
 func scanTopup(row rowScanner) (*models.Topup, error) {
 	var t models.Topup
 	var userID int
-	var txID, reason sql.NullString
+	var txID, reason, gateway, checkoutID sql.NullString
 	var resolved sql.NullTime
-	if err := row.Scan(&t.Reference, &userID, &t.AmountInCents, &t.Currency, &t.Status, &txID, &reason, &t.CreatedAt, &resolved); err != nil {
+	if err := row.Scan(&t.Reference, &userID, &t.AmountInCents, &t.Currency, &t.Status, &txID, &reason, &t.CreatedAt, &resolved, &gateway, &checkoutID); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
@@ -31,6 +31,12 @@ func scanTopup(row rowScanner) (*models.Topup, error) {
 	}
 	if reason.Valid {
 		t.Reason = &reason.String
+	}
+	if gateway.Valid {
+		t.Gateway = &gateway.String
+	}
+	if checkoutID.Valid && checkoutID.String != "" {
+		t.CheckoutID = &checkoutID.String
 	}
 	if resolved.Valid {
 		r := resolved.Time
@@ -45,6 +51,14 @@ func (r *WalletRepository) CreateTopup(ctx context.Context, userID int, referenc
 		"INSERT INTO topups (reference, user_id, amount_in_cents, currency) VALUES ($1, $2, $3, $4) RETURNING "+topupColumns,
 		reference, userID, amountInCents, currency)
 	return scanTopup(row)
+}
+
+// SetTopupCheckout guarda con qué pasarela se abrió el pago y su id allá (vacío si no lo dio).
+func (r *WalletRepository) SetTopupCheckout(ctx context.Context, reference, gateway, checkoutID string) error {
+	_, err := r.db.ExecContext(ctx,
+		"UPDATE topups SET gateway = $1, checkout_id = NULLIF($2, '') WHERE reference = $3",
+		gateway, checkoutID, reference)
+	return err
 }
 
 func (r *WalletRepository) GetTopupByReference(ctx context.Context, reference string) (*models.Topup, error) {

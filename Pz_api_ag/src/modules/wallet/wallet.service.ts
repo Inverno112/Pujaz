@@ -12,12 +12,12 @@ export class WalletService {
     return this.walletClient.deposit(userId, amount, promoCode);
   }
 
-  // Recargas con Wompi: el MS valida el monto, consulta a Wompi y acredita una sola vez.
+  // Recargas con la pasarela de pagos: el MS valida el monto, consulta a la pasarela y acredita una sola vez.
   startTopup(userId: string, amount: number): Promise<TopupCheckout> {
     return this.walletClient.startTopup(userId, amount);
   }
 
-  confirmTopup(userId: string, transactionId: string): Promise<TopupResult> {
-    return this.walletClient.confirmTopup(userId, transactionId);
+  confirmTopup(userId: string, reference: string, transactionId?: string | null): Promise<TopupResult> {
+    return this.walletClient.confirmTopup(userId, reference, transactionId);
   }
 }

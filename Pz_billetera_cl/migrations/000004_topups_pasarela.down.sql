@@ -1,0 +1,2 @@
+ALTER TABLE topups DROP COLUMN IF EXISTS checkout_id;
+ALTER TABLE topups DROP COLUMN IF EXISTS gateway;

@@ -5,8 +5,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"Pz_billetera_cl/src/controllers"
+	"Pz_billetera_cl/src/integrations/rapyd"
 	"Pz_billetera_cl/src/integrations/wompi"
 	"Pz_billetera_cl/src/repositories"
 	"Pz_billetera_cl/src/routes"
@@ -46,22 +48,30 @@ func main() {
 	// Las bases creadas por los scripts de inicio de Docker no tienen schema_migrations, así que
 	// golang-migrate no aplica ahí las migraciones nuevas. La de recargas es idempotente
 	// (IF NOT EXISTS): se aplica siempre para que una base existente también la tenga.
-	if sqlTopups, err := os.ReadFile("migrations/000003_topups.up.sql"); err != nil {
-		log.Printf("No se pudo leer la migración de recargas: %v", err)
-	} else if _, err := db.Exec(string(sqlTopups)); err != nil {
-		log.Printf("No se pudo crear la tabla de recargas: %v", err)
+	for _, f := range []string{"migrations/000003_topups.up.sql", "migrations/000004_topups_pasarela.up.sql"} {
+		if sqlTopups, err := os.ReadFile(f); err != nil {
+			log.Printf("No se pudo leer la migración %s: %v", f, err)
+		} else if _, err := db.Exec(string(sqlTopups)); err != nil {
+			log.Printf("No se pudo aplicar la migración %s: %v", f, err)
+		}
 	}
 
 	walletRepo := repositories.NewWalletRepository(db)
 	walletSvc := services.NewWalletService(walletRepo)
 	walletCtrl := controllers.NewWalletController(walletSvc)
-	// Recargas con Wompi (escenario de interoperabilidad). Sin llaves, las recargas responden 503
-	// y el resto de la billetera funciona igual.
-	wompiClient := wompi.NewClient(wompi.ConfigFromEnv(), nil)
-	if !wompiClient.Enabled() {
-		log.Println("Wompi no configurado: faltan WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY o WOMPI_INTEGRITY_SECRET")
+	// Recargas con la pasarela de pagos (escenario de interoperabilidad). Sin llaves, las recargas
+	// responden 503 y el resto de la billetera funciona igual.
+	pasarela := elegirPasarela(os.Getenv("PASARELA"))
+	if !pasarela.Habilitada() {
+		log.Printf("Pasarela %s sin llaves: las recargas responden 503", pasarela.Nombre())
+	} else {
+		log.Printf("Pasarela de pagos: %s", pasarela.Nombre())
 	}
-	walletCtrl.Topups = controllers.NewTopupController(services.NewTopupService(walletRepo, wompiClient))
+	urlRegreso := os.Getenv("PAGOS_URL_REGRESO")
+	if urlRegreso == "" {
+		urlRegreso = "https://localhost:8080/billetera/recarga"
+	}
+	walletCtrl.Topups = controllers.NewTopupController(services.NewTopupService(walletRepo, pasarela, urlRegreso))
 
 	userRepo := repositories.NewUserRepository(db)
 	userSvc := services.NewUserService(userRepo)
@@ -81,4 +91,13 @@ func main() {
 	if err := http.ListenAndServe(":"+port, mux); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}
+}
+
+// elegirPasarela conecta el adaptador de la pasarela al puerto services.PasarelaPagos.
+// PASARELA=rapyd (por defecto) o wompi.
+func elegirPasarela(nombre string) services.PasarelaPagos {
+	if strings.EqualFold(strings.TrimSpace(nombre), "wompi") {
+		return wompi.NewClient(wompi.ConfigFromEnv(), nil)
+	}
+	return rapyd.NewClient(rapyd.ConfigFromEnv(), nil)
 }

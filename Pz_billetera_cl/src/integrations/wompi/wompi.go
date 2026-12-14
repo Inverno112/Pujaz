@@ -1,6 +1,7 @@
-// Package wompi es el adaptador (Anti-Corruption Layer) hacia la pasarela de pagos Wompi.
-// Es el único lugar de Pujaz que conoce el formato del API de Wompi: lo traduce a Transaction,
-// que solo tiene lo que la billetera necesita para decidir si acredita una recarga.
+// Package wompi es el adaptador (Anti-Corruption Layer) hacia la pasarela de pagos Wompi. Cumple
+// el puerto services.PasarelaPagos: arma la URL firmada del Web Checkout y consulta la
+// transacción con el id que Wompi agrega al volver (?id=). Es el único lugar de Pujaz que conoce
+// el formato del API de Wompi.
 //
 // API: https://docs.wompi.co (sandbox: https://sandbox.wompi.co/v1).
 package wompi
@@ -20,6 +21,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"Pz_billetera_cl/src/services"
 )
 
 const (
@@ -90,8 +93,8 @@ type Client struct {
 
 func NewClient(cfg Config, httpClient *http.Client) *Client {
 	if httpClient == nil {
-		// Wompi está en internet: no se espera más de 10 s por una consulta.
-		httpClient = &http.Client{Timeout: 10 * time.Second}
+		// Menos que los 4 s del balanceador: si Wompi tarda, el error llega a tiempo.
+		httpClient = &http.Client{Timeout: 3 * time.Second}
 	}
 	cfg.APIURL = strings.TrimRight(cfg.APIURL, "/")
 	return &Client{cfg: cfg, http: httpClient}
@@ -102,15 +105,50 @@ func (c *Client) Enabled() bool {
 	return c.cfg.PublicKey != "" && c.cfg.PrivateKey != "" && c.cfg.IntegritySecret != ""
 }
 
-func (c *Client) PublicKey() string   { return c.cfg.PublicKey }
-func (c *Client) CheckoutURL() string { return c.cfg.CheckoutURL }
+func (c *Client) Nombre() string   { return "wompi" }
+func (c *Client) Habilitada() bool { return c.Enabled() }
 
-// Signature es la firma de integridad del Web Checkout:
-// SHA-256 de <referencia><monto en centavos><moneda><secreto de integridad>, en hexadecimal.
-func (c *Client) Signature(reference string, amountInCents int64, currency string) string {
-	return IntegritySignature(reference, amountInCents, currency, c.cfg.IntegritySecret)
+// IniciarPago arma la URL del Web Checkout (formulario GET) con la firma de integridad. Wompi no
+// da un id al iniciar: lo agrega como ?id= al volver a urlRegreso.
+func (c *Client) IniciarPago(_ context.Context, referencia string, montoCentavos int64, moneda, urlRegreso string) (services.PagoIniciado, error) {
+	if !c.Enabled() {
+		return services.PagoIniciado{}, services.ErrPasarelaNoConfigurada
+	}
+	q := url.Values{}
+	q.Set("public-key", c.cfg.PublicKey)
+	q.Set("currency", moneda)
+	q.Set("amount-in-cents", strconv.FormatInt(montoCentavos, 10))
+	q.Set("reference", referencia)
+	q.Set("signature:integrity", IntegritySignature(referencia, montoCentavos, moneda, c.cfg.IntegritySecret))
+	q.Set("redirect-url", urlRegreso)
+	return services.PagoIniciado{URL: c.cfg.CheckoutURL + "?" + q.Encode()}, nil
 }
 
+// ConsultarPago consulta la transacción y la traduce al modelo de la billetera.
+func (c *Client) ConsultarPago(ctx context.Context, idExterno string) (services.Pago, error) {
+	tx, err := c.GetTransaction(ctx, idExterno)
+	switch {
+	case errors.Is(err, ErrNotConfigured):
+		return services.Pago{}, services.ErrPasarelaNoConfigurada
+	case errors.Is(err, ErrTransactionNotFound):
+		return services.Pago{}, services.ErrPagoNoEncontrado
+	case err != nil:
+		return services.Pago{}, fmt.Errorf("%w: %v", services.ErrPasarelaCaida, err)
+	}
+	p := services.Pago{IDTransaccion: tx.ID, Referencia: tx.Reference, MontoCentavos: tx.AmountInCents, Moneda: tx.Currency, Detalle: tx.StatusMessage}
+	switch tx.Status {
+	case StatusApproved:
+		p.Estado = services.PagoAprobado
+	case StatusPending:
+		p.Estado = services.PagoPendiente
+	default: // DECLINED, VOIDED, ERROR u otro estado desconocido
+		p.Estado = services.PagoRechazado
+	}
+	return p, nil
+}
+
+// IntegritySignature es la firma de integridad del Web Checkout:
+// SHA-256 de <referencia><monto en centavos><moneda><secreto de integridad>, en hexadecimal.
 func IntegritySignature(reference string, amountInCents int64, currency, secret string) string {
 	sum := sha256.Sum256([]byte(reference + strconv.FormatInt(amountInCents, 10) + currency + secret))
 	return hex.EncodeToString(sum[:])

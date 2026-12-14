@@ -47,10 +47,10 @@ export class HttpWalletClient implements WalletClient {
     return this.http.post(`/users/${encodeURIComponent(userId)}/wallet/topups`, { amount }, parseTopupCheckout);
   }
 
-  confirmTopup(userId: string, transactionId: string): Promise<TopupResult> {
+  confirmTopup(userId: string, reference: string, transactionId?: string | null): Promise<TopupResult> {
     return this.http.post(
       `/users/${encodeURIComponent(userId)}/wallet/topups/confirm`,
-      { transactionId },
+      { reference, transactionId: transactionId ?? '' },
       parseTopupResult,
     );
   }

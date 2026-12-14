@@ -15,6 +15,11 @@
 #   - Recarga con tarjeta: tipos TopupCheckout, Topup y TopupResult; mutaciones startTopup y confirmTopup.
 #   - No hay códigos de error nuevos. Un pago rechazado no es un error: confirmTopup lo devuelve
 #     con status REJECTED y su motivo.
+#
+# Cambios de la v3.2 (pasarela de pagos detrás de un puerto: Rapyd por defecto, Wompi opcional):
+#   - TopupCheckout queda con reference y checkoutUrl: las llaves y firmas no salen de la billetera.
+#   - confirmTopup recibe la referencia de Pujaz (vuelve en ?ref=) y, opcional, el id del pago
+#     que algunas pasarelas agregan al volver (Wompi: ?id=).
 
 scalar DateTime
 
@@ -96,22 +101,18 @@ type WalletMovement {
   createdAt: DateTime!
 }
 
-# ---------- Recargas con Wompi (v3.1 · las resuelve Pz_billetera_cl) ----------
+# ---------- Recargas con la pasarela de pagos (v3.2 · las resuelve Pz_billetera_cl) ----------
 
-# Datos para abrir el Web Checkout de Wompi (https://checkout.wompi.co/p/) con un formulario GET.
-# La firma de integridad la calcula la billetera: el secreto nunca llega al front.
+# A dónde mandar al usuario para pagar. La billetera abre el pago en la pasarela (Rapyd o Wompi);
+# las llaves y firmas nunca llegan al front.
 type TopupCheckout {
-  reference: String!     # Referencia única de la recarga (va a Wompi como "reference")
-  amountInCents: Int!    # Monto en centavos ("amount-in-cents")
-  currency: String!      # "COP"
-  publicKey: String!     # Llave pública del comercio ("public-key"), pub_test_... en sandbox
-  signature: String!     # Firma de integridad ("signature:integrity")
-  checkoutUrl: String!   # A dónde enviar el formulario
+  reference: String!     # Referencia única de la recarga en Pujaz (pz-<usuario>-<16 hex>)
+  checkoutUrl: String!   # Página de pago de la pasarela
 }
 
 enum TopupStatus {
-  PENDING    # Falta el pago o Wompi todavía no termina; se puede volver a confirmar
-  APPROVED   # Wompi aprobó el pago y el saldo ya se acreditó, una sola vez
+  PENDING    # Falta el pago o la pasarela todavía no termina; se puede volver a confirmar
+  APPROVED   # La pasarela aprobó el pago y el saldo ya se acreditó, una sola vez
   REJECTED   # El pago se rechazó o llegó alterado; el saldo no cambió
 }
 
@@ -120,7 +121,7 @@ type Topup {
   amount: Float!          # En pesos
   status: TopupStatus!
   reason: String          # Por qué se rechazó; null si no se rechazó
-  transactionId: String   # Transacción de Wompi que la resolvió
+  transactionId: String   # Pago de la pasarela que la resolvió
   createdAt: DateTime!
 }
 
@@ -213,14 +214,14 @@ type Mutation {
 
   deposit(amount: Float!, promoCode: String!): Wallet!                         # Requiere JWT · Error: BAD_USER_INPUT si amount <= 0 o promoCode es inválido
 
-  startTopup(amount: Float!): TopupCheckout!               # Requiere JWT · recarga con tarjeta (Wompi)
+  startTopup(amount: Float!): TopupCheckout!               # Requiere JWT · recarga con la pasarela de pagos
   # Errores: BAD_USER_INPUT (monto fuera de 1500..20000000 o con centavos),
   #          INTERNAL (la pasarela no está configurada)
-  confirmTopup(transactionId: String!): TopupResult!       # Requiere JWT · idempotente: acredita una sola vez
-  # transactionId es el parámetro "id" con el que Wompi vuelve a Pujaz. La billetera le pregunta a
-  # Wompi por esa transacción: no le cree al navegador.
-  # Errores: NOT_FOUND (transacción desconocida o de otro usuario), BAD_USER_INPUT (id inválido),
-  #          INTERNAL (Wompi no responde; la recarga sigue PENDING y se puede volver a confirmar)
+  confirmTopup(reference: String!, transactionId: String): TopupResult!  # Requiere JWT · idempotente: acredita una sola vez
+  # reference vuelve en ?ref=; transactionId solo si la pasarela lo agrega al volver (Wompi: ?id=).
+  # La billetera le pregunta a la pasarela por el pago: no le cree al navegador.
+  # Errores: NOT_FOUND (recarga desconocida o de otro usuario), BAD_USER_INPUT (referencia o id inválidos),
+  #          INTERNAL (la pasarela no responde; la recarga sigue PENDING y se puede volver a confirmar)
 
   createItem(input: CreateItemInput!): Item!               # Requiere JWT · Error: BAD_USER_INPUT
 

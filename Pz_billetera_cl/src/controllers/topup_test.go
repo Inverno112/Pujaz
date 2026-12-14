@@ -11,58 +11,76 @@ import (
 	"testing"
 
 	"Pz_billetera_cl/src/controllers"
-	"Pz_billetera_cl/src/integrations/wompi"
+	"Pz_billetera_cl/src/integrations/rapyd"
 	"Pz_billetera_cl/src/models"
 	"Pz_billetera_cl/src/repositories"
 	"Pz_billetera_cl/src/routes"
 	"Pz_billetera_cl/src/services"
 )
 
-// fakeWompiAPI imita GET /v1/transactions/{id} del sandbox de Wompi.
-type fakeWompiAPI struct {
-	mu           sync.Mutex
-	transactions map[string]string // id -> JSON de "data"
-	calls        int
+// fakeRapydAPI imita POST /v1/checkout y GET /v1/checkout/{id} del sandbox de Rapyd.
+type fakeRapydAPI struct {
+	mu        sync.Mutex
+	checkouts map[string]map[string]any // id -> checkout
+	porRef    map[string]string
+	n         int
 }
 
-func (f *fakeWompiAPI) pay(id, reference string, cents int64, status string) {
+func (f *fakeRapydAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.transactions[id] = fmt.Sprintf(`{"id":%q,"status":%q,"status_message":null,"reference":%q,"amount_in_cents":%d,"currency":"COP"}`, id, status, reference, cents)
-}
-
-func (f *fakeWompiAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.calls++
-	if r.Header.Get("Authorization") != "Bearer prv_test_pujaz" {
+	if r.Header.Get("access_key") != "acceso" || r.Header.Get("signature") == "" {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	data, ok := f.transactions[strings.TrimPrefix(r.URL.Path, "/v1/transactions/")]
-	if !ok {
+	switch {
+	case r.Method == http.MethodPost && r.URL.Path == "/v1/checkout":
+		var b map[string]any
+		json.NewDecoder(r.Body).Decode(&b)
+		f.n++
+		id := fmt.Sprintf("checkout_%d", f.n)
+		ref := b["merchant_reference_id"].(string)
+		f.porRef[ref] = id
+		f.checkouts[id] = map[string]any{"id": id, "currency": b["currency"], "amount": b["amount"], "merchant_reference_id": ref,
+			"redirect_url": "https://sandboxcheckout.rapyd.net/?token=" + id,
+			"payment": map[string]any{"id": nil, "status": nil, "paid": false, "amount": b["amount"], "currency_code": b["currency"], "merchant_reference_id": ref}}
+		json.NewEncoder(w).Encode(map[string]any{"status": map[string]any{"status": "SUCCESS"}, "data": f.checkouts[id]})
+	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/checkout/"):
+		c, ok := f.checkouts[strings.TrimPrefix(r.URL.Path, "/v1/checkout/")]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte(`{"status":{"status":"ERROR","error_code":"ERROR_GET_CHECKOUT_PAGE"}}`))
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]any{"status": map[string]any{"status": "SUCCESS"}, "data": c})
+	default:
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`{"error":{"type":"NOT_FOUND_ERROR"}}`))
-		return
 	}
-	w.Write([]byte(`{"data":` + data + `}`))
+}
+
+// pay simula que el usuario pagó en la página: status CLO y paid=true si se aprueba, ERR si no.
+func (f *fakeRapydAPI) pay(ref, paymentID string, pesos float64, aprobado bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	status := "ERR"
+	if aprobado {
+		status = "CLO"
+	}
+	f.checkouts[f.porRef[ref]]["payment"] = map[string]any{"id": paymentID, "status": status, "paid": aprobado, "amount": pesos, "currency_code": "COP", "merchant_reference_id": ref}
 }
 
 func TestTopupEndpointsWithDatabase(t *testing.T) {
 	db := setupTestDB(t)
 	defer db.Close()
 
-	api := &fakeWompiAPI{transactions: map[string]string{}}
+	api := &fakeRapydAPI{checkouts: map[string]map[string]any{}, porRef: map[string]string{}}
 	apiServer := httptest.NewServer(api)
 	defer apiServer.Close()
 
 	repo := repositories.NewWalletRepository(db)
-	client := wompi.NewClient(wompi.Config{
-		APIURL: apiServer.URL + "/v1", CheckoutURL: wompi.DefaultCheckoutURL,
-		PublicKey: "pub_test_pujaz", PrivateKey: "prv_test_pujaz", IntegritySecret: "test_integrity_pujaz",
-	}, nil)
+	client := rapyd.NewClient(rapyd.Config{APIURL: apiServer.URL, AccessKey: "acceso", SecretKey: "secreto"}, nil)
 	ctrl := controllers.NewWalletController(services.NewWalletService(repo))
-	ctrl.Topups = controllers.NewTopupController(services.NewTopupService(repo, client))
+	ctrl.Topups = controllers.NewTopupController(services.NewTopupService(repo, client, "https://pujaz.test/billetera/recarga"))
 	mux := http.NewServeMux()
 	routes.SetupWalletRoutes(mux, ctrl)
 	server := httptest.NewServer(mux)
@@ -88,8 +106,8 @@ func TestTopupEndpointsWithDatabase(t *testing.T) {
 		json.Unmarshal(body, &c)
 		return c
 	}
-	confirm := func(user int, tx string) (int, models.TopupResult) {
-		res, body := post(fmt.Sprintf("/users/%d/wallet/topups/confirm", user), map[string]any{"transactionId": tx})
+	confirm := func(user int, ref string) (int, models.TopupResult) {
+		res, body := post(fmt.Sprintf("/users/%d/wallet/topups/confirm", user), map[string]any{"reference": ref})
 		var r models.TopupResult
 		json.Unmarshal(body, &r)
 		return res.StatusCode, r
@@ -97,19 +115,19 @@ func TestTopupEndpointsWithDatabase(t *testing.T) {
 
 	t.Run("pago aprobado: acredita una sola vez aunque se confirme varias veces a la vez", func(t *testing.T) {
 		c := startTopup(1, 75000)
-		if c.AmountInCents != 7500000 || c.Signature != wompi.IntegritySignature(c.Reference, 7500000, "COP", "test_integrity_pujaz") {
+		if !strings.HasPrefix(c.CheckoutURL, "https://sandboxcheckout.rapyd.net/?token=checkout_") {
 			t.Fatalf("checkout = %+v", c)
 		}
-		api.pay("tx-aprobada", c.Reference, 7500000, wompi.StatusApproved)
+		api.pay(c.Reference, "payment_aprobado", 75000, true)
 
 		var wg sync.WaitGroup
 		for i := 0; i < 8; i++ {
 			wg.Add(1)
-			go func() { defer wg.Done(); confirm(1, "tx-aprobada") }()
+			go func() { defer wg.Done(); confirm(1, c.Reference) }()
 		}
 		wg.Wait()
 
-		code, r := confirm(1, "tx-aprobada")
+		code, r := confirm(1, c.Reference)
 		if code != 200 || r.Topup.Status != models.TopupApproved {
 			t.Fatalf("confirmar: %d %+v", code, r.Topup)
 		}
@@ -125,8 +143,8 @@ func TestTopupEndpointsWithDatabase(t *testing.T) {
 
 	t.Run("pago declinado: el saldo no cambia y queda el motivo", func(t *testing.T) {
 		c := startTopup(2, 30000)
-		api.pay("tx-declinada", c.Reference, 3000000, wompi.StatusDeclined)
-		code, r := confirm(2, "tx-declinada")
+		api.pay(c.Reference, "payment_rechazado", 30000, false)
+		code, r := confirm(2, c.Reference)
 		if code != 200 || r.Topup.Status != models.TopupRejected || r.Topup.Reason == nil {
 			t.Fatalf("confirmar: %d %+v", code, r.Topup)
 		}
@@ -137,20 +155,20 @@ func TestTopupEndpointsWithDatabase(t *testing.T) {
 
 	t.Run("pago con el monto alterado: se rechaza", func(t *testing.T) {
 		c := startTopup(3, 100000)
-		api.pay("tx-alterada", c.Reference, 150000, wompi.StatusApproved) // pagó 1500 en vez de 100000
-		_, r := confirm(3, "tx-alterada")
+		api.pay(c.Reference, "payment_alterado", 1500, true) // pagó 1500 en vez de 100000
+		_, r := confirm(3, c.Reference)
 		if r.Topup.Status != models.TopupRejected || r.Wallet.Available != 500000 {
 			t.Fatalf("recarga = %+v, saldo = %v", r.Topup, r.Wallet.Available)
 		}
 	})
 
-	t.Run("la transacción de otro usuario o desconocida responde 404", func(t *testing.T) {
+	t.Run("la recarga de otro usuario o desconocida responde 404", func(t *testing.T) {
 		c := startTopup(1, 20000)
-		api.pay("tx-de-1", c.Reference, 2000000, wompi.StatusApproved)
-		if code, _ := confirm(2, "tx-de-1"); code != http.StatusNotFound {
+		api.pay(c.Reference, "payment_de_1", 20000, true)
+		if code, _ := confirm(2, c.Reference); code != http.StatusNotFound {
 			t.Fatalf("otro usuario: %d", code)
 		}
-		if code, _ := confirm(1, "tx-que-no-existe"); code != http.StatusNotFound {
+		if code, _ := confirm(1, "pz-1-0000000000000000"); code != http.StatusNotFound {
 			t.Fatalf("desconocida: %d", code)
 		}
 	})
@@ -159,18 +177,21 @@ func TestTopupEndpointsWithDatabase(t *testing.T) {
 		if res, _ := post("/users/1/wallet/topups", map[string]any{"amount": 100}); res.StatusCode != http.StatusBadRequest {
 			t.Fatalf("monto menor al mínimo: %d", res.StatusCode)
 		}
-		if res, _ := post("/users/1/wallet/topups/confirm", map[string]any{"transactionId": "../merchants"}); res.StatusCode != http.StatusBadRequest {
+		if res, _ := post("/users/1/wallet/topups/confirm", map[string]any{"reference": "../merchants"}); res.StatusCode != http.StatusBadRequest {
+			t.Fatalf("referencia inválida: %d", res.StatusCode)
+		}
+		if res, _ := post("/users/1/wallet/topups/confirm", map[string]any{"reference": "pz-1-0000000000000000", "transactionId": "a/b"}); res.StatusCode != http.StatusBadRequest {
 			t.Fatalf("id inválido: %d", res.StatusCode)
 		}
 	})
 }
 
-func TestTopupsWithoutWompiKeysRespond503(t *testing.T) {
+func TestTopupsWithoutGatewayKeysRespond503(t *testing.T) {
 	db := setupTestDB(t)
 	defer db.Close()
 	repo := repositories.NewWalletRepository(db)
 	ctrl := controllers.NewWalletController(services.NewWalletService(repo))
-	ctrl.Topups = controllers.NewTopupController(services.NewTopupService(repo, wompi.NewClient(wompi.Config{}, nil)))
+	ctrl.Topups = controllers.NewTopupController(services.NewTopupService(repo, rapyd.NewClient(rapyd.Config{}, nil), "https://pujaz.test/billetera/recarga"))
 	mux := http.NewServeMux()
 	routes.SetupWalletRoutes(mux, ctrl)
 	server := httptest.NewServer(mux)

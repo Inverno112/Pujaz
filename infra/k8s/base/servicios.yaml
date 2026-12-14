@@ -229,7 +229,15 @@ spec:
             - {name: DATABASE_URL, value: "postgres://pujaz_user:$(POSTGRES_PASSWORD)@pz-billetera-db:5432/pujaz_billetera?sslmode=disable"}
             - {name: PORT, value: "8082"}
             - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
-            # Pasarela de pagos Wompi: las llaves salen del Secret (de .env); si faltan, las recargas responden 503.
+            # Pasarela de pagos (rapyd por defecto, o wompi): las llaves salen del Secret (de .env);
+            # si faltan, las recargas responden 503.
+            - {name: PASARELA, value: "rapyd"}
+            - {name: PAGOS_URL_REGRESO, value: "https://localhost:8080/billetera/recarga"}
+            - {name: RAPYD_API_URL, value: "https://sandboxapi.rapyd.net"}
+            - name: RAPYD_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: RAPYD_ACCESS_KEY, optional: true}}
+            - name: RAPYD_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: RAPYD_SECRET_KEY, optional: true}}
             - {name: WOMPI_API_URL, value: "https://sandbox.wompi.co/v1"}
             - name: WOMPI_PUBLIC_KEY
               valueFrom: {secretKeyRef: {name: pujaz-secretos, key: WOMPI_PUBLIC_KEY, optional: true}}

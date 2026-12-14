@@ -12,8 +12,8 @@ export function createWalletResolvers(walletService: WalletService) {
       // El usuario sale del token: nadie puede iniciar ni confirmar recargas de otro.
       startTopup: (_parent: unknown, args: { amount: number }, ctx: GatewayContext) =>
         walletService.startTopup(requireUser(ctx).id, args.amount),
-      confirmTopup: (_parent: unknown, args: { transactionId: string }, ctx: GatewayContext) =>
-        walletService.confirmTopup(requireUser(ctx).id, args.transactionId),
+      confirmTopup: (_parent: unknown, args: { reference: string; transactionId?: string | null }, ctx: GatewayContext) =>
+        walletService.confirmTopup(requireUser(ctx).id, args.reference, args.transactionId),
     },
   };
 }
