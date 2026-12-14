@@ -1,0 +1,82 @@
+# Prueba de rendimiento del balanceador (P4) dentro del clúster de AWS.
+# k6 corre en data-2 (tiene solo las copias pasivas) y ataca al WAF por su Service interno con la
+# query GraphQL `items`: WAF → proxy → gateway → balanceador → catálogo. Así la conexión de quien
+# prueba no entra en la medición. El rango interno de los pods está exento del límite del WAF
+# (infra/k8s/aws/ip-confiables.conf); el tráfico de internet sigue limitado.
+#
+# Uso:
+#   kubectl -n pujaz delete job pz-carga --ignore-not-found
+#   kubectl apply -f infra/pruebas/carga/k6.yaml
+#   kubectl -n pujaz logs -f job/pz-carga
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pz-carga
+  namespace: pujaz
+data:
+  prueba.js: |
+    // Mismo método de docs/rendimiento/analisis.md: VUS usuarios durante 30 s, cada uno pide y espera 1 s.
+    import http from 'k6/http';
+    import { check, sleep } from 'k6';
+    import { Rate } from 'k6/metrics';
+
+    const URL = 'https://pz-waf-fw.pujaz.svc.cluster.local:8080/graphql';
+    const CUERPO = JSON.stringify({ query: '{ items { id name } }' });
+    const errores = new Rate('errores');
+
+    export const options = {
+      vus: Number(__ENV.VUS || 1),
+      duration: '30s',
+      insecureSkipTLSVerify: true, // certificado autofirmado
+      summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'max'],
+    };
+
+    export default function () {
+      const r = http.post(URL, CUERPO, { headers: { 'Content-Type': 'application/json' } });
+      const ok = check(r, {
+        'status 200': (x) => x.status === 200,
+        'catalogo': (x) => typeof x.body === 'string' && x.body.includes('"items"') && !x.body.includes('"errors"'),
+      });
+      errores.add(!ok);
+      sleep(1);
+    }
+  correr.sh: |
+    #!/bin/sh
+    # Un nivel tras otro, con 60 s de pausa (el HPA alcanza a reaccionar y se ve en kubectl get hpa -w).
+    for VUS in ${NIVELES:-1 50 100 200 500}; do
+      echo "=== NIVEL $VUS usuarios ($(date -u +%H:%M:%S) UTC) ==="
+      k6 run --quiet -e VUS="$VUS" --summary-export="/tmp/vus-$VUS.json" /prueba/prueba.js || true
+      echo "=== RESUMEN $VUS"
+      cat "/tmp/vus-$VUS.json"
+      echo
+      sleep 60
+    done
+    echo "=== FIN ($(date -u +%H:%M:%S) UTC) ==="
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pz-carga
+  namespace: pujaz
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector: {pujaz/nodo: data-2}
+      tolerations:
+        - {key: role, operator: Equal, value: data, effect: NoSchedule}
+      containers:
+        - name: k6
+          image: grafana/k6:latest
+          command: [sh, /prueba/correr.sh]
+          env:
+            - {name: NIVELES, value: "1 50 100 200 500"}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: prueba, mountPath: /prueba}
+      volumes:
+        - name: prueba
+          configMap: {name: pz-carga}

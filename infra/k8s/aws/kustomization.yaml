@@ -20,4 +20,19 @@ patches:
       # Cada nodo atiende solo con su WAF: el NLB descarta el nodo que no lo tenga.
       - {op: add, path: /spec/externalTrafficPolicy, value: Local}
 
+  # Lista de IP confiables del WAF: la de la imagen más la red interna (prueba de carga).
+  - target: {kind: Deployment, name: pz-waf-fw}
+    patch: |
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: listas, configMap: {name: waf-listas}}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: listas, mountPath: /etc/nginx/listas/ip-confiables.conf, subPath: ip-confiables.conf, readOnly: true}
+
+configMapGenerator:
+  - name: waf-listas
+    namespace: pujaz
+    files: [ip-confiables.conf]
+
 # Imágenes en ECR: las fija infra/aws.sh con "kustomize edit set image" (lleva el número de cuenta).
