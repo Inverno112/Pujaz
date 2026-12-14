@@ -1,191 +1,180 @@
-# Bases de datos y RabbitMQ: por ahora una copia de cada una, todas en data-1.
-# data-2 queda libre hasta que se agreguen las copias y el failover.
-apiVersion: apps/v1
-kind: StatefulSet
+# Bases de datos y RabbitMQ: cada una con su copia, la activa en data-1 y la pasiva en data-2
+# (vista de despliegue). El tercer voto (árbitros de MongoDB, Sentinel de Redis y el miembro 3 de
+# RabbitMQ) va en app-1. Los nodos de datos tienen el taint role=data:NoSchedule.
+# PostgreSQL (usuarios, subastas y billetera) con el operador CloudNativePG: activa y copia en
+# los dos nodos de datos, con cambio de activa automático (Hot spare). El operador lo instala
+# infra/local.sh (en GCP, el mismo paso). La contraseña sale del Secret pujaz-pg-app.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
 metadata:
   name: pz-usuarios-db
 spec:
-  serviceName: pz-usuarios-db
-  replicas: 1
-  selector:
-    matchLabels: {app: pz-usuarios-db}
-  template:
-    metadata:
-      labels: {app: pz-usuarios-db}
-    spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
-      enableServiceLinks: false
-      containers:
-        - name: pz-usuarios-db
-          image: postgres:15
-          ports: [{containerPort: 5432}]
-          env:
-            - name: POSTGRES_PASSWORD
-              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
-            - {name: POSTGRES_USER, value: "pujaz_user"}
-            - {name: POSTGRES_DB, value: "pujaz_usuarios"}
-            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
-          readinessProbe:
-            tcpSocket: {port: 5432}
-            periodSeconds: 5
-          resources:
-            requests: {cpu: 50m, memory: 64Mi}
-          volumeMounts:
-            - {name: datos, mountPath: /var/lib/postgresql/data}
-            - {name: inicio, mountPath: /docker-entrypoint-initdb.d}
-      volumes:
-        - name: inicio
-          configMap: {name: usuarios-inicio}
-  volumeClaimTemplates:
-    - metadata: {name: datos}
-      spec:
-        accessModes: [ReadWriteOnce]
-        resources: {requests: {storage: 1Gi}}
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:15
+  primaryUpdateStrategy: unsupervised
+  # Síncrona preferida: confirma en las dos copias; si falta la copia, la activa sigue sola.
+  postgresql:
+    synchronous: {method: any, number: 1, dataDurability: preferred}
+  bootstrap:
+    initdb:
+      database: pujaz_usuarios
+      owner: pujaz_user
+      secret: {name: pujaz-pg-app}
+      # El esquema y los datos iniciales de usuarios (el servicio no crea tablas al arrancar).
+      postInitApplicationSQLRefs:
+        configMapRefs:
+          - {name: usuarios-inicio, key: 000001_init_schema.sql}
+          - {name: usuarios-inicio, key: 000002_seed_data.sql}
+          - {name: usuarios-inicio, key: permisos.sql}
+  storage: {size: 1Gi}
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+  # Una instancia en cada nodo de datos (data-1 y data-2), nunca las dos en el mismo.
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+    nodeSelector: {pujaz/rol: datos}
+    tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
 ---
+# Mismo nombre de antes: las apps no cambian. Apunta siempre a la instancia activa (primaria);
+# si cae, CloudNativePG promueve la copia y le pone la etiqueta primary.
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-usuarios-db
 spec:
-  selector: {app: pz-usuarios-db}
+  selector: {cnpg.io/cluster: pz-usuarios-db, cnpg.io/instanceRole: primary}
   ports:
     - {name: p5432, port: 5432, targetPort: 5432}
 ---
-apiVersion: apps/v1
-kind: StatefulSet
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
 metadata:
   name: pz-subastas-db
 spec:
-  serviceName: pz-subastas-db
-  replicas: 1
-  selector:
-    matchLabels: {app: pz-subastas-db}
-  template:
-    metadata:
-      labels: {app: pz-subastas-db}
-    spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
-      enableServiceLinks: false
-      containers:
-        - name: pz-subastas-db
-          image: postgres:15
-          ports: [{containerPort: 5432}]
-          env:
-            - name: POSTGRES_PASSWORD
-              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
-            - {name: POSTGRES_USER, value: "pujaz_user"}
-            - {name: POSTGRES_DB, value: "pujaz_subastas"}
-            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
-          readinessProbe:
-            tcpSocket: {port: 5432}
-            periodSeconds: 5
-          resources:
-            requests: {cpu: 50m, memory: 64Mi}
-          volumeMounts:
-            - {name: datos, mountPath: /var/lib/postgresql/data}
-  volumeClaimTemplates:
-    - metadata: {name: datos}
-      spec:
-        accessModes: [ReadWriteOnce]
-        resources: {requests: {storage: 1Gi}}
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:15
+  primaryUpdateStrategy: unsupervised
+  # Síncrona preferida: confirma en las dos copias; si falta la copia, la activa sigue sola.
+  postgresql:
+    synchronous: {method: any, number: 1, dataDurability: preferred}
+  bootstrap:
+    initdb:
+      database: pujaz_subastas
+      owner: pujaz_user
+      secret: {name: pujaz-pg-app}
+  storage: {size: 1Gi}
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+  # Una instancia en cada nodo de datos (data-1 y data-2), nunca las dos en el mismo.
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+    nodeSelector: {pujaz/rol: datos}
+    tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
 ---
+# Mismo nombre de antes: las apps no cambian. Apunta siempre a la instancia activa (primaria);
+# si cae, CloudNativePG promueve la copia y le pone la etiqueta primary.
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-subastas-db
 spec:
-  selector: {app: pz-subastas-db}
+  selector: {cnpg.io/cluster: pz-subastas-db, cnpg.io/instanceRole: primary}
   ports:
     - {name: p5432, port: 5432, targetPort: 5432}
 ---
-apiVersion: apps/v1
-kind: StatefulSet
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
 metadata:
   name: pz-billetera-db
 spec:
-  serviceName: pz-billetera-db
-  replicas: 1
-  selector:
-    matchLabels: {app: pz-billetera-db}
-  template:
-    metadata:
-      labels: {app: pz-billetera-db}
-    spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
-      enableServiceLinks: false
-      containers:
-        - name: pz-billetera-db
-          image: postgres:15
-          ports: [{containerPort: 5432}]
-          env:
-            - name: POSTGRES_PASSWORD
-              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
-            - {name: POSTGRES_USER, value: "pujaz_user"}
-            - {name: POSTGRES_DB, value: "pujaz_billetera"}
-            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
-          readinessProbe:
-            tcpSocket: {port: 5432}
-            periodSeconds: 5
-          resources:
-            requests: {cpu: 50m, memory: 64Mi}
-          volumeMounts:
-            - {name: datos, mountPath: /var/lib/postgresql/data}
-  volumeClaimTemplates:
-    - metadata: {name: datos}
-      spec:
-        accessModes: [ReadWriteOnce]
-        resources: {requests: {storage: 1Gi}}
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:15
+  primaryUpdateStrategy: unsupervised
+  # Síncrona preferida: confirma en las dos copias; si falta la copia, la activa sigue sola.
+  postgresql:
+    synchronous: {method: any, number: 1, dataDurability: preferred}
+  bootstrap:
+    initdb:
+      database: pujaz_billetera
+      owner: pujaz_user
+      secret: {name: pujaz-pg-app}
+  storage: {size: 1Gi}
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+  # Una instancia en cada nodo de datos (data-1 y data-2), nunca las dos en el mismo.
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+    nodeSelector: {pujaz/rol: datos}
+    tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
 ---
+# Mismo nombre de antes: las apps no cambian. Apunta siempre a la instancia activa (primaria);
+# si cae, CloudNativePG promueve la copia y le pone la etiqueta primary.
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-billetera-db
 spec:
-  selector: {app: pz-billetera-db}
+  selector: {cnpg.io/cluster: pz-billetera-db, cnpg.io/instanceRole: primary}
   ports:
     - {name: p5432, port: 5432, targetPort: 5432}
 ---
+# pz-catalogo-db: replica set rs-catalogo con dos miembros que guardan datos (uno en cada nodo de datos) y un
+# árbitro que solo vota. Si cae la activa, los dos votos que quedan eligen a la copia.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: pz-catalogo-db
 spec:
   serviceName: pz-catalogo-db
-  replicas: 1
+  replicas: 2
+  podManagementPolicy: Parallel
   selector:
     matchLabels: {app: pz-catalogo-db}
   template:
     metadata:
       labels: {app: pz-catalogo-db}
     spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      nodeSelector: {pujaz/rol: datos}
+      tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: pz-catalogo-db}}
+              topologyKey: kubernetes.io/hostname
       enableServiceLinks: false
       containers:
         - name: pz-catalogo-db
           image: mongo:6
+          args: [--replSet, rs-catalogo, --bind_ip_all]
           ports: [{containerPort: 27017}]
           readinessProbe:
-            tcpSocket: {port: 27017}
+            exec: {command: [mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]}
             periodSeconds: 5
+            timeoutSeconds: 4
           resources:
             requests: {cpu: 50m, memory: 192Mi}
           volumeMounts:
             - {name: datos, mountPath: /data/db}
-            - {name: inicio, mountPath: /docker-entrypoint-initdb.d}
-      volumes:
-        - name: inicio
-          configMap: {name: catalogo-inicio}
   volumeClaimTemplates:
     - metadata: {name: datos}
       spec:
         accessModes: [ReadWriteOnce]
         resources: {requests: {storage: 1Gi}}
 ---
+# Sin IP propia: da un nombre estable a cada miembro (pz-catalogo-db-0.pz-catalogo-db, pz-catalogo-db-1.pz-catalogo-db).
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-catalogo-db
 spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
   selector: {app: pz-catalogo-db}
   ports:
     - {name: p27017, port: 27017, targetPort: 27017}
@@ -193,25 +182,118 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  name: pz-catalogo-db-arbitro
+spec:
+  serviceName: pz-catalogo-db-arbitro
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-catalogo-db-arbitro}
+  template:
+    metadata:
+      labels: {app: pz-catalogo-db-arbitro}
+    spec:
+      # Tercer voto en app-1; si cae app-1, se recrea en app-2 a los 30 s.
+      nodeSelector: {pujaz/rol: app}
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference: {matchExpressions: [{key: pujaz/nodo, operator: In, values: [app-1]}]}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      enableServiceLinks: false
+      containers:
+        - name: pz-catalogo-db-arbitro
+          image: mongo:6
+          args: [--replSet, rs-catalogo, --bind_ip_all]
+          ports: [{containerPort: 27017}]
+          resources:
+            requests: {cpu: 20m, memory: 96Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-catalogo-db-arbitro
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: pz-catalogo-db-arbitro}
+  ports:
+    - {name: p27017, port: 27017, targetPort: 27017}
+---
+# Arma el replica set una sola vez (si ya existe, no hace nada). El miembro 0 tiene más
+# prioridad: cuando vuelve, recupera el papel de activo.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pz-catalogo-db-iniciar
+spec:
+  backoffLimit: 30
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: iniciar
+          image: mongo:6
+          env:
+            - {name: URI, value: "mongodb://pz-catalogo-db-0.pz-catalogo-db:27017,pz-catalogo-db-1.pz-catalogo-db:27017/?replicaSet=rs-catalogo"}
+          command:
+            - bash
+            - -ec
+            - |
+              until mongosh --host pz-catalogo-db-0.pz-catalogo-db --quiet --eval 'db.adminCommand("ping").ok' >/dev/null 2>&1; do sleep 2; done
+              mongosh --host pz-catalogo-db-0.pz-catalogo-db --quiet --eval '
+                try { rs.status(); print("replica set ya iniciado") } catch (e) {
+                  rs.initiate({_id: "rs-catalogo", members: [
+                    {_id: 0, host: "pz-catalogo-db-0.pz-catalogo-db:27017", priority: 2},
+                    {_id: 1, host: "pz-catalogo-db-1.pz-catalogo-db:27017", priority: 1},
+                    {_id: 2, host: "pz-catalogo-db-arbitro-0.pz-catalogo-db-arbitro:27017", arbiterOnly: true}]})
+                }'
+              until mongosh "$URI" --quiet --eval 'db.hello().isWritablePrimary' | grep -q true; do sleep 2; done
+
+              # Datos iniciales, solo si la base está vacía.
+              mongosh "$URI" --quiet --eval 'if (db.getSiblingDB("pujaz_catalogo").articulos.countDocuments() == 0) load("/inicio/init.js")'
+          volumeMounts:
+            - {name: inicio, mountPath: /inicio}
+      volumes:
+        - name: inicio
+          configMap: {name: catalogo-inicio}
+---
+# pz-postpuja-db: replica set rs-postpuja con dos miembros que guardan datos (uno en cada nodo de datos) y un
+# árbitro que solo vota. Si cae la activa, los dos votos que quedan eligen a la copia.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
   name: pz-postpuja-db
 spec:
   serviceName: pz-postpuja-db
-  replicas: 1
+  replicas: 2
+  podManagementPolicy: Parallel
   selector:
     matchLabels: {app: pz-postpuja-db}
   template:
     metadata:
       labels: {app: pz-postpuja-db}
     spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      nodeSelector: {pujaz/rol: datos}
+      tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: pz-postpuja-db}}
+              topologyKey: kubernetes.io/hostname
       enableServiceLinks: false
       containers:
         - name: pz-postpuja-db
           image: mongo:6
+          args: [--replSet, rs-postpuja, --bind_ip_all]
           ports: [{containerPort: 27017}]
           readinessProbe:
-            tcpSocket: {port: 27017}
+            exec: {command: [mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]}
             periodSeconds: 5
+            timeoutSeconds: 4
           resources:
             requests: {cpu: 50m, memory: 192Mi}
           volumeMounts:
@@ -222,11 +304,14 @@ spec:
         accessModes: [ReadWriteOnce]
         resources: {requests: {storage: 1Gi}}
 ---
+# Sin IP propia: da un nombre estable a cada miembro (pz-postpuja-db-0.pz-postpuja-db, pz-postpuja-db-1.pz-postpuja-db).
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-postpuja-db
 spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
   selector: {app: pz-postpuja-db}
   ports:
     - {name: p27017, port: 27017, targetPort: 27017}
@@ -234,22 +319,120 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  name: pz-postpuja-db-arbitro
+spec:
+  serviceName: pz-postpuja-db-arbitro
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-postpuja-db-arbitro}
+  template:
+    metadata:
+      labels: {app: pz-postpuja-db-arbitro}
+    spec:
+      # Tercer voto en app-1; si cae app-1, se recrea en app-2 a los 30 s.
+      nodeSelector: {pujaz/rol: app}
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference: {matchExpressions: [{key: pujaz/nodo, operator: In, values: [app-1]}]}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      enableServiceLinks: false
+      containers:
+        - name: pz-postpuja-db-arbitro
+          image: mongo:6
+          args: [--replSet, rs-postpuja, --bind_ip_all]
+          ports: [{containerPort: 27017}]
+          resources:
+            requests: {cpu: 20m, memory: 96Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-postpuja-db-arbitro
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: pz-postpuja-db-arbitro}
+  ports:
+    - {name: p27017, port: 27017, targetPort: 27017}
+---
+# Arma el replica set una sola vez (si ya existe, no hace nada). El miembro 0 tiene más
+# prioridad: cuando vuelve, recupera el papel de activo.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pz-postpuja-db-iniciar
+spec:
+  backoffLimit: 30
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: iniciar
+          image: mongo:6
+          env:
+            - {name: URI, value: "mongodb://pz-postpuja-db-0.pz-postpuja-db:27017,pz-postpuja-db-1.pz-postpuja-db:27017/?replicaSet=rs-postpuja"}
+          command:
+            - bash
+            - -ec
+            - |
+              until mongosh --host pz-postpuja-db-0.pz-postpuja-db --quiet --eval 'db.adminCommand("ping").ok' >/dev/null 2>&1; do sleep 2; done
+              mongosh --host pz-postpuja-db-0.pz-postpuja-db --quiet --eval '
+                try { rs.status(); print("replica set ya iniciado") } catch (e) {
+                  rs.initiate({_id: "rs-postpuja", members: [
+                    {_id: 0, host: "pz-postpuja-db-0.pz-postpuja-db:27017", priority: 2},
+                    {_id: 1, host: "pz-postpuja-db-1.pz-postpuja-db:27017", priority: 1},
+                    {_id: 2, host: "pz-postpuja-db-arbitro-0.pz-postpuja-db-arbitro:27017", arbiterOnly: true}]})
+                }'
+              until mongosh "$URI" --quiet --eval 'db.hello().isWritablePrimary' | grep -q true; do sleep 2; done
+          volumeMounts: []
+      volumes: []
+---
+# Redis de notificaciones: principal y copia (una en cada nodo de datos) y tres Sentinel (en
+# data-1, data-2 y app-1). Si cae la principal, dos Sentinel bastan para promover la copia; el
+# servicio pregunta a Sentinel cuál es la principal (REDIS_SENTINELS).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
   name: pz-notificaciones-db
 spec:
   serviceName: pz-notificaciones-db
-  replicas: 1
+  replicas: 2
+  podManagementPolicy: Parallel
   selector:
     matchLabels: {app: pz-notificaciones-db}
   template:
     metadata:
-      labels: {app: pz-notificaciones-db}
+      labels: {app: pz-notificaciones-db, centinela: notificaciones}
     spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      nodeSelector: {pujaz/rol: datos}
+      tolerations: [{key: role, operator: Equal, value: data, effect: NoSchedule}]
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: pz-notificaciones-db}}
+              topologyKey: kubernetes.io/hostname
       enableServiceLinks: false
       containers:
         - name: pz-notificaciones-db
           image: redis:alpine
-          args: [redis-server, --appendonly, "yes"]
+          command:
+            - sh
+            - -ec
+            - |
+              YO="$(hostname).pz-notificaciones-db"
+              MASTER=$(redis-cli -h pz-notificaciones-sentinel -p 26379 --raw sentinel get-master-addr-by-name notificaciones 2>/dev/null | head -1 || true)
+              if [ -z "$MASTER" ]; then
+                if [ "$(hostname)" = pz-notificaciones-db-0 ]; then MASTER="$YO"; else MASTER=pz-notificaciones-db-0.pz-notificaciones-db; fi
+              fi
+              if [ "$MASTER" = "$YO" ]; then
+                exec redis-server --appendonly yes --replica-announce-ip "$YO"
+              fi
+              exec redis-server --appendonly yes --replica-announce-ip "$YO" --replicaof "$MASTER" 6379
           ports: [{containerPort: 6379}]
           readinessProbe:
             tcpSocket: {port: 6379}
@@ -258,56 +441,260 @@ spec:
             requests: {cpu: 50m, memory: 32Mi}
           volumeMounts:
             - {name: datos, mountPath: /data}
+        - name: pz-sentinel
+          image: redis:alpine
+          env:
+            - name: POD
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: ANUNCIO, value: "$(POD).pz-notificaciones-db"}
+          command:
+            - sh
+            - -ec
+            - |
+              # La principal actual según los Sentinel que ya corren; si no hay, la del miembro 0.
+              MASTER=$(redis-cli -h pz-notificaciones-sentinel -p 26379 --raw sentinel get-master-addr-by-name notificaciones 2>/dev/null | head -1 || true)
+              [ -n "$MASTER" ] || MASTER=pz-notificaciones-db-0.pz-notificaciones-db
+              for i in $(seq 1 30); do redis-cli -h "$MASTER" ping >/dev/null 2>&1 && break; sleep 2; done
+              cat > /tmp/sentinel.conf <<EOF
+              port 26379
+              sentinel resolve-hostnames yes
+              sentinel announce-hostnames yes
+              sentinel announce-ip $ANUNCIO
+              sentinel monitor notificaciones $MASTER 6379 2
+              sentinel down-after-milliseconds notificaciones 5000
+              sentinel failover-timeout notificaciones 20000
+              sentinel parallel-syncs notificaciones 1
+              EOF
+              exec redis-sentinel /tmp/sentinel.conf
+          ports: [{containerPort: 26379}]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
   volumeClaimTemplates:
     - metadata: {name: datos}
       spec:
         accessModes: [ReadWriteOnce]
         resources: {requests: {storage: 1Gi}}
 ---
+# Sin IP propia: nombre estable para cada miembro (pz-notificaciones-db-0.pz-notificaciones-db).
 apiVersion: v1
 kind: Service
 metadata:
   name: pz-notificaciones-db
 spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
   selector: {app: pz-notificaciones-db}
   ports:
     - {name: p6379, port: 6379, targetPort: 6379}
+    - {name: p26379, port: 26379, targetPort: 26379}
+---
+# Tercer Sentinel: vota, no guarda datos.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-notificaciones-centinela
+spec:
+  serviceName: pz-notificaciones-centinela
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-notificaciones-centinela}
+  template:
+    metadata:
+      labels: {app: pz-notificaciones-centinela, centinela: notificaciones}
+    spec:
+      # Tercer voto en app-1; si cae app-1, se recrea en app-2 a los 30 s.
+      nodeSelector: {pujaz/rol: app}
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference: {matchExpressions: [{key: pujaz/nodo, operator: In, values: [app-1]}]}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      enableServiceLinks: false
+      containers:
+        - name: pz-sentinel
+          image: redis:alpine
+          env:
+            - name: POD
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: ANUNCIO, value: "$(POD).pz-notificaciones-centinela"}
+          command:
+            - sh
+            - -ec
+            - |
+              # La principal actual según los Sentinel que ya corren; si no hay, la del miembro 0.
+              MASTER=$(redis-cli -h pz-notificaciones-sentinel -p 26379 --raw sentinel get-master-addr-by-name notificaciones 2>/dev/null | head -1 || true)
+              [ -n "$MASTER" ] || MASTER=pz-notificaciones-db-0.pz-notificaciones-db
+              for i in $(seq 1 30); do redis-cli -h "$MASTER" ping >/dev/null 2>&1 && break; sleep 2; done
+              cat > /tmp/sentinel.conf <<EOF
+              port 26379
+              sentinel resolve-hostnames yes
+              sentinel announce-hostnames yes
+              sentinel announce-ip $ANUNCIO
+              sentinel monitor notificaciones $MASTER 6379 2
+              sentinel down-after-milliseconds notificaciones 5000
+              sentinel failover-timeout notificaciones 20000
+              sentinel parallel-syncs notificaciones 1
+              EOF
+              exec redis-sentinel /tmp/sentinel.conf
+          ports: [{containerPort: 26379}]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-notificaciones-centinela
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: pz-notificaciones-centinela}
+  ports:
+    - {name: p26379, port: 26379, targetPort: 26379}
+---
+# Los tres Sentinel: aquí pregunta el servicio cuál es la principal.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-notificaciones-sentinel
+spec:
+  selector: {centinela: notificaciones}
+  ports:
+    - {name: p26379, port: 26379, targetPort: 26379}
+---
+# RabbitMQ con 3 miembros (data-1, data-2 y app-1): se encuentran solos con el plugin de
+# Kubernetes y las colas durables son de quórum (se replican en los 3; aguanta perder uno).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pz-eventos-mq
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pz-eventos-mq
+rules:
+  - {apiGroups: [""], resources: [endpoints], verbs: [get]}
+  - {apiGroups: [""], resources: [events], verbs: [create]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pz-eventos-mq
+subjects:
+  - {kind: ServiceAccount, name: pz-eventos-mq}
+roleRef:
+  {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pz-eventos-mq}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pz-eventos-mq-config
+data:
+  enabled_plugins: |
+    [rabbitmq_management,rabbitmq_peer_discovery_k8s].
+  20-pujaz.conf: |
+    cluster_formation.peer_discovery_backend = k8s
+    cluster_formation.k8s.host = kubernetes.default.svc.cluster.local
+    cluster_formation.k8s.address_type = hostname
+    cluster_formation.k8s.service_name = pz-eventos-mq-nodos
+    cluster_formation.k8s.hostname_suffix = .pz-eventos-mq-nodos.pujaz.svc.cluster.local
+    cluster_formation.node_cleanup.only_log_warning = true
+    cluster_partition_handling = pause_minority
+    # Las colas que los servicios declaran sin tipo quedan replicadas.
+    default_queue_type = quorum
+    loopback_users.guest = false
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: pz-eventos-mq
 spec:
-  serviceName: pz-eventos-mq
-  replicas: 1
+  serviceName: pz-eventos-mq-nodos
+  replicas: 3
+  podManagementPolicy: Parallel
   selector:
     matchLabels: {app: pz-eventos-mq}
   template:
     metadata:
       labels: {app: pz-eventos-mq}
     spec:
-      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      serviceAccountName: pz-eventos-mq
+      tolerations:
+        - {key: role, operator: Equal, value: data, effect: NoSchedule}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      affinity:
+        # Primero los dos nodos de datos; el tercero va a app-1.
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference: {matchExpressions: [{key: pujaz/rol, operator: In, values: [datos]}]}
+            - weight: 10
+              preference: {matchExpressions: [{key: pujaz/nodo, operator: In, values: [app-1]}]}
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: pz-eventos-mq}}
+              topologyKey: kubernetes.io/hostname
       enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        # El cookie de Erlang (igual en los 3) es lo que les deja formar el clúster.
+        - name: cookie
+          image: rabbitmq:3-management-alpine
+          command: [sh, -c, "cp /cookie/cookie /var/lib/rabbitmq/.erlang.cookie && chown 999:999 /var/lib/rabbitmq/.erlang.cookie && chmod 600 /var/lib/rabbitmq/.erlang.cookie"]
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/rabbitmq}
+            - {name: cookie, mountPath: /cookie}
       containers:
         - name: pz-eventos-mq
           image: rabbitmq:3-management-alpine
-          ports: [{containerPort: 5672}]
+          ports: [{containerPort: 5672}, {containerPort: 15672}, {containerPort: 4369}, {containerPort: 25672}]
           env:
             - {name: RABBITMQ_DEFAULT_USER, value: "guest"}
             - {name: RABBITMQ_DEFAULT_PASS, value: "guest"}
+            - name: POD
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: RABBITMQ_USE_LONGNAME, value: "true"}
+            - {name: RABBITMQ_NODENAME, value: "rabbit@$(POD).pz-eventos-mq-nodos.pujaz.svc.cluster.local"}
           readinessProbe:
-            tcpSocket: {port: 5672}
-            periodSeconds: 5
+            exec: {command: [rabbitmq-diagnostics, -q, check_port_connectivity]}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 10
           resources:
-            requests: {cpu: 50m, memory: 160Mi}
+            requests: {cpu: 50m, memory: 200Mi}
           volumeMounts:
             - {name: datos, mountPath: /var/lib/rabbitmq}
+            - {name: config, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins}
+            - {name: config, mountPath: /etc/rabbitmq/conf.d/20-pujaz.conf, subPath: 20-pujaz.conf}
+      volumes:
+        - name: config
+          configMap: {name: pz-eventos-mq-config}
+        - name: cookie
+          secret: {secretName: pujaz-mq-cookie}
   volumeClaimTemplates:
     - metadata: {name: datos}
       spec:
         accessModes: [ReadWriteOnce]
         resources: {requests: {storage: 1Gi}}
 ---
+# Nombres estables de cada miembro (los usa el plugin para encontrarse).
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-eventos-mq-nodos
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: pz-eventos-mq}
+  ports:
+    - {name: epmd, port: 4369, targetPort: 4369}
+    - {name: cluster, port: 25672, targetPort: 25672}
+---
+# Los servicios se conectan aquí (mismo nombre de siempre): cualquiera de los 3 sirve.
 apiVersion: v1
 kind: Service
 metadata:

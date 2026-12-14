@@ -16,9 +16,12 @@ configMapGenerator:
     files: [default.conf.template=../../../docker/nginx/default.conf.template]
   - name: movil-rp
     files: [default.conf.template=../../../docker/nginx/movil.conf.template]
+  # Sin sufijo: lo usa el Cluster de CloudNativePG, que kustomize no sabe renombrar.
   - name: usuarios-inicio
+    options: {disableNameSuffixHash: true}
     files:
       - 000001_init_schema.sql=../../../Pz_usuarios_cl/migrations/000001_init_schema.up.sql
       - 000002_seed_data.sql=../../../Pz_usuarios_cl/migrations/000002_seed_data.up.sql
+      - permisos.sql=usuarios-permisos.sql
   - name: catalogo-inicio
     files: [init.js=../../../Pz_catalogo_db/init.js]
