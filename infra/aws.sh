@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Despliegue en AWS (EKS). Uso: infra/aws.sh arriba | imagenes | estado | abajo | abajo-todo
+# Despliegue en AWS (EKS). Uso: infra/aws.sh preparar | arriba | imagenes | estado | abajo | abajo-todo
+#   preparar    sin clúster (sin costo por hora): crea los repositorios de ECR y sube las imágenes
 #   arriba      crea el clúster (Terraform), sube las imágenes que falten y despliega Pujaz
 #   imagenes    reconstruye las imágenes con el código actual y reinicia los servicios
 #   estado      nodos, pods, HPA, bases y la URL
@@ -18,8 +19,9 @@ TAG="${TAG:-$(git rev-parse --short HEAD)}"
 PROPIAS="waf_fw web_fe api_ag usuarios_cl subastas_cl billetera_cl catalogo_cl postpuja_cl
          notificaciones_cl cierre_cl balanceador_lb registro_sd latido_sc"
 
-region() { $TF output -raw region; }
-registro() { $TF output -raw registro; }
+REGION="${AWS_REGION:-us-east-1}"   # la misma de infra/terraform/aws (variable region)
+region() { echo "$REGION"; }
+registro() { echo "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$REGION.amazonaws.com"; }
 
 infraestructura() {
   $TF init -input=false
@@ -132,6 +134,11 @@ bajar_kubernetes() {
 }
 
 case "${1:-}" in
+  preparar) # hacer commit antes: la etiqueta de las imágenes es el commit
+    $TF init -input=false
+    $TF apply -input=false -auto-approve -target=aws_ecr_repository.imagen
+    imagenes
+    ;;
   arriba)
     [ -f .env ] || { echo "Falta .env en la raíz" >&2; exit 1; }
     infraestructura
@@ -168,7 +175,7 @@ case "${1:-}" in
     revisar_cobros
     ;;
   *)
-    sed -n '2,8p' "$0"
+    sed -n '2,9p' "$0"
     exit 1
     ;;
 esac

@@ -93,7 +93,28 @@ PostgreSQL promueve la copia de `data-2`, Mongo elige primaria nueva, Sentinel c
 principal y RabbitMQ sigue con 2 de 3. Medir segundos con fallos y comparar saldos antes y después.
 Volver con `minSize=1,maxSize=1,desiredSize=1`.
 
-### 5. Costo
+### 5. Pruebas (orden para no pagar horas de más)
+
+Antes de prender, sin costo por hora: hacer commit de todo y `infra/aws.sh preparar` (crea solo los
+repositorios de ECR y sube las imágenes; es lo más lento). Después, con el clúster arriba:
+
+| # | Paso | Comando | Tiempo |
+|---|---|---|---|
+| 1 | Subir | `infra/aws.sh arriba` | ~20 min |
+| 2 | Humo: estado completo y la web (entrar, catálogo, pujar, recargar con Rapyd) | `infra/pruebas/aws_evidencia.sh foto inicial` | ~10 min |
+| 3 | Rendimiento del balanceador + HPA (k6 dentro del clúster, niveles 1–500) | `infra/pruebas/aws_evidencia.sh carga` | ~15 min |
+| 4 | Caída de `app-1` | `infra/pruebas/aws_evidencia.sh caida app-1 aws` | ~8 min |
+| 5 | Caída de `data-1` (Hot spare): lecturas y recargas continuas; el saldo debe subir exactamente lo confirmado | `infra/pruebas/aws_evidencia.sh caida data-1 aws` | ~15 min |
+| 6 | Foto final y bajar | `infra/pruebas/aws_evidencia.sh foto final` y `infra/aws.sh abajo` | ~10 min |
+
+- La evidencia queda en `docs/pruebas-aws/<fecha>/`.
+- k6 corre en `data-2` (solo copias pasivas) contra el Service interno del WAF: la conexión de quien
+  prueba no entra en la medición. El rango interno de la VPC está exento del límite del WAF
+  (`infra/k8s/aws/ip-confiables.conf`); el tráfico de internet sigue limitado.
+- **Regla de corte:** si algo falla y no se arregla en ~15 min, se guarda el error, se baja y se
+  arregla sin el clúster prendido.
+
+### 6. Costo
 
 Aproximado (sin verificar; sale de los créditos): EKS ~US$0.10/h + 4 nodos ~US$0.38/h + balanceador,
 discos e IP ~US$0.05/h ≈ **US$0.55/h**. Unas 8 h de pruebas y defensa ≈ US$4–5. Las imágenes en ECR, unos centavos al mes.
