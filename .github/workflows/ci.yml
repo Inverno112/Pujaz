@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [Pz_subastas_cl, Pz_billetera_cl, Pz_cierre_cl]
+        service: [Pz_subastas_cl, Pz_billetera_cl, Pz_cierre_cl, Pz_balanceador_lb, Pz_registro_sd, Pz_latido_sc]
     services:
       postgres:
         image: postgres:15
