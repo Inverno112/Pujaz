@@ -1,0 +1,318 @@
+# Bases de datos y RabbitMQ: por ahora una copia de cada una, todas en data-1.
+# data-2 queda libre hasta que se agreguen las copias y el failover.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-usuarios-db
+spec:
+  serviceName: pz-usuarios-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-usuarios-db}
+  template:
+    metadata:
+      labels: {app: pz-usuarios-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-usuarios-db
+          image: postgres:15
+          ports: [{containerPort: 5432}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: POSTGRES_USER, value: "pujaz_user"}
+            - {name: POSTGRES_DB, value: "pujaz_usuarios"}
+            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
+          readinessProbe:
+            tcpSocket: {port: 5432}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+            - {name: inicio, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: inicio
+          configMap: {name: usuarios-inicio}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-usuarios-db
+spec:
+  selector: {app: pz-usuarios-db}
+  ports:
+    - {name: p5432, port: 5432, targetPort: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-subastas-db
+spec:
+  serviceName: pz-subastas-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-subastas-db}
+  template:
+    metadata:
+      labels: {app: pz-subastas-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-subastas-db
+          image: postgres:15
+          ports: [{containerPort: 5432}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: POSTGRES_USER, value: "pujaz_user"}
+            - {name: POSTGRES_DB, value: "pujaz_subastas"}
+            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
+          readinessProbe:
+            tcpSocket: {port: 5432}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-subastas-db
+spec:
+  selector: {app: pz-subastas-db}
+  ports:
+    - {name: p5432, port: 5432, targetPort: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-billetera-db
+spec:
+  serviceName: pz-billetera-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-billetera-db}
+  template:
+    metadata:
+      labels: {app: pz-billetera-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-billetera-db
+          image: postgres:15
+          ports: [{containerPort: 5432}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: POSTGRES_USER, value: "pujaz_user"}
+            - {name: POSTGRES_DB, value: "pujaz_billetera"}
+            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
+          readinessProbe:
+            tcpSocket: {port: 5432}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-billetera-db
+spec:
+  selector: {app: pz-billetera-db}
+  ports:
+    - {name: p5432, port: 5432, targetPort: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-catalogo-db
+spec:
+  serviceName: pz-catalogo-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-catalogo-db}
+  template:
+    metadata:
+      labels: {app: pz-catalogo-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-catalogo-db
+          image: mongo:6
+          ports: [{containerPort: 27017}]
+          readinessProbe:
+            tcpSocket: {port: 27017}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /data/db}
+            - {name: inicio, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: inicio
+          configMap: {name: catalogo-inicio}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-catalogo-db
+spec:
+  selector: {app: pz-catalogo-db}
+  ports:
+    - {name: p27017, port: 27017, targetPort: 27017}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-postpuja-db
+spec:
+  serviceName: pz-postpuja-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-postpuja-db}
+  template:
+    metadata:
+      labels: {app: pz-postpuja-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-postpuja-db
+          image: mongo:6
+          ports: [{containerPort: 27017}]
+          readinessProbe:
+            tcpSocket: {port: 27017}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /data/db}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-postpuja-db
+spec:
+  selector: {app: pz-postpuja-db}
+  ports:
+    - {name: p27017, port: 27017, targetPort: 27017}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-notificaciones-db
+spec:
+  serviceName: pz-notificaciones-db
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-notificaciones-db}
+  template:
+    metadata:
+      labels: {app: pz-notificaciones-db}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-notificaciones-db
+          image: redis:alpine
+          args: [redis-server, --appendonly, "yes"]
+          ports: [{containerPort: 6379}]
+          readinessProbe:
+            tcpSocket: {port: 6379}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /data}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-notificaciones-db
+spec:
+  selector: {app: pz-notificaciones-db}
+  ports:
+    - {name: p6379, port: 6379, targetPort: 6379}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pz-eventos-mq
+spec:
+  serviceName: pz-eventos-mq
+  replicas: 1
+  selector:
+    matchLabels: {app: pz-eventos-mq}
+  template:
+    metadata:
+      labels: {app: pz-eventos-mq}
+    spec:
+      nodeSelector: {pujaz/rol: datos, pujaz/nodo: data-1}
+      enableServiceLinks: false
+      containers:
+        - name: pz-eventos-mq
+          image: rabbitmq:3-management-alpine
+          ports: [{containerPort: 5672}]
+          env:
+            - {name: RABBITMQ_DEFAULT_USER, value: "guest"}
+            - {name: RABBITMQ_DEFAULT_PASS, value: "guest"}
+          readinessProbe:
+            tcpSocket: {port: 5672}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 160Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/rabbitmq}
+  volumeClaimTemplates:
+    - metadata: {name: datos}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-eventos-mq
+spec:
+  selector: {app: pz-eventos-mq}
+  ports:
+    - {name: p5672, port: 5672, targetPort: 5672}

@@ -1,0 +1,472 @@
+# Gateway y microservicios: dos copias, en los nodos app. Pz_cierre_cl: una sola.
+# Los microservicios no tienen Service: el gateway y el cierre llegan a ellos por
+# Pz_balanceador_lb, que conoce sus réplicas por Pz_registro_sd (distribucion.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: pz-api-ag
+spec:
+  selector: {app: pz-api-ag}
+  trafficDistribution: PreferSameNode # el gateway de su propio nodo; si falta, el del otro
+  ports:
+    - {name: p4000, port: 4000, targetPort: 4000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-api-ag
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-api-ag}
+  template:
+    metadata:
+      labels: {app: pz-api-ag}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-api-ag}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-api-ag
+          image: pujaz/pz-api-ag:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 4000}]
+          env:
+            - name: JWT_SECRET
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: JWT_SECRET}}
+            - {name: NODE_ENV, value: "production"}
+            - {name: PORT, value: "4000"}
+            - {name: CORS_ORIGIN, value: "https://localhost:8080"}
+            - {name: JWT_EXPIRES_IN, value: "24h"}
+            - {name: USE_MOCKS, value: "false"}
+            - {name: MS_CATALOGO_URL, value: "http://pz-balanceador-lb:8090/catalogo"}
+            - {name: MS_SUBASTAS_URL, value: "http://pz-balanceador-lb:8090/subastas"}
+            - {name: MS_BILLETERA_URL, value: "http://pz-balanceador-lb:8090/billetera"}
+            - {name: MS_USUARIOS_URL, value: "http://pz-balanceador-lb:8090/usuarios"}
+            - {name: MS_POSTPUJA_URL, value: "http://pz-balanceador-lb:8090/postpuja"}
+            - {name: MS_NOTIFICACIONES_URL, value: "http://pz-balanceador-lb:8090/notificaciones"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          readinessProbe:
+            httpGet: {path: "/graphql?query=%7B__typename%7D", port: 4000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-usuarios-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-usuarios-cl}
+  template:
+    metadata:
+      labels: {app: pz-usuarios-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-usuarios-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-usuarios-cl
+          image: pujaz/pz-usuarios-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: PORT, value: "8080"}
+            - {name: POSTGRES_USER, value: "pujaz_user"}
+            - {name: SPRING_DATASOURCE_URL, value: "jdbc:postgresql://pz-usuarios-db:5432/pujaz_usuarios"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8080}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 384Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "usuarios"}
+            - {name: PUERTO, value: "8080"}
+            - {name: RUTA_SALUD, value: "/health"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-subastas-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-subastas-cl}
+  template:
+    metadata:
+      labels: {app: pz-subastas-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-subastas-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-subastas-cl
+          image: pujaz/pz-subastas-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8081}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: DATABASE_URL, value: "postgres://pujaz_user:$(POSTGRES_PASSWORD)@pz-subastas-db:5432/pujaz_subastas?sslmode=disable"}
+            - {name: PORT, value: "8081"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8081}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "subastas"}
+            - {name: PUERTO, value: "8081"}
+            - {name: RUTA_SALUD, value: "/health"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-billetera-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-billetera-cl}
+  template:
+    metadata:
+      labels: {app: pz-billetera-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-billetera-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-billetera-cl
+          image: pujaz/pz-billetera-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8082}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pujaz-secretos, key: POSTGRES_PASSWORD}}
+            - {name: DATABASE_URL, value: "postgres://pujaz_user:$(POSTGRES_PASSWORD)@pz-billetera-db:5432/pujaz_billetera?sslmode=disable"}
+            - {name: PORT, value: "8082"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8082}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "billetera"}
+            - {name: PUERTO, value: "8082"}
+            - {name: RUTA_SALUD, value: "/health"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-catalogo-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-catalogo-cl}
+  template:
+    metadata:
+      labels: {app: pz-catalogo-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-catalogo-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-catalogo-cl
+          image: pujaz/pz-catalogo-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: MONGO_URI, value: "mongodb://pz-catalogo-db:27017"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "catalogo"}
+            - {name: PUERTO, value: "8000"}
+            - {name: RUTA_SALUD, value: "/health"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-postpuja-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-postpuja-cl}
+  template:
+    metadata:
+      labels: {app: pz-postpuja-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-postpuja-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-postpuja-cl
+          image: pujaz/pz-postpuja-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: MONGO_URI, value: "mongodb://pz-postpuja-db:27017"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/health", port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "postpuja"}
+            - {name: PUERTO, value: "8000"}
+            - {name: RUTA_SALUD, value: "/health"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-notificaciones-cl
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pz-notificaciones-cl}
+  template:
+    metadata:
+      labels: {app: pz-notificaciones-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-notificaciones-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-notificaciones-cl
+          image: pujaz/pz-notificaciones-cl:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: REDIS_HOST, value: "pz-notificaciones-db"}
+            - {name: REDIS_PORT, value: "6379"}
+            - {name: RABBITMQ_URL, value: "amqp://guest:guest@pz-eventos-mq:5672/"}
+          # Espera 3 s antes de apagarse: el latido alcanza a dar la baja en el registro.
+          lifecycle:
+            preStop: {sleep: {seconds: 3}}
+          readinessProbe:
+            httpGet: {path: "/healthz", port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+        # Pz_latido_sc: avisa al registro mientras la salud responda; al apagar pide la baja.
+        - name: pz-latido-sc
+          image: pujaz/pz-latido-sc:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MODULO, value: "notificaciones"}
+            - {name: PUERTO, value: "8000"}
+            - {name: RUTA_SALUD, value: "/healthz"}
+            - {name: REGISTRO, value: "pz-registro-sd:8500"}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pz-cierre-cl
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: pz-cierre-cl}
+  template:
+    metadata:
+      labels: {app: pz-cierre-cl}
+    spec:
+      nodeSelector: {pujaz/rol: app}
+      enableServiceLinks: false
+      # Una copia por nodo app; si un nodo cae, la otra sigue y la perdida se recrea a los 30 s.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor # un nodo caído no cuenta para el reparto
+          matchLabelKeys: [pod-template-hash] # ni las copias viejas durante una actualización
+          labelSelector:
+            matchLabels: {app: pz-cierre-cl}
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: pz-cierre-cl
+          image: pujaz/pz-cierre-cl:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: SUBASTAS_SERVICE_URL, value: "http://pz-balanceador-lb:8090/subastas"}
+          resources:
+            requests: {cpu: 50m, memory: 16Mi}
