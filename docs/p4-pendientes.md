@@ -137,6 +137,20 @@ Wompi tiene un ambiente sandbox con tarjetas de prueba: `4242 4242 4242 4242` sa
 
 Recorte posible si falta tiempo: solo el backend, demostrado con un script que paga con la tarjeta de prueba. El botón en el front queda para después.
 
+#### Otras opciones de escenario
+
+Si Wompi no se alcanza o el equipo prefiere otro, estas opciones también son intercambios con un sistema externo a partir de un momento real de la subasta. Ninguna está implementada. Antes de elegir, hay que confirmar que el proveedor ofrece un ambiente de pruebas gratuito.
+
+| Escenario | Situación | Módulo | Sistema externo (ejemplos) | Dificultad |
+|---|---|---|---|---|
+| Envío de la pieza ganada | Al confirmarse la venta, Pujaz pide a una transportadora la guía de envío y luego consulta su estado. El ganador ve en sus entregas el número de guía y en qué va el paquete. | Postpuja | API de una transportadora o agregador de envíos | Media. Si no hay sandbox, se usa un simulador con el mismo contrato |
+| Aviso al postor superado fuera de la app | Cuando a alguien le superan la puja, además del aviso en la app le llega un correo o un WhatsApp, para que pueda volver a pujar a tiempo aunque no tenga la app abierta. | Notificaciones | Servicio de correo o de mensajería con sandbox | Baja: ya existe el evento de puja superada; solo se agrega el envío |
+| Factura electrónica del cobro | Al cobrar al ganador, Pujaz pide a un proveedor de facturación la factura electrónica del cobro y la guarda en el historial de la billetera. | Billetera | Proveedor de facturación electrónica | Alta: el formato de la factura tiene reglas legales (DIAN) |
+| Iniciar sesión con una cuenta externa | El usuario entra a Pujaz con su cuenta de Google en lugar de crear una contraseña. Pujaz recibe y valida la identidad que envía Google. | Usuarios | Proveedor de identidad con OpenID Connect | Media: toca el gateway y la sesión del front |
+| Casa de subastas aliada | Un sistema aliado consulta las subastas activas de Pujaz por una API pública con un formato acordado, para mostrarlas en su propio sitio. | Subastas (vía gateway) | Un cliente externo, simulado con un script | Baja, pero es el más débil: el sistema externo sería inventado |
+
+**Criterio para elegir:** que el sistema externo sea real y tenga ambiente de pruebas, que se pueda demostrar en vivo, y que el resultado se vea en Pujaz (saldo, guía o aviso). Wompi sigue siendo el que mejor cumple las tres condiciones. Le siguen el aviso fuera de la app, por lo poco que hay que cambiar, y el envío de la pieza, por lo cercano al negocio.
+
 ### 3.5 Despliegue en GCP
 
 El Terraform de hoy (`infra/terraform/local`) crea el clúster en kind. Para GCP hace falta otro módulo (por ejemplo `infra/terraform/gcp`) con:
