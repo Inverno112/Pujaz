@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"Pz_billetera_cl/src/integrations/wompi"
 	"Pz_billetera_cl/src/models"
 	"Pz_billetera_cl/src/repositories"
 )
@@ -34,6 +33,17 @@ func (m *memoryStore) CreateTopup(_ context.Context, userID int, ref string, cen
 	m.topups[ref] = t
 	c := *t
 	return &c, nil
+}
+
+func (m *memoryStore) SetTopupCheckout(_ context.Context, ref, gateway, checkoutID string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	t := m.topups[ref]
+	t.Gateway = &gateway
+	if checkoutID != "" {
+		t.CheckoutID = &checkoutID
+	}
+	return nil
 }
 
 func (m *memoryStore) GetTopupByReference(_ context.Context, ref string) (*models.Topup, error) {
@@ -81,42 +91,53 @@ func (m *memoryStore) GetWalletByUserID(_ context.Context, userID int) (*models.
 	return &c, nil
 }
 
-// fakeWompi devuelve las transacciones que el test registre.
-type fakeWompi struct {
-	mu           sync.Mutex
-	enabled      bool
-	transactions map[string]wompi.Transaction
-	err          error
+// fakePasarela imita una pasarela que da el id del pago al iniciarlo (como Rapyd): guarda los
+// pagos que el test registre por ese id.
+type fakePasarela struct {
+	mu        sync.Mutex
+	enabled   bool
+	pagos     map[string]Pago // id externo -> pago
+	porRef    map[string]string
+	err       error
+	errInicio error
 }
 
-func (f *fakeWompi) Enabled() bool       { return f.enabled }
-func (f *fakeWompi) PublicKey() string   { return "pub_test_x" }
-func (f *fakeWompi) CheckoutURL() string { return wompi.DefaultCheckoutURL }
-func (f *fakeWompi) Signature(r string, c int64, cur string) string {
-	return wompi.IntegritySignature(r, c, cur, "test_integrity_x")
+func (f *fakePasarela) Nombre() string   { return "falsa" }
+func (f *fakePasarela) Habilitada() bool { return f.enabled }
+func (f *fakePasarela) IniciarPago(_ context.Context, ref string, _ int64, _ string, urlRegreso string) (PagoIniciado, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.errInicio != nil {
+		return PagoIniciado{}, f.errInicio
+	}
+	id := "checkout_" + ref[len(ref)-16:]
+	f.porRef[ref] = id
+	return PagoIniciado{IDExterno: id, URL: "https://pasarela.test/pagar/" + id + "?vuelve=" + urlRegreso}, nil
 }
-func (f *fakeWompi) GetTransaction(_ context.Context, id string) (wompi.Transaction, error) {
+func (f *fakePasarela) ConsultarPago(_ context.Context, id string) (Pago, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.err != nil {
-		return wompi.Transaction{}, f.err
+		return Pago{}, f.err
 	}
-	t, ok := f.transactions[id]
+	p, ok := f.pagos[id]
 	if !ok {
-		return wompi.Transaction{}, wompi.ErrTransactionNotFound
+		return Pago{}, ErrPagoNoEncontrado
 	}
-	return t, nil
-}
-func (f *fakeWompi) pay(id, ref string, cents int64, status string) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.transactions[id] = wompi.Transaction{ID: id, Reference: ref, AmountInCents: cents, Currency: "COP", Status: status}
+	return p, nil
 }
 
-func setup() (*TopupService, *memoryStore, *fakeWompi) {
+// pay registra el intento de pago txID de la recarga ref.
+func (f *fakePasarela) pay(ref, txID string, cents int64, estado EstadoPago) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.pagos[f.porRef[ref]] = Pago{IDTransaccion: txID, Referencia: ref, MontoCentavos: cents, Moneda: "COP", Estado: estado}
+}
+
+func setup() (*TopupService, *memoryStore, *fakePasarela) {
 	store := newMemoryStore()
-	gw := &fakeWompi{enabled: true, transactions: map[string]wompi.Transaction{}}
-	return NewTopupService(store, gw), store, gw
+	gw := &fakePasarela{enabled: true, pagos: map[string]Pago{}, porRef: map[string]string{}}
+	return NewTopupService(store, gw, "https://pujaz.test/billetera/recarga"), store, gw
 }
 
 func start(t *testing.T, s *TopupService, userID int, amount float64) *models.TopupCheckout {
@@ -128,17 +149,23 @@ func start(t *testing.T, s *TopupService, userID int, amount float64) *models.To
 	return c
 }
 
-func TestStartTopupSignsTheCheckout(t *testing.T) {
+func confirm(s *TopupService, user int, ref string) (*models.TopupResult, error) {
+	return s.ConfirmTopup(context.Background(), user, ref, "")
+}
+
+func TestStartTopupOpensThePaymentInTheGateway(t *testing.T) {
 	s, store, _ := setup()
 	c := start(t, s, 7, 50000)
-	if c.AmountInCents != 5000000 || c.Currency != "COP" || c.PublicKey != "pub_test_x" {
-		t.Fatalf("checkout = %+v", c)
+	if !ValidReference(c.Reference) {
+		t.Fatalf("referencia = %q", c.Reference)
 	}
-	if c.Signature != wompi.IntegritySignature(c.Reference, 5000000, "COP", "test_integrity_x") {
-		t.Fatal("la firma no corresponde a referencia + monto + moneda + secreto")
+	want := "https://pasarela.test/pagar/checkout_" + c.Reference[len(c.Reference)-16:] + "?vuelve=https://pujaz.test/billetera/recarga?ref=" + c.Reference
+	if c.CheckoutURL != want {
+		t.Fatalf("checkoutUrl = %s\nse esperaba   %s", c.CheckoutURL, want)
 	}
-	if store.topups[c.Reference].Status != models.TopupPending {
-		t.Fatal("la recarga debe quedar pendiente")
+	tp := store.topups[c.Reference]
+	if tp.Status != models.TopupPending || tp.AmountInCents != 5000000 || tp.CheckoutID == nil || *tp.Gateway != "falsa" {
+		t.Fatalf("recarga guardada = %+v", tp)
 	}
 	if other := start(t, s, 7, 50000); other.Reference == c.Reference {
 		t.Fatal("cada recarga debe tener una referencia distinta")
@@ -155,6 +182,10 @@ func TestStartTopupValidations(t *testing.T) {
 	if _, err := s.StartTopup(context.Background(), 404, 50000); !errors.Is(err, repositories.ErrNotFound) {
 		t.Errorf("usuario sin billetera: error = %v", err)
 	}
+	gw.errInicio = ErrPasarelaCaida
+	if _, err := s.StartTopup(context.Background(), 7, 50000); !errors.Is(err, ErrPaymentsDown) {
+		t.Errorf("pasarela caída al iniciar: error = %v", err)
+	}
 	gw.enabled = false
 	if _, err := s.StartTopup(context.Background(), 7, 50000); !errors.Is(err, ErrPaymentsDisabled) {
 		t.Errorf("sin llaves: error = %v", err)
@@ -164,7 +195,7 @@ func TestStartTopupValidations(t *testing.T) {
 func TestApprovedPaymentCreditsOnce(t *testing.T) {
 	s, _, gw := setup()
 	c := start(t, s, 7, 50000)
-	gw.pay("tx-1", c.Reference, 5000000, wompi.StatusApproved)
+	gw.pay(c.Reference, "payment_1", 5000000, PagoAprobado)
 
 	var wg sync.WaitGroup
 	results := make([]*models.TopupResult, 10)
@@ -172,7 +203,7 @@ func TestApprovedPaymentCreditsOnce(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			r, err := s.ConfirmTopup(context.Background(), 7, "tx-1")
+			r, err := confirm(s, 7, c.Reference)
 			if err != nil {
 				t.Error(err)
 			}
@@ -181,9 +212,8 @@ func TestApprovedPaymentCreditsOnce(t *testing.T) {
 	}
 	wg.Wait()
 
-	final := results[0]
-	if final.Topup.Status != models.TopupApproved {
-		t.Fatalf("estado = %s", final.Topup.Status)
+	if results[0].Topup.Status != models.TopupApproved {
+		t.Fatalf("estado = %s", results[0].Topup.Status)
 	}
 	w, _ := s.store.GetWalletByUserID(context.Background(), 7)
 	if w.Available != 51000 || len(w.Movements) != 1 {
@@ -195,19 +225,17 @@ func TestRejectedPayments(t *testing.T) {
 	cases := []struct {
 		name   string
 		cents  int64
-		status string
+		estado EstadoPago
 	}{
-		{"declinado", 5000000, wompi.StatusDeclined},
-		{"error", 5000000, wompi.StatusError},
-		{"anulado", 5000000, wompi.StatusVoided},
-		{"monto alterado", 100000, wompi.StatusApproved},
+		{"rechazado", 5000000, PagoRechazado},
+		{"monto alterado", 100000, PagoAprobado},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			s, _, gw := setup()
 			co := start(t, s, 7, 50000)
-			gw.pay("tx-"+c.name, co.Reference, c.cents, c.status)
-			r, err := s.ConfirmTopup(context.Background(), 7, "tx-"+c.name)
+			gw.pay(co.Reference, "payment_x", c.cents, c.estado)
+			r, err := confirm(s, 7, co.Reference)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -224,13 +252,14 @@ func TestRejectedPayments(t *testing.T) {
 func TestPendingPaymentWaits(t *testing.T) {
 	s, _, gw := setup()
 	c := start(t, s, 7, 50000)
-	gw.pay("tx-1", c.Reference, 5000000, wompi.StatusPending)
-	r, err := s.ConfirmTopup(context.Background(), 7, "tx-1")
+	// Todavía no paga: la pasarela no tiene pago para ese checkout.
+	gw.pay(c.Reference, "", 5000000, PagoPendiente)
+	r, err := confirm(s, 7, c.Reference)
 	if err != nil || r.Topup.Status != models.TopupPending || r.Wallet.Available != 1000 {
 		t.Fatalf("resultado = %+v, %v", r, err)
 	}
-	gw.pay("tx-1", c.Reference, 5000000, wompi.StatusApproved)
-	r, _ = s.ConfirmTopup(context.Background(), 7, "tx-1")
+	gw.pay(c.Reference, "payment_1", 5000000, PagoAprobado)
+	r, _ = confirm(s, 7, c.Reference)
 	if r.Topup.Status != models.TopupApproved || r.Wallet.Available != 51000 {
 		t.Fatalf("después de aprobarse: %+v", r)
 	}
@@ -239,33 +268,37 @@ func TestPendingPaymentWaits(t *testing.T) {
 func TestRetryAfterDeclineCanStillBeCredited(t *testing.T) {
 	s, _, gw := setup()
 	c := start(t, s, 7, 50000)
-	gw.pay("tx-1", c.Reference, 5000000, wompi.StatusDeclined)
-	s.ConfirmTopup(context.Background(), 7, "tx-1")
-	gw.pay("tx-2", c.Reference, 5000000, wompi.StatusApproved)
-	r, err := s.ConfirmTopup(context.Background(), 7, "tx-2")
+	gw.pay(c.Reference, "payment_1", 5000000, PagoRechazado)
+	confirm(s, 7, c.Reference)
+	// El usuario reintenta en la misma página de pago: otro intento, aprobado.
+	gw.pay(c.Reference, "payment_2", 5000000, PagoAprobado)
+	r, err := confirm(s, 7, c.Reference)
 	if err != nil || r.Topup.Status != models.TopupApproved || r.Wallet.Available != 51000 {
 		t.Fatalf("reintento aprobado: %+v, %v", r, err)
 	}
-	// Volver a confirmar la transacción declinada no deshace la aprobación.
-	r, _ = s.ConfirmTopup(context.Background(), 7, "tx-1")
+	r, _ = confirm(s, 7, c.Reference)
 	if r.Topup.Status != models.TopupApproved || r.Wallet.Available != 51000 {
-		t.Fatalf("después de reconfirmar la declinada: %+v", r)
+		t.Fatalf("confirmar otra vez no acredita de nuevo: %+v", r)
 	}
 }
 
 func TestConfirmCannotUseSomeoneElsesOrUnknownPayment(t *testing.T) {
 	s, _, gw := setup()
 	c := start(t, s, 7, 50000)
-	gw.pay("tx-ana", c.Reference, 5000000, wompi.StatusApproved)
-	gw.pay("tx-ajena", "referencia-de-otro-comercio", 5000000, wompi.StatusApproved)
-
-	for _, tc := range []struct {
-		user int
-		tx   string
-	}{{9, "tx-ana"}, {7, "tx-ajena"}, {7, "tx-inexistente"}} {
-		if _, err := s.ConfirmTopup(context.Background(), tc.user, tc.tx); !errors.Is(err, ErrTopupNotFound) {
-			t.Errorf("usuario %d, %s: error = %v", tc.user, tc.tx, err)
-		}
+	gw.pay(c.Reference, "payment_1", 5000000, PagoAprobado)
+	if _, err := confirm(s, 9, c.Reference); !errors.Is(err, ErrTopupNotFound) {
+		t.Errorf("otro usuario: error = %v", err)
+	}
+	if _, err := confirm(s, 7, "pz-7-0000000000000000"); !errors.Is(err, ErrTopupNotFound) {
+		t.Errorf("referencia desconocida: error = %v", err)
+	}
+	// La pasarela devuelve un pago de otra referencia: no se acredita.
+	c2 := start(t, s, 7, 50000)
+	gw.mu.Lock()
+	gw.pagos[gw.porRef[c2.Reference]] = Pago{IDTransaccion: "payment_9", Referencia: "otra", MontoCentavos: 5000000, Moneda: "COP", Estado: PagoAprobado}
+	gw.mu.Unlock()
+	if _, err := confirm(s, 7, c2.Reference); !errors.Is(err, ErrTopupNotFound) {
+		t.Errorf("pago de otra referencia: error = %v", err)
 	}
 	w9, _ := s.store.GetWalletByUserID(context.Background(), 9)
 	if w9.Available != 0 {
@@ -273,14 +306,30 @@ func TestConfirmCannotUseSomeoneElsesOrUnknownPayment(t *testing.T) {
 	}
 }
 
-func TestConfirmWhenWompiIsDown(t *testing.T) {
+func TestConfirmWhenGatewayIsDown(t *testing.T) {
 	s, store, gw := setup()
 	c := start(t, s, 7, 50000)
-	gw.err = wompi.ErrUnavailable
-	if _, err := s.ConfirmTopup(context.Background(), 7, "tx-1"); !errors.Is(err, ErrPaymentsDown) {
+	gw.err = ErrPasarelaCaida
+	if _, err := confirm(s, 7, c.Reference); !errors.Is(err, ErrPaymentsDown) {
 		t.Fatalf("error = %v", err)
 	}
 	if store.topups[c.Reference].Status != models.TopupPending {
-		t.Fatal("si Wompi no responde, la recarga sigue pendiente para reintentar")
+		t.Fatal("si la pasarela no responde, la recarga sigue pendiente para reintentar")
+	}
+}
+
+// Una pasarela que da el id del pago solo al volver (Wompi): se usa el que trae el usuario.
+func TestGatewayThatGivesTheIDOnReturn(t *testing.T) {
+	s, store, gw := setup()
+	c := start(t, s, 7, 50000)
+	store.topups[c.Reference].CheckoutID = nil
+	gw.pagos["11004-1718123303-80111"] = Pago{IDTransaccion: "11004-1718123303-80111", Referencia: c.Reference, MontoCentavos: 5000000, Moneda: "COP", Estado: PagoAprobado}
+	r, err := confirm(s, 7, c.Reference) // sin id: se devuelve como está
+	if err != nil || r.Topup.Status != models.TopupPending {
+		t.Fatalf("sin id: %+v, %v", r, err)
+	}
+	r, err = s.ConfirmTopup(context.Background(), 7, c.Reference, "11004-1718123303-80111")
+	if err != nil || r.Topup.Status != models.TopupApproved || r.Wallet.Available != 51000 {
+		t.Fatalf("con id: %+v, %v", r, err)
 	}
 }

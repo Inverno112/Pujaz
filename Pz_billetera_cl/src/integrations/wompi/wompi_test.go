@@ -5,7 +5,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
+
+	"Pz_billetera_cl/src/services"
 )
 
 func testConfig(apiURL string) Config {
@@ -94,5 +97,41 @@ func TestNotConfigured(t *testing.T) {
 	}
 	if _, err := c.GetTransaction(context.Background(), "1"); !errors.Is(err, ErrNotConfigured) {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestIniciarPagoArmaLaURLFirmadaDelCheckout(t *testing.T) {
+	ini, err := NewClient(testConfig(DefaultAPIURL), nil).IniciarPago(context.Background(), "pz-7-abc", 5000000, "COP", "https://pujaz.test/billetera/recarga?ref=pz-7-abc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := url.Parse(ini.URL)
+	if err != nil || u.Scheme+"://"+u.Host+u.Path != DefaultCheckoutURL {
+		t.Fatalf("url = %s", ini.URL)
+	}
+	q := u.Query()
+	if q.Get("public-key") != "pub_test_x" || q.Get("amount-in-cents") != "5000000" || q.Get("reference") != "pz-7-abc" ||
+		q.Get("redirect-url") != "https://pujaz.test/billetera/recarga?ref=pz-7-abc" ||
+		q.Get("signature:integrity") != IntegritySignature("pz-7-abc", 5000000, "COP", "test_integrity_x") {
+		t.Fatalf("parámetros = %v", q)
+	}
+	if ini.IDExterno != "" {
+		t.Fatal("Wompi da el id al volver, no al iniciar")
+	}
+}
+
+func TestConsultarPagoTraduceLosEstados(t *testing.T) {
+	for estado, want := range map[string]services.EstadoPago{
+		StatusApproved: services.PagoAprobado, StatusPending: services.PagoPendiente,
+		StatusDeclined: services.PagoRechazado, StatusVoided: services.PagoRechazado, StatusError: services.PagoRechazado,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Write([]byte(`{"data":{"id":"1-2-3","status":"` + estado + `","reference":"pz-7-abc","amount_in_cents":5000000,"currency":"COP"}}`))
+		}))
+		p, err := NewClient(testConfig(srv.URL), nil).ConsultarPago(context.Background(), "1-2-3")
+		srv.Close()
+		if err != nil || p.Estado != want || p.Referencia != "pz-7-abc" || p.IDTransaccion != "1-2-3" || p.MontoCentavos != 5000000 {
+			t.Errorf("%s: pago = %+v, %v", estado, p, err)
+		}
 	}
 }

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 
-	"Pz_billetera_cl/src/integrations/wompi"
 	"Pz_billetera_cl/src/models"
 	"Pz_billetera_cl/src/repositories"
 	"Pz_billetera_cl/src/services"
@@ -16,8 +16,8 @@ import (
 
 // TopupController atiende las recargas con la pasarela de pagos (rest.md §2):
 //
-//	POST /users/{id}/wallet/topups          iniciar la recarga (devuelve los datos del checkout)
-//	POST /users/{id}/wallet/topups/confirm  confirmar la recarga con el id de la transacción de Wompi
+//	POST /users/{id}/wallet/topups          iniciar la recarga (devuelve la URL de pago de la pasarela)
+//	POST /users/{id}/wallet/topups/confirm  confirmar la recarga con su referencia (y el id del pago, si la pasarela lo da al volver)
 type TopupController struct {
 	service *services.TopupService
 }
@@ -72,12 +72,17 @@ func (c *TopupController) confirm(w http.ResponseWriter, r *http.Request, userID
 		writeError(w, http.StatusBadRequest, "BAD_USER_INPUT", "Invalid JSON")
 		return
 	}
+	req.Reference = strings.TrimSpace(req.Reference)
 	req.TransactionID = strings.TrimSpace(req.TransactionID)
-	if !wompi.ValidTransactionID(req.TransactionID) {
+	if !services.ValidReference(req.Reference) {
+		writeError(w, http.StatusBadRequest, "BAD_USER_INPUT", "Invalid reference")
+		return
+	}
+	if req.TransactionID != "" && !transactionIDPattern.MatchString(req.TransactionID) {
 		writeError(w, http.StatusBadRequest, "BAD_USER_INPUT", "Invalid transaction ID")
 		return
 	}
-	result, err := c.service.ConfirmTopup(r.Context(), userID, req.TransactionID)
+	result, err := c.service.ConfirmTopup(r.Context(), userID, req.Reference, req.TransactionID)
 	if err != nil {
 		writeTopupError(w, err)
 		return
@@ -86,6 +91,9 @@ func (c *TopupController) confirm(w http.ResponseWriter, r *http.Request, userID
 	writeJSON(w, http.StatusOK, result)
 }
 
+// Ids de pago de las pasarelas (Wompi: 11004-1718123303-80111): letras, números, - y _.
+var transactionIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
 func writeTopupError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, services.ErrTopupInvalidAmount):
@@ -93,7 +101,7 @@ func writeTopupError(w http.ResponseWriter, err error) {
 	case errors.Is(err, services.ErrTopupNotFound), errors.Is(err, repositories.ErrNotFound):
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Recarga no encontrada")
 	case errors.Is(err, services.ErrPaymentsDisabled):
-		log.Printf("[topups] %v: faltan WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY o WOMPI_INTEGRITY_SECRET", err)
+		log.Printf("[topups] %v: faltan las llaves de la pasarela elegida en PASARELA", err)
 		writeError(w, http.StatusServiceUnavailable, "INTERNAL", "La pasarela de pagos no está configurada")
 	case errors.Is(err, services.ErrPaymentsDown):
 		log.Printf("[topups] %v", err)

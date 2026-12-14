@@ -4,8 +4,8 @@ import "time"
 
 // Estados de una recarga con la pasarela de pagos.
 const (
-	TopupPending  = "PENDING"  // creada; el usuario todavía no paga o Wompi no ha terminado
-	TopupApproved = "APPROVED" // Wompi aprobó el pago y el saldo ya se acreditó (una sola vez)
+	TopupPending  = "PENDING"  // creada; el usuario todavía no paga o la pasarela no ha terminado
+	TopupApproved = "APPROVED" // la pasarela aprobó el pago y el saldo ya se acreditó (una sola vez)
 	TopupRejected = "REJECTED" // el pago fue rechazado o llegó alterado; el saldo no cambió
 )
 
@@ -21,7 +21,9 @@ type Topup struct {
 	CreatedAt     time.Time  `json:"createdAt"`
 	ResolvedAt    *time.Time `json:"resolvedAt"`
 
-	AmountInCents int64 `json:"-"`
+	AmountInCents int64   `json:"-"`
+	Gateway       *string `json:"-"` // pasarela con la que se abrió el pago
+	CheckoutID    *string `json:"-"` // id del pago en la pasarela, si lo dio al iniciarlo
 }
 
 // TopupStartRequest es el cuerpo de POST /users/{id}/wallet/topups.
@@ -29,19 +31,18 @@ type TopupStartRequest struct {
 	Amount float64 `json:"amount"`
 }
 
-// TopupCheckout tiene lo que el front necesita para abrir el Web Checkout de Wompi.
-// La firma de integridad se calcula aquí: el secreto nunca sale de la billetera.
+// TopupCheckout dice a dónde mandar al usuario para pagar. Las llaves y firmas se quedan en la
+// billetera: el front solo recibe la URL de la pasarela.
 type TopupCheckout struct {
-	Reference     string `json:"reference"`
-	AmountInCents int64  `json:"amountInCents"`
-	Currency      string `json:"currency"`
-	PublicKey     string `json:"publicKey"`
-	Signature     string `json:"signature"`
-	CheckoutURL   string `json:"checkoutUrl"`
+	Reference   string `json:"reference"`
+	CheckoutURL string `json:"checkoutUrl"`
 }
 
 // TopupConfirmRequest es el cuerpo de POST /users/{id}/wallet/topups/confirm.
+// reference es la de Pujaz (vuelve en ?ref=); transactionId es opcional y solo lo usa la pasarela
+// que entrega el id del pago al volver (Wompi, ?id=).
 type TopupConfirmRequest struct {
+	Reference     string `json:"reference"`
 	TransactionID string `json:"transactionId"`
 }
 

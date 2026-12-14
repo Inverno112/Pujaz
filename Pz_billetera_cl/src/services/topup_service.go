@@ -7,16 +7,17 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net/url"
+	"regexp"
 	"strconv"
 
-	"Pz_billetera_cl/src/integrations/wompi"
 	"Pz_billetera_cl/src/models"
 	"Pz_billetera_cl/src/repositories"
 )
 
 const (
 	TopupCurrency = "COP"
-	// Límites de una recarga, en pesos. El mínimo es el que acepta Wompi.
+	// Límites de una recarga, en pesos.
 	MinTopupAmount = 1500.0
 	MaxTopupAmount = 20000000.0
 )
@@ -28,43 +29,38 @@ var (
 	ErrPaymentsDown       = errors.New("pasarela de pagos no disponible")
 )
 
-// PaymentGateway es el puerto hacia la pasarela de pagos. El adaptador de Wompi lo cumple.
-type PaymentGateway interface {
-	Enabled() bool
-	PublicKey() string
-	CheckoutURL() string
-	Signature(reference string, amountInCents int64, currency string) string
-	GetTransaction(ctx context.Context, id string) (wompi.Transaction, error)
-}
-
 // TopupStore guarda las recargas. ResolveTopup acredita o rechaza en una transacción de la base,
 // con la recarga bloqueada: si dos confirmaciones llegan a la vez, solo una acredita.
 type TopupStore interface {
 	CreateTopup(ctx context.Context, userID int, reference string, amountInCents int64, currency string) (*models.Topup, error)
+	SetTopupCheckout(ctx context.Context, reference, gateway, checkoutID string) error
 	GetTopupByReference(ctx context.Context, reference string) (*models.Topup, error)
 	ResolveTopup(ctx context.Context, reference, transactionID string, approve bool, reason string) (*models.Topup, error)
 	GetWalletByUserID(ctx context.Context, userID int) (*models.WalletResponse, error)
 }
 
 type TopupService struct {
-	store   TopupStore
-	gateway PaymentGateway
+	store      TopupStore
+	pasarela   PasarelaPagos
+	urlRegreso string
 }
 
-func NewTopupService(store TopupStore, gateway PaymentGateway) *TopupService {
-	return &TopupService{store: store, gateway: gateway}
+// NewTopupService recibe el adaptador de la pasarela elegida y la página de Pujaz a la que
+// vuelve el usuario después de pagar.
+func NewTopupService(store TopupStore, pasarela PasarelaPagos, urlRegreso string) *TopupService {
+	return &TopupService{store: store, pasarela: pasarela, urlRegreso: urlRegreso}
 }
 
-// StartTopup crea una recarga pendiente y devuelve los datos firmados para el Web Checkout.
+// StartTopup crea una recarga pendiente, abre el pago en la pasarela y devuelve a dónde ir.
 func (s *TopupService) StartTopup(ctx context.Context, userID int, amount float64) (*models.TopupCheckout, error) {
-	if !s.gateway.Enabled() {
+	if !s.pasarela.Habilitada() {
 		return nil, ErrPaymentsDisabled
 	}
 	if math.IsNaN(amount) || amount < MinTopupAmount || amount > MaxTopupAmount {
 		return nil, ErrTopupInvalidAmount
 	}
 	cents := int64(math.Round(amount * 100))
-	// Wompi cobra en pesos con centavos en cero: se exige un monto en pesos enteros.
+	// Se cobra en pesos enteros: las pasarelas en Colombia no cobran centavos.
 	if cents%100 != 0 {
 		return nil, ErrTopupInvalidAmount
 	}
@@ -79,36 +75,41 @@ func (s *TopupService) StartTopup(ctx context.Context, userID int, amount float6
 	if err != nil {
 		return nil, err
 	}
-	return &models.TopupCheckout{
-		Reference:     topup.Reference,
-		AmountInCents: topup.AmountInCents,
-		Currency:      topup.Currency,
-		PublicKey:     s.gateway.PublicKey(),
-		Signature:     s.gateway.Signature(topup.Reference, topup.AmountInCents, topup.Currency),
-		CheckoutURL:   s.gateway.CheckoutURL(),
-	}, nil
+	iniciado, err := s.pasarela.IniciarPago(ctx, topup.Reference, topup.AmountInCents, topup.Currency, s.regreso(topup.Reference))
+	if err != nil {
+		// La recarga queda pendiente y nunca se paga: no mueve saldo.
+		return nil, gatewayError(err)
+	}
+	if err := s.store.SetTopupCheckout(ctx, topup.Reference, s.pasarela.Nombre(), iniciado.IDExterno); err != nil {
+		return nil, err
+	}
+	return &models.TopupCheckout{Reference: topup.Reference, CheckoutURL: iniciado.URL}, nil
 }
 
-// ConfirmTopup le pregunta a Wompi por la transacción y decide. Solo acredita si:
-// la transacción está APPROVED, su referencia es una recarga de este usuario, el monto y la
-// moneda coinciden y la recarga sigue pendiente. Es idempotente: confirmar dos veces no acredita dos veces.
-func (s *TopupService) ConfirmTopup(ctx context.Context, userID int, transactionID string) (*models.TopupResult, error) {
-	if !s.gateway.Enabled() {
-		return nil, ErrPaymentsDisabled
+func (s *TopupService) regreso(reference string) string {
+	u, err := url.Parse(s.urlRegreso)
+	if err != nil {
+		return s.urlRegreso
 	}
-	tx, err := s.gateway.GetTransaction(ctx, transactionID)
-	switch {
-	case errors.Is(err, wompi.ErrTransactionNotFound):
-		return nil, ErrTopupNotFound
-	case errors.Is(err, wompi.ErrNotConfigured):
-		return nil, ErrPaymentsDisabled
-	case err != nil:
-		return nil, fmt.Errorf("%w: %v", ErrPaymentsDown, err)
-	}
+	q := u.Query()
+	q.Set("ref", reference)
+	u.RawQuery = q.Encode()
+	return u.String()
+}
 
-	topup, err := s.store.GetTopupByReference(ctx, tx.Reference)
+// ConfirmTopup consulta el pago en la pasarela y decide. Solo acredita si: la recarga es de este
+// usuario, el pago es de esa recarga, está aprobado, el monto y la moneda coinciden y la recarga
+// sigue pendiente. Es idempotente: confirmar dos veces no acredita dos veces.
+//
+// El pago se busca con el id que dio la pasarela al iniciarlo (Rapyd) o, si no lo dio, con el
+// que trae el usuario al volver (Wompi, ?id=).
+func (s *TopupService) ConfirmTopup(ctx context.Context, userID int, reference, transactionID string) (*models.TopupResult, error) {
+	if !s.pasarela.Habilitada() {
+		return nil, ErrPaymentsDisabled
+	}
+	topup, err := s.store.GetTopupByReference(ctx, reference)
 	if errors.Is(err, repositories.ErrNotFound) {
-		return nil, ErrTopupNotFound // la transacción no es de una recarga de Pujaz
+		return nil, ErrTopupNotFound
 	}
 	if err != nil {
 		return nil, err
@@ -118,30 +119,64 @@ func (s *TopupService) ConfirmTopup(ctx context.Context, userID int, transaction
 		return nil, ErrTopupNotFound
 	}
 
-	// Pendiente: se decide. Rechazada: solo se revisa si llega otra transacción (un reintento
-	// del pago con la misma referencia). Aprobada: es final.
-	retried := topup.Status == models.TopupRejected && (topup.TransactionID == nil || *topup.TransactionID != tx.ID)
-	if topup.Status == models.TopupPending || retried {
-		switch decision, reason := decide(topup, tx); decision {
-		case approve:
-			topup, err = s.store.ResolveTopup(ctx, topup.Reference, tx.ID, true, "")
-		case reject:
-			if !retried { // un reintento fallido no cambia el motivo del rechazo anterior
-				topup, err = s.store.ResolveTopup(ctx, topup.Reference, tx.ID, false, reason)
-			}
-		case wait:
-			// Wompi todavía no termina: no cambia nada; se puede volver a confirmar después.
-		}
-		if err != nil {
+	idExterno := transactionID
+	if topup.CheckoutID != nil && *topup.CheckoutID != "" {
+		idExterno = *topup.CheckoutID
+	}
+	if idExterno != "" && topup.Status != models.TopupApproved {
+		if topup, err = s.resolver(ctx, topup, idExterno); err != nil {
 			return nil, err
 		}
 	}
+	// Sin id para consultar (Wompi sin ?id=), la recarga se devuelve como está.
 
 	wallet, err := s.store.GetWalletByUserID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 	return &models.TopupResult{Topup: *topup, Wallet: *wallet}, nil
+}
+
+func (s *TopupService) resolver(ctx context.Context, topup *models.Topup, idExterno string) (*models.Topup, error) {
+	pago, err := s.pasarela.ConsultarPago(ctx, idExterno)
+	switch {
+	case errors.Is(err, ErrPagoNoEncontrado):
+		return nil, ErrTopupNotFound
+	case err != nil:
+		return nil, gatewayError(err)
+	}
+	if pago.Referencia != topup.Reference {
+		return nil, ErrTopupNotFound // el pago es de otra recarga u otro comercio
+	}
+	idTx := pago.IDTransaccion
+	if idTx == "" {
+		idTx = idExterno
+	}
+
+	// Pendiente: se decide. Rechazada: solo se revisa si llega otro intento de pago (el usuario
+	// reintentó en la pasarela). Aprobada: es final.
+	retried := topup.Status == models.TopupRejected && (topup.TransactionID == nil || *topup.TransactionID != idTx)
+	if topup.Status != models.TopupPending && !retried {
+		return topup, nil
+	}
+	switch d, reason := decide(topup, pago); d {
+	case approve:
+		return s.store.ResolveTopup(ctx, topup.Reference, idTx, true, "")
+	case reject:
+		if !retried { // un reintento fallido no cambia el motivo del rechazo anterior
+			return s.store.ResolveTopup(ctx, topup.Reference, idTx, false, reason)
+		}
+	}
+	return topup, nil // la pasarela todavía no termina: se puede volver a confirmar después
+}
+
+func gatewayError(err error) error {
+	switch {
+	case errors.Is(err, ErrPasarelaNoConfigurada):
+		return ErrPaymentsDisabled
+	default:
+		return fmt.Errorf("%w: %v", ErrPaymentsDown, err)
+	}
 }
 
 type decision int
@@ -152,21 +187,17 @@ const (
 	reject
 )
 
-func decide(topup *models.Topup, tx wompi.Transaction) (decision, string) {
-	if tx.AmountInCents != topup.AmountInCents || tx.Currency != topup.Currency {
+func decide(topup *models.Topup, pago Pago) (decision, string) {
+	if pago.MontoCentavos != topup.AmountInCents || pago.Moneda != topup.Currency {
 		return reject, "El pago no coincide con la recarga: el monto o la moneda fueron alterados."
 	}
-	switch tx.Status {
-	case wompi.StatusApproved:
+	switch pago.Estado {
+	case PagoAprobado:
 		return approve, ""
-	case wompi.StatusPending:
+	case PagoRechazado:
+		return reject, withDetail("El banco o la pasarela rechazaron el pago.", pago.Detalle)
+	default:
 		return wait, ""
-	case wompi.StatusDeclined:
-		return reject, withDetail("El banco o la pasarela rechazaron el pago.", tx.StatusMessage)
-	case wompi.StatusVoided:
-		return reject, "El pago fue anulado."
-	default: // ERROR u otro estado desconocido
-		return reject, withDetail("El pago no se pudo procesar.", tx.StatusMessage)
 	}
 }
 
@@ -174,10 +205,15 @@ func withDetail(message, detail string) string {
 	if detail == "" {
 		return message
 	}
-	return message + " Detalle de Wompi: " + detail
+	return message + " Detalle de la pasarela: " + detail
 }
 
-// newReference: única y no adivinable, con el formato que acepta Wompi (letras, números y guiones).
+var referencePattern = regexp.MustCompile(`^pz-[0-9]+-[0-9a-f]{16}$`)
+
+// ValidReference dice si el texto tiene la forma de una referencia de Pujaz.
+func ValidReference(ref string) bool { return referencePattern.MatchString(ref) }
+
+// newReference: única y no adivinable, con letras, números y guiones (lo que aceptan las pasarelas).
 func newReference(userID int) (string, error) {
 	b := make([]byte, 8)
 	if _, err := rand.Read(b); err != nil {
