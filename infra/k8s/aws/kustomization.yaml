@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Despliegue en EKS (infra/terraform/aws). Lo aplica infra/aws.sh, que además pone las
+# imágenes de ECR, el certificado y las URLs públicas (dependen del balanceador creado).
+resources:
+  - ../base
+  - almacenamiento.yaml
+
+patches:
+  # Entrada: balanceador de red de AWS (NLB) hacia el WAF de cada nodo app.
+  - target: {kind: Service, name: pz-waf-fw}
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          service.beta.kubernetes.io/aws-load-balancer-type: nlb
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+      - {op: add, path: /spec/type, value: LoadBalancer}
+      # Cada nodo atiende solo con su WAF: el NLB descarta el nodo que no lo tenga.
+      - {op: add, path: /spec/externalTrafficPolicy, value: Local}
+
+# Imágenes en ECR: las fija infra/aws.sh con "kustomize edit set image" (lleva el número de cuenta).

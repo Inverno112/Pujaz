@@ -1,0 +1,14 @@
+# Discos de las bases: EBS gp3. EKS nuevo no trae una clase por defecto.
+# WaitForFirstConsumer: el disco se crea en la zona del nodo donde cae la base.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.aws.com
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+parameters:
+  type: gp3
