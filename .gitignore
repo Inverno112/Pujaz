@@ -27,3 +27,9 @@ Pz_waf_fw/certs/
 # Configuración personal del editor y copias de respaldo
 .vscode/
 *.bak
+
+# Resultados sueltos, exportaciones de vistas y material del curso
+/resultados_waf*.zip
+docs/lab6/resultados.zip
+docs/lab6/\[SwArch_*
+docs/vistas/**/*.zip
