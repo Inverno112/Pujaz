@@ -45,12 +45,10 @@ El camino principal es **AWS con EKS**. El de **GKE** queda documentado más aba
 | Complementos: VPC CNI (con prefijos de IP), CoreDNS, kube-proxy, Pod Identity, driver de discos EBS y metrics-server | Red de los pods, DNS, discos de las bases y métricas del HPA |
 | Repositorios de ECR | Imágenes propias |
 
-- **Cuotas de la cuenta:** el plan gratuito da 5 vCPU para máquinas On-Demand y otros 5 para Spot.
-  Por eso `app-1` y `data-1` van On-Demand (la mitad estable, con las bases activas) y `app-2` y
-  `data-2` van en Spot (variable `nodos_spot`). Si AWS sube la cuota On-Demand a 8, se deja
-  `nodos_spot = []` y los 4 quedan On-Demand.
-- **Spot:** AWS puede reclamar esas máquinas con 2 minutos de aviso. El grupo de nodos crea otra
-  sola; mientras tanto, la otra mitad sigue atendiendo (es el mismo caso que la prueba de caída).
+- **Cuotas de la cuenta:** los 4 nodos On-Demand suman 8 vCPU. La cuota inicial del plan gratuito
+  era de 5; se pidió subirla en Service Quotas (código `L-1216C47A`) y AWS la aprobó. Si una cuenta
+  nueva no la tiene, la variable `nodos_spot` (por ejemplo `["app-2", "data-2"]`) manda esos nodos a
+  Spot, que tiene otra cuota aparte; AWS puede reclamar esas máquinas con 2 minutos de aviso.
 - **Una sola zona para los nodos:** un disco EBS solo se monta en su zona.
 - **Sin secretos en Terraform:** los Secrets los crea el script con `kubectl`.
 
@@ -97,9 +95,8 @@ Volver con `minSize=1,maxSize=1,desiredSize=1`.
 
 ### 5. Costo
 
-Aproximado (sin verificar; sale de los créditos): EKS ~US$0.10/h + 2 nodos On-Demand ~US$0.19/h +
-2 Spot ~US$0.08/h + balanceador, discos e IP ~US$0.05/h ≈ **US$0.45/h**. Unas 8 h de pruebas y
-defensa ≈ US$4. Las imágenes en ECR, unos centavos al mes.
+Aproximado (sin verificar; sale de los créditos): EKS ~US$0.10/h + 4 nodos ~US$0.38/h + balanceador,
+discos e IP ~US$0.05/h ≈ **US$0.55/h**. Unas 8 h de pruebas y defensa ≈ US$4–5. Las imágenes en ECR, unos centavos al mes.
 
 ## GKE (alternativa)
 

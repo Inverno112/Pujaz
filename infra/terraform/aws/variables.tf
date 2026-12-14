@@ -23,9 +23,9 @@ variable "tipo_nodo" {
 }
 
 variable "nodos_spot" {
-  description = "Nodos que van en máquinas Spot. La cuota On-Demand de la cuenta (5 vCPU) no alcanza para los 4; Spot tiene otra cuota aparte. Si AWS sube la cuota On-Demand, dejar []"
+  description = "Nodos que van en máquinas Spot (más baratas, pero AWS puede reclamarlas). Sirve si la cuota On-Demand no alcanza para los 4 nodos, por ejemplo [\"app-2\", \"data-2\"]"
   type        = set(string)
-  default     = ["app-2", "data-2"]
+  default     = []
 }
 
 variable "imagenes" {
