@@ -23,3 +23,7 @@ target/
 
 # Material TLS local: nunca versionar claves ni CA de desarrollo.
 Pz_waf_fw/certs/
+
+# Configuración personal del editor y copias de respaldo
+.vscode/
+*.bak
