@@ -1,31 +1,109 @@
-# Despliegue de Pujaz en la nube (GKE)
+# Despliegue de Pujaz en la nube
 
-Plan para llevar a Google Cloud lo que hoy corre en kind (`infra/local.sh arriba`), sin cambiar la
-vista de despliegue: 4 nodos (`app-1`, `app-2`, `data-1`, `data-2`), HPA en los servicios de lógica
-y cada base con su copia en el segundo nodo de datos.
+Cómo llevar a la nube lo que hoy corre en kind (`infra/local.sh arriba`), sin cambiar la vista de
+despliegue: 4 nodos (`app-1`, `app-2`, `data-1`, `data-2`), HPA en los servicios de lógica y cada
+base con su copia en el segundo nodo de datos.
 
-## Estado
+El camino principal es **AWS con EKS**. El de **GKE** queda documentado más abajo como alternativa
+(se trabó en la facturación).
 
 | Pieza | Estado |
 |---|---|
 | Manifiestos de Kubernetes (`infra/k8s/base`): HPA, CloudNativePG, replica set de Mongo, Redis Sentinel, RabbitMQ de 3 miembros | Listos |
+| AWS: Terraform (`infra/terraform/aws/`), overlay (`infra/k8s/aws/`) y script (`infra/aws.sh`) | Listos |
 | Pasarela de pagos Rapyd (PR #64) | En revisión; necesaria para la recarga en la nube |
-| Terraform de GCP (`infra/terraform/gcp/`) | Por escribir |
-| Overlay `infra/k8s/gcp/` | Por escribir |
-| Facturación | Con los créditos de GCP de una integrante del equipo (ver paso 1) |
+| GKE: Terraform y overlay | Por escribir (solo si se vuelve a GCP) |
 
-## Quién hace qué
+## AWS (EKS)
+
+### Quién hace qué
 
 | Paso | Quién | Qué |
 |---|---|---|
-| 1 | Dueña de los créditos | Da acceso a su cuenta de facturación |
-| 2 | Quien despliega | Proyecto, APIs y sesión de `gcloud` |
-| 3 | Terraform | Red, clúster, nodos, IP fija y registro de imágenes |
-| 4 | Quien despliega | Imágenes, certificado y Secrets |
-| 5 | `kubectl` | Operador, manifiestos y comprobación |
-| 6 | Quien despliega | Apagar todo al terminar |
+| 1 | Quien despliega | Conecta la CLI de AWS (una vez) |
+| 2 | `infra/aws.sh arriba` → Terraform | Red, clúster EKS, 4 nodos, complementos y registro de imágenes (ECR) |
+| 3 | `infra/aws.sh arriba` → Docker | Construye y sube las 13 imágenes propias que falten |
+| 4 | `infra/aws.sh arriba` → `kubectl` | Operador de PostgreSQL, Secrets, manifiestos, certificado y URLs públicas |
+| 5 | Quien despliega | Prueba y, al terminar, `infra/aws.sh abajo` |
 
-## 1. Facturación con los créditos del equipo
+### 1. Antes de la primera vez
+
+- Herramientas: `aws` (CLI v2), `terraform`, `kubectl` (versión cercana a la del clúster, 1.37) y Docker.
+- CLI conectada con un usuario de IAM con permisos de administrador: `aws configure` (región
+  `us-east-1`) y comprobar con `aws sts get-caller-identity`. La llave queda en `~/.aws/`, nunca en el repo.
+- `.env` en la raíz, igual que para Compose (con `POSTGRES_PASSWORD`, `JWT_SECRET` y las llaves de Rapyd).
+- Presupuesto con alerta en la consola de AWS (Billing → Budgets), por ejemplo de US$10.
+
+### 2. Lo que crea Terraform (`infra/terraform/aws/`)
+
+| Recurso | Para qué |
+|---|---|
+| VPC con 2 subredes públicas, sin NAT Gateway | Red propia; los nodos salen a internet sin pagar NAT |
+| Clúster EKS (Kubernetes 1.37) | Plano de control administrado por AWS |
+| 4 grupos de nodos de 1 nodo `m7i-flex.large` (2 vCPU, 8 GB) | `app-1`, `app-2`, `data-1`, `data-2`, con las etiquetas `pujaz/rol` y `pujaz/nodo` |
+| Taint `role=data:NoSchedule` en `data-1` y `data-2` | Solo las bases y sus copias van ahí |
+| Complementos: VPC CNI (con prefijos de IP), CoreDNS, kube-proxy, Pod Identity, driver de discos EBS y metrics-server | Red de los pods, DNS, discos de las bases y métricas del HPA |
+| Repositorios de ECR | Imágenes propias |
+
+- **Cuotas de la cuenta:** el plan gratuito da 5 vCPU para máquinas On-Demand y otros 5 para Spot.
+  Por eso `app-1` y `data-1` van On-Demand (la mitad estable, con las bases activas) y `app-2` y
+  `data-2` van en Spot (variable `nodos_spot`). Si AWS sube la cuota On-Demand a 8, se deja
+  `nodos_spot = []` y los 4 quedan On-Demand.
+- **Spot:** AWS puede reclamar esas máquinas con 2 minutos de aviso. El grupo de nodos crea otra
+  sola; mientras tanto, la otra mitad sigue atendiendo (es el mismo caso que la prueba de caída).
+- **Una sola zona para los nodos:** un disco EBS solo se monta en su zona.
+- **Sin secretos en Terraform:** los Secrets los crea el script con `kubectl`.
+
+### 3. Subir, revisar y bajar
+
+```bash
+infra/aws.sh arriba      # 20-30 min la primera vez (EKS tarda ~10 min; las imágenes, según el Mac)
+infra/aws.sh estado      # nodos, pods, HPA, bases y la URL
+infra/aws.sh imagenes    # después de cambiar código (hacer commit antes: la etiqueta es el commit)
+infra/aws.sh abajo       # borra clúster y red; deja las imágenes en ECR para la próxima vez
+infra/aws.sh abajo-todo  # borra también las imágenes
+```
+
+- **Entrada:** un balanceador de red de AWS (NLB) hacia el WAF de cada nodo app. Su nombre cambia
+  cada vez que se sube; el script genera el certificado con ese nombre (fuera del repo, en
+  `~/.pujaz-aws-certs`) y pone `CORS_ORIGIN` y `PAGOS_URL_REGRESO`. El navegador muestra la
+  advertencia de certificado autofirmado.
+- **Imágenes:** se construyen en `linux/amd64` (los nodos son x86). En un Mac ARM usa emulación y
+  tarda; solo se construyen las que no estén en ECR con la etiqueta del commit actual.
+- **`abajo`** primero borra el namespace (suelta el balanceador y los discos de las bases, que
+  Terraform no conoce), luego destruye y al final lista lo que pudiera seguir cobrando: debe salir vacío.
+
+### 4. Comprobar y probar
+
+```bash
+export KUBECONFIG=$PWD/infra/terraform/aws/kubeconfig
+kubectl get nodes -L pujaz/rol,pujaz/nodo,eks.amazonaws.com/capacityType
+kubectl -n pujaz get pods -o wide        # servicios en app-1/app-2; bases en data-1 y data-2
+kubectl -n pujaz get cluster             # cada PostgreSQL con 2 instancias
+kubectl -n pujaz get hpa                 # porcentajes, no <unknown>
+```
+
+**Prueba de caída de `data-1`:** con `infra/pruebas/caida_nodo.py` corriendo, bajar el grupo de nodos:
+
+```bash
+aws eks update-nodegroup-config --cluster-name pujaz --nodegroup-name <grupo data-1> \
+  --scaling-config minSize=0,maxSize=1,desiredSize=0
+```
+
+(El nombre exacto del grupo sale en `aws eks list-nodegroups --cluster-name pujaz`.) Se espera:
+PostgreSQL promueve la copia de `data-2`, Mongo elige primaria nueva, Sentinel cambia el Redis
+principal y RabbitMQ sigue con 2 de 3. Medir segundos con fallos y comparar saldos antes y después.
+Volver con `minSize=1,maxSize=1,desiredSize=1`.
+
+### 5. Costo
+
+Aproximado (sin verificar; sale de los créditos): EKS ~US$0.10/h + 2 nodos On-Demand ~US$0.19/h +
+2 Spot ~US$0.08/h + balanceador, discos e IP ~US$0.05/h ≈ **US$0.45/h**. Unas 8 h de pruebas y
+defensa ≈ US$4. Las imágenes en ECR, unos centavos al mes.
+
+## GKE (alternativa)
+
+### G1. Facturación con los créditos del equipo
 
 Crear una cuenta de facturación nueva falló con el error `OR_BACR2_59` (problema del lado de Google,
 reportado por varios usuarios). Por eso se usa una cuenta de facturación que ya existe y tiene
@@ -44,7 +122,7 @@ gcloud billing projects link $PROYECTO --billing-account=<ID de la cuenta con cr
 
 El gasto sale de esos créditos: acordar con la dueña cuánto tiempo queda prendido.
 
-## 2. Proyecto, APIs y sesión
+### G2. Proyecto, APIs y sesión
 
 Herramientas: `gcloud` (con `gke-gcloud-auth-plugin`), `terraform`, `kubectl` y `docker`.
 
@@ -64,7 +142,7 @@ Recomendado: un presupuesto con alerta (Facturación → Presupuestos y alertas)
 
 Cuota: los 4 nodos `e2-standard-2` suman 8 vCPU. Revisar la cuota `CPUS` de la región.
 
-## 3. Terraform (`infra/terraform/gcp/`)
+### G3. Terraform (`infra/terraform/gcp/`)
 
 Crea:
 
@@ -94,7 +172,7 @@ gcloud container clusters get-credentials pujaz --zone $ZONA --project $PROYECTO
 kubectl get nodes -L pujaz/rol,pujaz/nodo
 ```
 
-## 4. Imágenes, certificado y Secrets
+### G4. Imágenes, certificado y Secrets
 
 **Imágenes** (13 propias, en `linux/amd64`; las de terceros vienen de Docker Hub y ghcr.io):
 
@@ -122,7 +200,7 @@ python3 Pz_waf_fw/generate_certificates.py --output ~/pujaz-gcp-certs --san $IP
 `pujaz-secretos` (desde `.env`, con `RAPYD_ACCESS_KEY` y `RAPYD_SECRET_KEY`), `pujaz-pg-app`,
 `pujaz-mq-cookie` (se crea una sola vez) y `pujaz-tls`.
 
-## 5. Desplegar con `kubectl`
+### G5. Desplegar con `kubectl`
 
 **Overlay `infra/k8s/gcp/`** (sobre `../base`):
 
@@ -160,7 +238,7 @@ curl -k https://$IP:8080/
 PostgreSQL promueve la copia de `data-2`, Mongo elige primaria nueva, Sentinel cambia el Redis
 principal y RabbitMQ sigue con 2 de 3. Medir segundos con fallos y comparar saldos antes y después.
 
-## 6. Costos y apagado
+### G6. Costos y apagado
 
 Aproximado: 4 × `e2-standard-2` + balanceador + discos ≈ **US$0.32/h** (≈ US$7–8 por día prendido).
 
@@ -177,11 +255,9 @@ Sin el primer paso pueden quedar discos y reglas del balanceador cobrando.
 
 ## Alternativas consideradas
 
-- **AWS con k3s en EC2** (créditos del plan gratuito): viable. El plan gratuito solo permite algunos
-  tipos de instancia; el que alcanza es `m7i-flex.large` (2 vCPU, 8 GB). k3s ya trae
-  metrics-server y almacenamiento local. Los manifiestos son los mismos; cambia solo el Terraform.
-- **EKS**: suma ~US$0.10/h por el plano de control, necesita los complementos de EBS y
-  metrics-server, y no está confirmado que el plan gratuito lo permita.
+- **k3s en EC2 en lugar de EKS:** sin el costo del plano de control (~US$0.10/h) y con
+  metrics-server y almacenamiento incluidos. Queda como plan B si EKS fallara: los manifiestos y
+  casi todo el overlay sirven igual.
 - **Repartir entre AWS y GCP** (por ejemplo, la copia de las bases en otra nube): posible con un k3s
   unido por WireGuard y regiones vecinas (us-east-1 y us-east4), pero cambia la vista de despliegue
   y suma puntos de falla. Queda como trabajo futuro.
