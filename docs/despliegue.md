@@ -4,14 +4,27 @@ Cómo llevar a la nube lo que hoy corre en kind (`infra/local.sh arriba`), sin c
 despliegue: 4 nodos (`app-1`, `app-2`, `data-1`, `data-2`), HPA en los servicios de lógica y cada
 base con su copia en el segundo nodo de datos.
 
-El camino principal es **AWS con EKS**. El de **GKE** queda documentado más abajo como alternativa
-(se trabó en la facturación).
+El camino principal es **AWS con EKS**. El de **GKE** queda documentado más abajo como alternativa.
+
+### Por qué AWS y no GCP
+
+El plan inicial era GKE (PR #65). Se cambió a AWS porque en GCP no se pudo pagar con créditos:
+
+- Los créditos de prueba de la cuenta de quien maneja el despliegue ya habían vencido.
+- Al crear una cuenta de facturación nueva, Google la rechazó (error `OR_BACR2_59`).
+- Una compañera activó sus créditos, pero no aparecieron en ninguna cuenta de facturación ni proyecto,
+  así que no se pudieron enlazar al proyecto.
+
+En AWS sí había créditos disponibles (US$100 del plan gratuito, que no genera cobros reales). EKS da lo
+mismo que pedía el plan de GKE: Kubernetes administrado con los 4 nodos de la vista de despliegue. Los
+manifiestos de `infra/k8s/base` no cambian; solo cambia la capa de la nube (Terraform, overlay y
+script). Si se consiguen los créditos de GCP, la sección de GKE sigue sirviendo.
 
 | Pieza | Estado |
 |---|---|
 | Manifiestos de Kubernetes (`infra/k8s/base`): HPA, CloudNativePG, replica set de Mongo, Redis Sentinel, RabbitMQ de 3 miembros | Listos |
 | AWS: Terraform (`infra/terraform/aws/`), overlay (`infra/k8s/aws/`) y script (`infra/aws.sh`) | Listos |
-| Pasarela de pagos Rapyd (PR #64) | En revisión; necesaria para la recarga en la nube |
+| Pasarela de pagos Rapyd (PR #64) | Integrada en developcito |
 | GKE: Terraform y overlay | Por escribir (solo si se vuelve a GCP) |
 
 ## AWS (EKS)
