@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Despliegue en AWS (EKS). Uso: infra/aws.sh preparar | arriba | imagenes | estado | movil | abajo | abajo-todo
+# Despliegue en AWS (EKS). Uso: infra/aws.sh preparar | arriba | imagenes | config | estado | movil | abajo | abajo-todo
 #   preparar    sin clúster (sin costo por hora): repositorios de ECR, IP fija, certificado e imágenes
 #   arriba      crea el clúster (Terraform), sube las imágenes que falten y despliega Pujaz
 #   imagenes    después de cambiar código (con commit): sube las imágenes que cambiaron y despliega
+#   config      vuelve a cargar secretos, certificado y URLs públicas (p. ej. tras crear el dominio en .env)
 #   estado      nodos, pods, HPA, bases y la URL
 #   movil       el comando para compilar la app móvil contra la nube
 #   abajo       borra el clúster y la red; deja imágenes, IP fija y certificado para la próxima vez
@@ -13,6 +14,10 @@ cd "$(dirname "$0")/.."
 TF="terraform -chdir=infra/terraform/aws"
 export KUBECONFIG="$PWD/infra/terraform/aws/kubeconfig"
 CERTS="${CERTS:-$HOME/.pujaz-aws-certs}"   # fuera del repo
+# Dominio público opcional (DuckDNS apuntando a la IP fija): con él, certificado de Let's Encrypt.
+DOMINIO="$(grep -E '^DUCKDNS_DOMINIO=' .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '[:space:]"')"
+DOMINIO="${DOMINIO:+$DOMINIO.duckdns.org}"
+LEGO="$CERTS/lego/certificates"
 CNPG_VERSION=1.30.3
 
 PROPIAS="waf_fw web_fe api_ag usuarios_cl subastas_cl billetera_cl catalogo_cl postpuja_cl
@@ -71,6 +76,21 @@ certificado() {
   fi
 }
 
+# Certificado público del dominio (Let's Encrypt, validado por DNS en DuckDNS): se pide solo si
+# falta o vence en menos de 30 días. El WAF sigue terminando el TLS; solo cambia quién lo firma.
+certificado_publico() {
+  [ -n "$DOMINIO" ] || return 0
+  if ! openssl x509 -in "$LEGO/$DOMINIO.crt" -noout -checkend $((30 * 86400)) >/dev/null 2>&1; then
+    DUCKDNS_TOKEN="$(grep -E '^DUCKDNS_TOKEN=' .env | tail -1 | cut -d= -f2- | tr -d '[:space:]"')" \
+      lego run --accept-tos --path "$CERTS/lego" --dns duckdns --dns.propagation.wait 90s -d "$DOMINIO"
+  fi
+}
+
+# Dirección pública de la web: el dominio (puerto 443) o, sin dominio, la IP fija en el 8080.
+web() {
+  if [ -n "$DOMINIO" ]; then echo "https://$DOMINIO"; else echo "https://$(ip_entrada):8080"; fi
+}
+
 plataforma() {
   # Operador de las copias de PostgreSQL. metrics-server ya viene como addon de EKS.
   kubectl apply --server-side -f "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v${CNPG_VERSION}/cnpg-${CNPG_VERSION}.yaml"
@@ -79,7 +99,9 @@ plataforma() {
 
 secretos() {
   kubectl apply -f infra/k8s/base/espacio.yaml
-  kubectl -n pujaz create secret generic pujaz-secretos --from-env-file=.env --dry-run=client -o yaml | kubectl apply -f -
+  # El token de DuckDNS solo lo usa este script: no va a los Pods.
+  kubectl -n pujaz create secret generic pujaz-secretos --from-env-file=<(grep -v '^DUCKDNS_' .env) \
+    --dry-run=client -o yaml | kubectl apply -f -
   kubectl -n pujaz create secret generic pujaz-pg-app --type=kubernetes.io/basic-auth \
     --from-literal=username=pujaz_user \
     --from-literal=password="$(grep -E '^POSTGRES_PASSWORD=' .env | cut -d= -f2-)" \
@@ -87,23 +109,28 @@ secretos() {
   kubectl -n pujaz get secret pujaz-mq-cookie >/dev/null 2>&1 \
     || kubectl -n pujaz create secret generic pujaz-mq-cookie --from-literal=cookie="$(openssl rand -hex 24)"
   certificado
-  kubectl -n pujaz create secret tls pujaz-tls --cert="$CERTS/server.crt" --key="$CERTS/server.key" \
-    --dry-run=client -o yaml | kubectl apply -f -
+  certificado_publico
+  if [ -n "$DOMINIO" ]; then
+    kubectl -n pujaz create secret tls pujaz-tls --cert="$LEGO/$DOMINIO.crt" --key="$LEGO/$DOMINIO.key" \
+      --dry-run=client -o yaml | kubectl apply -f -
+  else
+    kubectl -n pujaz create secret tls pujaz-tls --cert="$CERTS/server.crt" --key="$CERTS/server.key" \
+      --dry-run=client -o yaml | kubectl apply -f -
+  fi
 }
 
 # Aplica el overlay con las imágenes de ECR, la IP fija y las URLs públicas.
 desplegar() {
-  local reg ip c n reemplazos=()
+  local reg c n reemplazos=()
   reg="$(registro)"
-  ip="$(ip_entrada)"
   for c in $PROPIAS; do
     n="pz-${c//_/-}"
     reemplazos+=(-e "s#image: pujaz/$n:local#image: $reg/$n:$(etiqueta "$c")#")
   done
   reemplazos+=(-e "s#EIP_ENTRADA#$($TF output -raw eip_entrada)#" -e "s#SUBRED_ENTRADA#$($TF output -raw subred_entrada)#")
   kubectl kustomize --load-restrictor LoadRestrictionsNone infra/k8s/aws | sed "${reemplazos[@]}" | kubectl apply -f -
-  kubectl -n pujaz set env deployment/pz-api-ag CORS_ORIGIN="https://$ip:8080"
-  kubectl -n pujaz set env deployment/pz-billetera-cl PAGOS_URL_REGRESO="https://$ip:8080/billetera/recarga"
+  kubectl -n pujaz set env deployment/pz-api-ag CORS_ORIGIN="$(web)"
+  kubectl -n pujaz set env deployment/pz-billetera-cl PAGOS_URL_REGRESO="$(web)/billetera/recarga"
 }
 
 # El balanceador tarda unos minutos en quedar listo con la IP fija.
@@ -126,6 +153,17 @@ esperar() {
 movil() {
   local ip
   ip="$(ip_entrada)"
+  if [ -n "$DOMINIO" ]; then
+    # Certificado de Let's Encrypt: el celular ya confía en él, no hace falta pasar la CA.
+    cat <<EOT
+Desde Pz_movil_fe:
+  flutter run \\
+    --dart-define=PUJAZ_GRAPHQL_HTTP=https://$DOMINIO:8443/graphql \\
+    --dart-define=PUJAZ_GRAPHQL_WS=wss://$DOMINIO:8443/graphql
+Web: $(web)
+EOT
+    return
+  fi
   cat <<EOT
 Desde Pz_movil_fe:
   flutter run \\
@@ -162,6 +200,7 @@ case "${1:-}" in
     $TF init -input=false
     $TF apply -input=false -auto-approve -target=aws_ecr_repository.imagen -target=aws_eip.entrada
     certificado
+    certificado_publico
     imagenes
     movil
     ;;
@@ -174,7 +213,7 @@ case "${1:-}" in
     desplegar
     entrada
     esperar
-    echo "Listo: https://$(ip_entrada):8080  (app móvil: infra/aws.sh movil)"
+    echo "Listo: $(web)  (app móvil: infra/aws.sh movil)"
     ;;
   imagenes)
     imagenes
@@ -186,10 +225,17 @@ case "${1:-}" in
     kubectl -n pujaz get pods -o wide
     kubectl -n pujaz get hpa
     kubectl -n pujaz get cluster.postgresql.cnpg.io
-    echo "URL: https://$(ip_entrada):8080"
+    echo "URL: $(web)"
     ;;
   movil)
     movil
+    ;;
+  config) # secretos, certificado y URLs públicas sin reconstruir nada; reinicia el WAF para el certificado
+    secretos
+    desplegar
+    kubectl -n pujaz rollout restart deployment/pz-waf-fw
+    esperar
+    echo "Listo: $(web)"
     ;;
   abajo) # deja imágenes, IP fija y certificado (centavos) para subir igual la próxima vez
     bajar_kubernetes || true

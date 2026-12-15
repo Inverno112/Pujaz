@@ -23,6 +23,14 @@ patches:
       - {op: add, path: /spec/type, value: LoadBalancer}
       # Cada nodo atiende solo con su WAF: el NLB descarta el nodo que no lo tenga.
       - {op: add, path: /spec/externalTrafficPolicy, value: Local}
+      # 443 hacia el WAF de la web: con dominio, la dirección queda sin puerto (https://<dominio>).
+      - op: add
+        path: /spec/ports/-
+        value: {name: p443, port: 443, targetPort: 8080}
+      # 8443 hacia el WAF de la app móvil: hay redes que interceptan el 8081.
+      - op: add
+        path: /spec/ports/-
+        value: {name: p8443, port: 8443, targetPort: 8081}
 
   # Lista de IP confiables del WAF: la de la imagen más la red interna (prueba de carga).
   - target: {kind: Deployment, name: pz-waf-fw}
