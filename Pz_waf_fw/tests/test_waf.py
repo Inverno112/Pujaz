@@ -121,6 +121,40 @@ class ModSecurityCRS(unittest.TestCase):
                 with self.subTest(port=port, operacion=nombre):
                     self.assertEqual(self.post(port, payload, {'Authorization': f'Bearer {JWT}'}), 200)
 
+    def test_post_con_expect_100_continue_pasa(self):
+        # Dart (app móvil) y PowerShell mandan este encabezado en los POST.
+        payload = LEGITIMAS[next(iter(LEGITIMAS))]
+        for port in PORTS:
+            with self.subTest(port=port):
+                self.assertEqual(self.post(port, payload, {'Expect': '100-continue'}), 200)
+
+    def test_cabecera_prohibida_sigue_bloqueada(self):
+        for port in PORTS:
+            with self.subTest(port=port):
+                self.assertEqual(self.post(port, LEGITIMAS[next(iter(LEGITIMAS))],
+                                           {'X-HTTP-Method-Override': 'DELETE'}), 403)
+
+    def post_texto(self, headers, ruta='/'):
+        ctx = ssl.create_default_context(cafile=str(CA))
+        conn = http.client.HTTPSConnection('localhost', PORTS[0], context=ctx, timeout=5)
+        conn.request('POST', ruta, body='["eyJhbGciOiJIUzI1NiJ9.e30.firma"]',
+                     headers={'Content-Type': 'text/plain;charset=UTF-8', **headers})
+        response = conn.getresponse()
+        response.read()
+        conn.close()
+        return response.status
+
+    def test_server_action_de_next_pasa(self):
+        # La web guarda la cookie de sesión con una Server Action: POST text/plain con Next-Action.
+        self.assertEqual(self.post_texto({'Next-Action': '7f3a9c0b1d2e4f5a6b7c8d9e0f1a2b3c4d5e6f70'}), 200)
+
+    def test_text_plain_sin_next_action_sigue_bloqueado(self):
+        self.assertEqual(self.post_texto({}), 403)
+
+    def test_next_action_no_abre_text_plain_en_graphql(self):
+        accion = {'Next-Action': '7f3a9c0b1d2e4f5a6b7c8d9e0f1a2b3c4d5e6f70'}
+        self.assertEqual(self.post_texto(accion, '/graphql'), 403)
+
     def test_ataques_en_el_cuerpo_se_bloquean(self):
         for port in PORTS:
             for nombre, payload in ATAQUES.items():
