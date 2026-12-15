@@ -16,7 +16,7 @@ En GCP no se pudo pagar con créditos: los de prueba ya estaban vencidos, Google
 | «región» Google Cloud | «región» AWS `us-east-1` (Virginia del Norte) |
 | Clúster GKE Standard zonal | Clúster **Amazon EKS** (Kubernetes 1.37). El plano de control lo administra AWS. |
 | Nodos `e2-standard-2` (2 vCPU, 8 GB) | Nodos EC2 **`m7i-flex.large`** (2 vCPU, 8 GB, el mismo tamaño). Un grupo de nodos por cada nodo: `app-1`, `app-2`, `data-1`, `data-2`. |
-| Service LoadBalancer con IP externa | **Network Load Balancer (NLB) de AWS** con una **IP elástica fija** (`44.194.227.233`), puertos 8080 (web) y 8081 (API de la app móvil), hacia los Pods de `Pz_waf_fw` en `app-1` y `app-2`. |
+| Service LoadBalancer con IP externa | **Network Load Balancer (NLB) de AWS** con una **IP elástica fija** (`44.194.227.233`) y el nombre **`pujaz.duckdns.org`**, hacia los Pods de `Pz_waf_fw` en `app-1` y `app-2`. Puertos: 443 y 8080 (web), 8443 y 8081 (API de la app móvil). El certificado es de Let's Encrypt y lo presenta el WAF. |
 | (no aparecía) | **VPC** `10.20.0.0/16`. Los 4 nodos van en **una sola subred pública** `10.20.0.0/20`, en **una sola zona de disponibilidad**, porque los discos de las bases (EBS) quedan atados a una zona. |
 | (no aparecía) | **Discos EBS gp3** como volúmenes persistentes de las bases y de RabbitMQ. |
 | (no aparecía) | **Amazon ECR**: registro de donde los nodos bajan las 13 imágenes de Pujaz. Va como un nodo externo con una flecha a los nodos. |
@@ -29,7 +29,13 @@ En GCP no se pudo pagar con créditos: los de prueba ya estaban vencidos, Google
 - `data-1` y `data-2` con rol `data` y el taint `role=data:NoSchedule`, activo-pasivo.
 - `app-1` como tercer miembro: RabbitMQ, los árbitros de MongoDB y un Sentinel de Redis.
 - Las tablas "Qué corre y cuántas copias", "Replicación y cambio de activo" y "Alcance ante fallos".
-- La tabla "Plataforma de Kubernetes". Allí solo se aclara que metrics-server y el driver de discos EBS son complementos de EKS.
+- La tabla "Plataforma de Kubernetes". Allí solo se aclara que metrics-server y el driver de discos EBS son complementos de EKS, y se agrega una fila: **descheduler** (`kube-system`), que cada minuto vuelve a repartir los Pods cuando regresa un nodo caído.
+
+## Otros cambios del 14-dic que tocan la vista
+
+- **WAF:** `Pz_waf_fw` ahora es Nginx con **ModSecurity y OWASP CRS** (imagen `owasp/modsecurity-crs`), como ya decía la vista. Si en algún texto dice "Nginx con reglas propias", cambiarlo.
+- **Fotos de los lotes:** ya no salen de `Pz_web_fe`. El camino es proxy → `Pz_api_ag` → `Pz_balanceador_lb` → `Pz_catalogo_cl`. Por eso `Pz_movil_rp` ya no tiene conexión con `Pz_web_fe`: si el diagrama tenía esa flecha, se quita.
+- **CI/CD:** GitHub Actions construye las imágenes, las sube a ECR y despliega en EKS, entrando a AWS por OIDC con el rol `pujaz-ci`. Si se quiere mostrar, va como un nodo externo ("GitHub Actions") con una flecha a ECR y otra al plano de control de EKS. Es opcional: no corre dentro del sistema.
 
 ## Lo que no va en la vista
 
@@ -50,10 +56,11 @@ En la vista, cambiar "GKE Dataplane V2 (`--enable-dataplane-v2`)" por "agente de
 |---|---|
 | `Pz_balanceador_lb` | `Pz_api_ag` y `Pz_cierre_cl` |
 | Los 6 microservicios | Solo `Pz_balanceador_lb` (el gateway ya no llega directo) |
+| `Pz_web_fe` | Solo `Pz_web_rp` (el proxy móvil ya no entra) |
 | `Pz_registro_sd` | Los latidos de los microservicios y `Pz_balanceador_lb` |
 | Cada base | Su servicio, los otros miembros de esa base (copia, árbitro o Sentinel) y, en PostgreSQL, el operador CloudNativePG |
 
-Comprobado en EKS: desde un Pod cualquiera del namespace, las bases, RabbitMQ, el balanceador, el registro y el gateway quedan bloqueados; la web, el inicio de sesión y las copias de las bases siguen funcionando.
+Comprobado en EKS: desde un Pod cualquiera del namespace, las bases, RabbitMQ, el balanceador, el registro y el gateway quedan bloqueados; la web, el inicio de sesión y las copias de las bases siguen funcionando. Un Pod con la etiqueta del proxy móvil no llega a `Pz_web_fe`; uno con la del proxy web sí.
 
 ## Agregar en "Alcance ante fallos"
 
@@ -61,4 +68,4 @@ Comprobado en EKS: desde un Pod cualquiera del namespace, las bases, RabbitMQ, e
 |---|---|---|
 | La zona de disponibilidad completa de AWS | Cae todo el sistema, porque los 4 nodos están en la misma zona | Al volver la zona; los discos se conservan |
 
-Lo que se tolera sigue siendo la caída de un nodo, uno a la vez.
+Lo que se tolera sigue siendo la caída de un nodo, uno a la vez. Quedó probado en EKS: caída de `app-1` sin fallos, y caídas de `data-1` y `data-2` sin perder ninguna recarga confirmada (ver `docs/confiabilidad/informe.md`).

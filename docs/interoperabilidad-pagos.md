@@ -2,6 +2,26 @@
 
 Un postor recarga su billetera con una pasarela de pagos externa para poder pujar. La pasarela por defecto es **Rapyd**, y se usa su ambiente **sandbox**, que no mueve dinero real.
 
+## La situación
+
+Laura sigue la subasta de un reloj antiguo. Faltan diez minutos para el cierre, alguien acaba de superar su puja y en su billetera de Pujaz no tiene saldo suficiente para volver a pujar. Hasta el P3, el saldo solo entraba con códigos promocionales: Laura no tenía cómo meter dinero real y perdía la subasta.
+
+Con este escenario, Laura pulsa **Pagar con tarjeta**, Pujaz la lleva a la página de pago de la pasarela, ella paga y vuelve a Pujaz con el saldo ya acreditado, a tiempo para pujar. Para lograrlo, Pujaz tiene que entenderse con un sistema que no controla: la pasarela tiene su propio API, sus propios estados de pago, su propia forma de firmar las peticiones y puede tardar o no responder. Y en el medio hay dinero: el saldo no puede subir dos veces por el mismo pago, ni subir por un pago que no se hizo.
+
+## Escenario de calidad (interoperabilidad)
+
+| Elemento | Descripción |
+|---|---|
+| **Fuente** | Un postor autenticado que quiere recargar su billetera con dinero real para pujar |
+| **Estímulo** | El postor pide una recarga por un monto; Pujaz tiene que abrir un pago en la pasarela externa y, cuando el postor vuelve, saber si ese pago se aprobó para acreditarlo |
+| **Artefacto** | `Pz_billetera_cl` y su intercambio con la pasarela de pagos (Rapyd, sandbox) por el API HTTPS firmado de la pasarela |
+| **Ambiente** | Operación normal, en el clúster de AWS, con la pasarela respondiendo con normalidad o con demoras, y con usuarios que pueden repetir la confirmación, cerrar la pestaña o alterar los datos de regreso |
+| **Respuesta** | Pujaz traduce su pedido al formato de la pasarela, guarda la recarga como pendiente y, al volver el postor, **pregunta a la pasarela** el estado real del pago. Acredita solo si el pago está aprobado, corresponde a esa recarga y el monto y la moneda coinciden. Si no, la rechaza con el motivo. Los estados propios de la pasarela nunca salen del adaptador |
+| **Medida de la respuesta** | • El 100 % de los pagos aprobados se acredita **exactamente una vez**, aunque la confirmación llegue varias veces o al mismo tiempo. <br>• El 100 % de los pagos rechazados, vencidos, alterados o ajenos deja el saldo igual y devuelve el motivo. <br>• Ninguna llave de la pasarela llega al navegador. <br>• Una pasarela que no responde no deja la recarga en un estado inválido: queda pendiente y se puede confirmar después. <br>• Cambiar de pasarela es cambiar una variable (`PASARELA`) y un adaptador: las reglas de la recarga, el contrato GraphQL y el front no cambian |
+
+**Táctica:** interoperabilidad → *orquestar* (la billetera dirige el intercambio de principio a fin) y *adaptar interfaces* (el adaptador traduce el API de la pasarela al modelo de Pujaz).
+**Patrones:** Puertos y Adaptadores (puerto `PasarelaPagos`) y Anti-Corruption Layer (cada adaptador aísla el modelo de su pasarela).
+
 La billetera habla con la pasarela a través de un **puerto** (arquitectura hexagonal). Cada pasarela es un **adaptador**: hoy hay dos, Rapyd y Wompi, y se elige una con la variable `PASARELA`. Cambiar de pasarela no toca las reglas de la recarga, el contrato ni el front.
 
 ## Cómo funciona

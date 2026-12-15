@@ -1,21 +1,21 @@
 # Prototipo 4: estado y pendientes
 
-Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, después de las primeras pruebas en EKS), qué falta y cómo se resuelve. Lo construido está en `developcito` y en la rama `feat/despliegue-aws` (despliegue en AWS).
+Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, después de las pruebas de confiabilidad en EKS), qué falta y cómo se resuelve. Lo construido está en `developcito` y en la rama `feat/despliegue-aws` (despliegue en AWS).
 
 ## 1. Resumen
 
 | Requisito del enunciado | Estado | Qué falta |
 |---|---|---|
-| Load Balancer | Hecho y medido | Rodilla en 1718 usuarios en EKS (2.8). Repetir con la carga repartida en los dos nodos de aplicación (3.2.3). |
+| Load Balancer | Hecho y medido | Rodilla en 1718 usuarios en EKS (2.8), con la carga cargada a un nodo. Repetición con la carga repartida y el WAF con ModSecurity, cortada: 1000 usuarios (397 peticiones/s, 1,38 s) y 1500 (422 peticiones/s, 2,31 s), ambos sin errores. Falta seguir desde 1500 (3.1). |
 | Segundo patrón de rendimiento (HPA) | Hecho y probado | Subió de 2 a 4 copias con la carga y volvió a 2 sin ella (2.8). |
-| Replicación (Hot spare) | Hecho; falta probar | Tumbar `data-1` en EKS: escenarios en 3.1. |
+| Replicación (Hot spare) | Hecho y probado | D1–D4 en EKS: 0 recargas confirmadas perdidas y ventanas con fallos de 10,6 s como máximo. Ver [confiabilidad/informe.md](confiabilidad/informe.md). |
 | Service Discovery | Hecho | — |
 | Cluster | Hecho | Local en kind y en AWS con EKS (4 nodos). Caída de `app-1` probada: 0 fallos (2.8). |
 | Health Endpoint Monitoring | Hecho | — |
-| Escenario de interoperabilidad | Hecho; falta probar y redactar | Recarga con Rapyd de punta a punta en EKS (3.1) y la redacción del escenario (3.4). |
-| Mantener la seguridad del P3 | Hecho, con detalles | NetworkPolicies aplicadas en EKS. Quedan dos caminos por corregir: las fotos de la app pasan por el front web y la exención del WAF para k6 es permanente (3.2). |
+| Escenario de interoperabilidad | Hecho y redactado | Escenario de calidad en [interoperabilidad-pagos.md](interoperabilidad-pagos.md). Falta la recarga con Rapyd de punta a punta en EKS (3.1). |
+| Mantener la seguridad del P3 | Hecho | NetworkPolicies en EKS; las fotos ya no pasan por el front web; el WAF revisa el cuerpo con ModSecurity y OWASP CRS, como dicen las vistas; la exención para k6 solo dura lo que dura la prueba (3.2). |
 | Documento con las 4 vistas | A medias | Elegir la opción A o B y ajustarla a lo construido; guía para la vista de despliegue en `orientacion-vista-despliegue-aws.pdf` (3.3). |
-| Documento de entrega | Falta | Redactarlo con las vistas, los escenarios y los resultados de este documento (3.5). |
+| Documento de entrega | Falta | Redactarlo con las vistas, los escenarios y los resultados de este documento y del informe de confiabilidad (3.5). |
 
 ## 2. Lo que ya está hecho
 
@@ -109,6 +109,7 @@ GCP se descartó porque no se pudo activar la facturación con créditos. El des
 - La segmentación de red del P3 se aplica con NetworkPolicies (`infra/k8s/base/redes.yaml`): ninguna conexión entra a un Pod salvo por los caminos permitidos. En EKS las aplica el agente de políticas del VPC CNI.
 - Ninguna llave va en el repo: las de Rapyd salen de `.env` a un Secret y los certificados quedan fuera del repo.
 - Costo: unos US$0,55 por hora de créditos mientras el clúster está arriba. Se sube para probar y se baja al terminar.
+- **CI/CD** (`.github/workflows/imagenes-aws.yml`): con push a `feat/despliegue-aws`, GitHub construye y sube a ECR solo las imágenes que cambiaron y, si el clúster está prendido, despliega. Entra a AWS por OIDC con el rol `pujaz-ci`, sin llaves guardadas. Detalle en [despliegue.md](despliegue.md).
 
 ### 2.8 Resultados de las pruebas en EKS (14-dic-2026)
 
@@ -146,27 +147,32 @@ Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
 
 ## 3. Pendientes y cómo resolverlos
 
-### 3.1 Pruebas que faltan en EKS
+### 3.1 Pruebas en EKS: hechas y pendientes
 
-1. **Caída de `data-1` (Hot spare).** Escenarios:
+1. ~~**Caída de los nodos de datos (Hot spare).**~~ Hecho. Detalle completo en [confiabilidad/informe.md](confiabilidad/informe.md).
 
-| # | Escenario | Qué se mide | Resultado esperado |
-|---|---|---|---|
-| D1 | Caída ordenada de `data-1` (se pone en 0 su grupo de nodos) con lecturas y recargas de fondo | Segundos con fallos; cuánto tarda cada base en promover su copia (PostgreSQL ×3, Mongo ×2, Redis, RabbitMQ); saldos antes y después | `data-2` queda activo; ninguna recarga confirmada se pierde |
-| D2 | Caída de golpe de `data-1` (se termina la máquina) | Lo mismo que D1 | Igual que D1, con un corte algo más largo |
-| D3 | Vuelve `data-1` | Que cada base lo tome como copia y se ponga al día | `data-1` pasivo, `data-2` activo |
-| D4 | Caída de `data-2` cuando es el activo | Que el activo vuelva a `data-1` | El papel de activo se turna |
+| # | Escenario | Fallos | Recargas confirmadas | ¿Se perdió alguna? |
+|---|---|---|---|---|
+| D1 | Caída ordenada de `data-1` | 0 de 1082 | 186 | No: el saldo subió exactamente 186 |
+| D2 | Caída de golpe de `data-1` (se termina la máquina) | 5 de 1063, en 10,6 s | 166 (7 sin confirmar, no aplicadas) | No: subió exactamente 166 |
+| D3 | Vuelve `data-1` | — | — | Las 6 bases con 2 copias sanas sin intervención, tras D1 y tras D2 |
+| D4 | Caída ordenada de `data-2` con las 6 bases activas en él | 6 de 1060, en 10,4 s | 186 | No: subió exactamente 186; el activo volvió a `data-1` |
 
-2. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo.
-3. **App móvil contra la nube:** entrar, ver el catálogo con fotos y pujar.
+   Por aclarar: en D2, CloudNativePG registró la promoción ~2 min 20 s después del corte, aunque el cliente casi no vio errores en ese tiempo (informe, 5.3).
+
+2. ~~**Despliegue de los arreglos y pruebas de humo.**~~ Hecho, desplegado por el CI/CD desde GitHub. Por `https://pujaz.duckdns.org`: web 200, catálogo y login responden, la foto `/lotes/reloj-vintage.jpg` llega desde el catálogo (200, `image/jpeg`); inyección SQL, XSS y `../../etc/passwd` en el cuerpo de GraphQL dan 403; un Pod con la etiqueta del proxy móvil ya no llega a `pz-web-fe` y uno con la del proxy web sí; la lista de IP confiables del WAF está vacía fuera de las pruebas de carga.
+3. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo.
+4. **App móvil contra la nube:** entrar, ver el catálogo con fotos y pujar (con datos móviles: la red de la universidad bloquea el 8443).
+5. **Terminar la rodilla con la carga repartida:** `infra/pruebas/aws_evidencia.sh carga rodilla-2 "2000 2500 3000 4000" 1500`. Va desde el computador, pero solo manda órdenes: corre dentro del clúster.
 
 ### 3.2 Detalles por corregir
 
 1. ~~**Las fotos de la app pasan por el front web.**~~ Corregido: las fotos (`/lotes/<archivo>`) las sirve `Pz_catalogo_cl` desde `static/lotes/`. Los dos proxies mandan `/lotes/` a `pz-api-ag`, que las pide al catálogo por `pz-balanceador-lb`. `pz-web-fe` vuelve a recibir solo de `pz-web-rp`. Falta un validador para fotos subidas por usuarios (hoy solo hay fotos semilla).
-2. **La exención del WAF para k6 es permanente.** La red interna del clúster queda sin límite de frecuencia todo el tiempo; debería aplicarse solo mientras corre la prueba.
-3. **Reparto después de una caída.** Cuando un nodo de aplicación vuelve, los Pods se quedan en el otro. Hay que repartirlos de nuevo y repetir la búsqueda de la rodilla.
+2. ~~**La exención del WAF para k6 es permanente.**~~ Corregido: `infra/k8s/aws/ip-confiables.conf` queda vacío; `aws_evidencia.sh carga` pone la red interna como confiable al empezar y la quita al terminar (también si la prueba se corta).
+3. ~~**Reparto después de una caída.**~~ Corregido con el descheduler (`infra/k8s/plataforma/descheduler.yaml`): cada minuto saca los Pods que rompen "una copia por nodo" y el planificador los pone en el nodo que volvió. Falta repetir la búsqueda de la rodilla con la carga repartida.
 4. **HPA en `Pz_api_ag`: por decidir.** La vigilancia de la prueba solo guardó el consumo por nodo. Hay que registrar también el consumo por Pod para ver si el gateway llega a 1 núcleo.
 5. **La app en redes que bloquean puertos.** Algunas redes solo dejan salir por 80, 443 y 8080; la app usa 8081 (u 8443). Opción: que la app también entre por el 443 con otro nombre (`movil.pujaz.duckdns.org`).
+6. ~~**El WAF no hacía lo que dicen las vistas.**~~ Corregido: ahora usa ModSecurity con OWASP CRS 4.31 (paranoia 1, umbral 5) y revisa el cuerpo JSON de GraphQL. Una inyección SQL, un XSS o `../../etc/passwd` en una variable dan 403; los flujos reales pasan sin exclusiones. Cuesta unos 2,5 ms por petición. Ver `Pz_waf_fw/README.md`. `docs/vistas/capas/vista-capas.md` todavía dice que el WAF no usa ModSecurity: hay que corregirlo.
 
 ### 3.3 Vistas
 
