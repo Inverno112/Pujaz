@@ -56,7 +56,7 @@ Prueba con k6 dentro del clúster, en una máquina aparte que solo se prende par
 |---|---|---|---|
 | P3, Codespace de 4 núcleos con Docker Compose | 510 usuarios | ~37 peticiones/s | `docs/rendimiento/analisis.md` |
 | P4, EKS, primera medición | 1718 usuarios | ~475 peticiones/s | La carga quedó casi toda en un nodo (ver 4.3) |
-| P4, EKS, carga repartida y WAF con ModSecurity | Más de 1500 usuarios (prueba cortada: 1000 y 1500 sin errores) | ~420 peticiones/s en 1500 | `docs/pruebas-aws/2026-12-14/k6-rodilla-2-parcial.txt`. Falta seguir desde 1500 |
+| **P4, EKS, carga repartida y WAF con ModSecurity** | **3109 usuarios** | ~410 peticiones/s | Los dos nodos al 97–98 % de CPU. `docs/rendimiento/analisis-eks.md` |
 
 ### 4.2 HPA
 
@@ -66,7 +66,8 @@ Con carga, el catálogo subió de 2 a 3 copias con 93 % de CPU y a 4 con 123 %. 
 
 - **Kubernetes reparte al crear, no después.** Tras la caída de un nodo de aplicación, las copias se quedaron en el otro nodo (98 % de CPU contra 9 %). Se agregó el **descheduler**, que cada minuto vuelve a repartir los Pods.
 - **k6 necesita memoria.** Con 4 GB se cayó en 1500 usuarios; la máquina de carga pasó a 8 GB.
-- **ModSecurity cuesta CPU.** Revisar el cuerpo de cada petición con OWASP CRS suma unos 2,5 ms por petición en el WAF.
+- **ModSecurity cuesta CPU.** Revisar el cuerpo de cada petición con OWASP CRS suma unos 2,5 ms por petición, y en la rodilla el WAF es el componente que más consume (~0,84 núcleos por copia). Es la causa más probable de que el techo bajara de ~475 a ~410 peticiones/s.
+- **Repartir la carga casi duplicó la rodilla** (de 1718 a 3109 usuarios). El cuello de botella ahora es la CPU de los dos nodos de aplicación; el HPA llevó el catálogo a 4 copias, pero sin más nodos no hay más CPU que repartir.
 
 ## 5. Confiabilidad
 

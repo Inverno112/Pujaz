@@ -1,0 +1,2470 @@
+
+===== HPA (23:00:37) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h22m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     3h22m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h22m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h22m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h22m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h22m
+ip-10-20-11-133.ec2.internal   178m   9%    1927Mi   27%   
+ip-10-20-13-72.ec2.internal    322m   16%   1708Mi   24%   
+ip-10-20-2-244.ec2.internal    298m   15%   1500Mi   21%   
+ip-10-20-5-62.ec2.internal     17m    0%    385Mi    5%    
+ip-10-20-5-95.ec2.internal     322m   16%   2420Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           128m   194Mi   
+pz-postpuja-db-0                        pz-postpuja-db           123m   191Mi   
+pz-eventos-mq-0                         pz-eventos-mq            115m   137Mi   
+pz-postpuja-db-1                        pz-postpuja-db           111m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           101m   192Mi   
+pz-eventos-mq-1                         pz-eventos-mq            55m    135Mi   
+pz-eventos-mq-2                         pz-eventos-mq            49m    142Mi   
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     73Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-notificaciones-centinela-0           pz-sentinel              5m     4Mi     
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     4Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     45Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           2m     337Mi   
+
+===== HPA (23:01:00) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 149%/70%   2     4     2     3h23m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h23m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h23m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h23m
+ip-10-20-11-133.ec2.internal   553m   28%   2035Mi   28%   
+ip-10-20-13-72.ec2.internal    316m   16%   1705Mi   24%   
+ip-10-20-2-244.ec2.internal    310m   16%   1495Mi   21%   
+ip-10-20-5-62.ec2.internal     395m   20%   892Mi    12%   
+ip-10-20-5-95.ec2.internal     312m   16%   2420Mi   34%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                711m   125Mi   
+pz-carga-w2h8m                          k6                       518m   631Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           378m   52Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                378m   126Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           371m   48Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                364m   106Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                337m   129Mi   
+pz-catalogo-db-0                        pz-catalogo-db           206m   195Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           160m   42Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           154m   42Mi    
+pz-postpuja-db-0                        pz-postpuja-db           118m   191Mi   
+pz-catalogo-db-1                        pz-catalogo-db           102m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           96m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            81m    137Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    185Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        74m    9Mi     
+pz-eventos-mq-2                         pz-eventos-mq            71m    142Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        64m    8Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                26m    12Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                16m    15Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+
+===== HPA (23:01:20) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 149%/70%   2     4     4     3h23m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h23m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h23m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h23m
+ip-10-20-11-133.ec2.internal   2002m   103%   2165Mi   30%   
+ip-10-20-13-72.ec2.internal    328m    16%    1708Mi   24%   
+ip-10-20-2-244.ec2.internal    447m    23%    1504Mi   21%   
+ip-10-20-5-62.ec2.internal     185m    9%     1040Mi   14%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2574Mi   36%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                728m   129Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                647m   40Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                317m   145Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                257m   143Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           239m   46Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           237m   43Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           229m   43Mi    
+pz-catalogo-db-0                        pz-catalogo-db           208m   198Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           180m   50Mi    
+pz-carga-w2h8m                          k6                       130m   631Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        111m   9Mi     
+pz-postpuja-db-0                        pz-postpuja-db           101m   191Mi   
+pz-eventos-mq-0                         pz-eventos-mq            96m    138Mi   
+pz-catalogo-db-1                        pz-catalogo-db           94m    192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           87m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            86m    184Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        84m    8Mi     
+pz-eventos-mq-1                         pz-eventos-mq            55m    136Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    13Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                53m    9Mi     
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-subastas-db-2                        postgres                 6m     67Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+
+===== HPA (23:01:39) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 35%/70%   2     4     4     3h24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     3h24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%    2     4     2     3h23m
+ip-10-20-11-133.ec2.internal   162m   8%    2090Mi   29%   
+ip-10-20-13-72.ec2.internal    314m   16%   1708Mi   24%   
+ip-10-20-2-244.ec2.internal    296m   15%   1503Mi   21%   
+ip-10-20-5-62.ec2.internal     22m    1%    418Mi    5%    
+ip-10-20-5-95.ec2.internal     220m   11%   2527Mi   35%   
+pz-postpuja-db-0                        pz-postpuja-db           108m   191Mi   
+pz-catalogo-db-0                        pz-catalogo-db           99m    198Mi   
+pz-postpuja-db-1                        pz-postpuja-db           96m    193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           92m    192Mi   
+pz-eventos-mq-0                         pz-eventos-mq            77m    137Mi   
+pz-eventos-mq-1                         pz-eventos-mq            70m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            62m    143Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           32m    42Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           21m    42Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                7m     145Mi   
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-subastas-db-1                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           4m     45Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     337Mi   
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+
+===== HPA (23:01:59) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     3h24m
+ip-10-20-11-133.ec2.internal   151m   7%    1976Mi   27%   
+ip-10-20-13-72.ec2.internal    324m   16%   1707Mi   24%   
+ip-10-20-2-244.ec2.internal    319m   16%   1501Mi   21%   
+ip-10-20-5-62.ec2.internal     24m    1%    419Mi    5%    
+ip-10-20-5-95.ec2.internal     199m   10%   2422Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           99m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           99m   198Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           96m   193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            85m   143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            76m   138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            55m   136Mi   
+pz-usuarios-db-1                        postgres                 9m    88Mi    
+pz-usuarios-db-2                        postgres                 8m    45Mi    
+pz-subastas-db-2                        postgres                 7m    68Mi    
+pz-billetera-db-1                       postgres                 7m    46Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                7m    31Mi    
+pz-subastas-db-1                        postgres                 6m    45Mi    
+pz-billetera-db-2                       postgres                 6m    74Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           5m    337Mi   
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m    74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m    76Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m    46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m    3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m    3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m    4Mi     
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           3m    266Mi   
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m    45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m    5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m    5Mi     
+
+===== HPA (23:02:18) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     3h24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     3h24m
+ip-10-20-11-133.ec2.internal   165m   8%    1977Mi   27%   
+ip-10-20-13-72.ec2.internal    322m   16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    348m   18%   1504Mi   21%   
+ip-10-20-5-62.ec2.internal     14m    0%    420Mi    5%    
+ip-10-20-5-95.ec2.internal     193m   10%   2422Mi   34%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                192m   151Mi   
+pz-catalogo-db-0                        pz-catalogo-db           130m   199Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                129m   141Mi   
+pz-postpuja-db-0                        pz-postpuja-db           119m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           108m   192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m    192Mi   
+pz-eventos-mq-1                         pz-eventos-mq            81m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            55m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            39m    143Mi   
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                7m     11Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-billetera-db-2                       postgres                 7m     74Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                6m     8Mi     
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     75Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+
+===== HPA (23:02:38) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h25m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 108%/70%   2     4     4     3h24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h24m
+ip-10-20-11-133.ec2.internal   1999m   103%   2183Mi   30%   
+ip-10-20-13-72.ec2.internal    336m    17%    1808Mi   25%   
+ip-10-20-2-244.ec2.internal    442m    22%    1505Mi   21%   
+ip-10-20-5-62.ec2.internal     154m    7%     1168Mi   16%   
+ip-10-20-5-95.ec2.internal     2001m   103%   2566Mi   36%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                737m   161Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                721m   150Mi   
+pz-carga-w2h8m                          k6                       407m   724Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                358m   72Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                349m   127Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           229m   43Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           227m   50Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           180m   43Mi    
+pz-catalogo-db-0                        pz-catalogo-db           166m   199Mi   
+pz-eventos-mq-2                         pz-eventos-mq            105m   190Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        105m   8Mi     
+pz-catalogo-db-1                        pz-catalogo-db           100m   193Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           99m    46Mi    
+pz-eventos-mq-0                         pz-eventos-mq            98m    137Mi   
+pz-postpuja-db-0                        pz-postpuja-db           94m    192Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        81m    8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           78m    192Mi   
+pz-eventos-mq-1                         pz-eventos-mq            69m    136Mi   
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                54m    14Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    13Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+
+===== HPA (23:02:58) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h25m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 453%/70%   2     4     4     3h25m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h25m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h25m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h25m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h25m
+ip-10-20-11-133.ec2.internal   1998m   103%   2169Mi   30%   
+ip-10-20-13-72.ec2.internal    326m    16%    1838Mi   25%   
+ip-10-20-2-244.ec2.internal    398m    20%    1499Mi   21%   
+ip-10-20-5-62.ec2.internal     185m    9%     1192Mi   16%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2579Mi   36%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                737m   161Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                721m   150Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                358m   72Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                334m   129Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           233m   46Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           229m   43Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           227m   50Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           217m   43Mi    
+pz-catalogo-db-0                        pz-catalogo-db           198m   199Mi   
+pz-carga-w2h8m                          k6                       162m   791Mi   
+pz-postpuja-db-0                        pz-postpuja-db           133m   343Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        107m   8Mi     
+pz-eventos-mq-2                         pz-eventos-mq            105m   190Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        105m   8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           102m   192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           100m   193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            98m    137Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                57m    13Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                54m    14Mi    
+pz-eventos-mq-1                         pz-eventos-mq            46m    136Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+
+===== HPA (23:03:17) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h25m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 279%/70%   2     4     4     3h25m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h25m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h25m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h25m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h25m
+ip-10-20-11-133.ec2.internal   157m   8%    2102Mi   29%   
+ip-10-20-13-72.ec2.internal    333m   17%   1849Mi   26%   
+ip-10-20-2-244.ec2.internal    361m   18%   1499Mi   21%   
+ip-10-20-5-62.ec2.internal     23m    1%    445Mi    6%    
+ip-10-20-5-95.ec2.internal     200m   10%   2488Mi   35%   
+pz-api-ag-66db45d499-255s7              pz-api-ag                186m   98Mi    
+pz-postpuja-db-0                        pz-postpuja-db           120m   192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           100m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           99m    200Mi   
+pz-postpuja-db-1                        pz-postpuja-db           84m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            73m    135Mi   
+pz-eventos-mq-0                         pz-eventos-mq            48m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            45m    143Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           40m    45Mi    
+pz-carga-w2h8m                          k6                       30m    1Mi     
+pz-usuarios-db-2                        postgres                 8m     45Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                6m     129Mi   
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+
+===== HPA (23:03:38) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h26m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h25m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h25m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h25m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h25m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h25m
+ip-10-20-11-133.ec2.internal   153m   7%    2102Mi   29%   
+ip-10-20-13-72.ec2.internal    309m   16%   1853Mi   26%   
+ip-10-20-2-244.ec2.internal    313m   16%   1505Mi   21%   
+ip-10-20-5-62.ec2.internal     20m    1%    444Mi    6%    
+ip-10-20-5-95.ec2.internal     206m   10%   2417Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           121m   191Mi   
+pz-catalogo-db-0                        pz-catalogo-db           110m   199Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m    193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           83m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            66m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            61m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            47m    136Mi   
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-1                        postgres                 7m     46Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                7m     31Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                7m     32Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     337Mi   
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:03:57) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h26m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h26m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h26m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h26m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h26m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h26m
+ip-10-20-11-133.ec2.internal   822m   42%   2166Mi   30%   
+ip-10-20-13-72.ec2.internal    338m   17%   1857Mi   26%   
+ip-10-20-2-244.ec2.internal    319m   16%   1504Mi   21%   
+ip-10-20-5-62.ec2.internal     413m   21%   1262Mi   17%   
+ip-10-20-5-95.ec2.internal     557m   28%   2561Mi   36%   
+pz-carga-w2h8m                          k6                       197m   746Mi   
+pz-catalogo-db-0                        pz-catalogo-db           110m   199Mi   
+pz-postpuja-db-0                        pz-postpuja-db           99m    191Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            89m    136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           83m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            69m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            47m    137Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:04:16) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h26m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 193%/70%   2     4     4     3h26m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%     2     4     2     3h26m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h26m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h26m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h26m
+ip-10-20-11-133.ec2.internal   2001m   103%   2227Mi   31%   
+ip-10-20-13-72.ec2.internal    337m    17%    1864Mi   26%   
+ip-10-20-2-244.ec2.internal    419m    21%    1500Mi   21%   
+ip-10-20-5-62.ec2.internal     125m    6%     1361Mi   19%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2615Mi   36%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                750m   170Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                738m   173Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                367m   128Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                316m   120Mi   
+pz-catalogo-db-0                        pz-catalogo-db           232m   200Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           219m   44Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           216m   46Mi    
+pz-carga-w2h8m                          k6                       195m   961Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           157m   50Mi    
+pz-eventos-mq-0                         pz-eventos-mq            137m   186Mi   
+pz-postpuja-db-0                        pz-postpuja-db           132m   346Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        111m   8Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           108m   43Mi    
+pz-catalogo-db-1                        pz-catalogo-db           103m   193Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        99m    8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           91m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            69m    177Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                55m    17Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                53m    18Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-subastas-db-1                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+
+===== HPA (23:04:36) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h26m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 350%/70%   2     4     4     3h26m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h26m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h26m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h26m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h26m
+ip-10-20-11-133.ec2.internal   1530m   79%   2101Mi   29%   
+ip-10-20-13-72.ec2.internal    332m    17%   1708Mi   24%   
+ip-10-20-2-244.ec2.internal    444m    23%   1506Mi   21%   
+ip-10-20-5-62.ec2.internal     165m    8%    1391Mi   19%   
+ip-10-20-5-95.ec2.internal     1896m   98%   2532Mi   35%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                738m   173Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                550m   42Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                367m   128Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                316m   120Mi   
+pz-catalogo-db-0                        pz-catalogo-db           232m   200Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           226m   50Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           219m   44Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           219m   44Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           216m   46Mi    
+pz-carga-w2h8m                          k6                       195m   961Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        111m   8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           103m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           103m   193Mi   
+pz-postpuja-db-0                        pz-postpuja-db           100m   192Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        99m    8Mi     
+pz-eventos-mq-2                         pz-eventos-mq            98m    177Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    136Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                55m    17Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                53m    18Mi    
+pz-eventos-mq-0                         pz-eventos-mq            48m    138Mi   
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+
+===== HPA (23:04:55) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 35%/70%   2     4     4     3h27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     3h27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%    2     4     2     3h27m
+ip-10-20-11-133.ec2.internal   165m   8%    2007Mi   28%   
+ip-10-20-13-72.ec2.internal    320m   16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    311m   16%   1506Mi   21%   
+ip-10-20-5-62.ec2.internal     21m    1%    443Mi    6%    
+ip-10-20-5-95.ec2.internal     206m   10%   2414Mi   33%   
+pz-postpuja-db-0                        pz-postpuja-db           121m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           118m   200Mi   
+pz-catalogo-db-1                        pz-catalogo-db           108m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           88m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            83m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            82m    143Mi   
+pz-eventos-mq-1                         pz-eventos-mq            40m    136Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           10m    49Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                7m     30Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     75Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+
+===== HPA (23:05:14) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 9%/70%   2     4     4     3h27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h27m
+ip-10-20-11-133.ec2.internal   170m   8%    1991Mi   28%   
+ip-10-20-13-72.ec2.internal    325m   16%   1711Mi   24%   
+ip-10-20-2-244.ec2.internal    359m   18%   1507Mi   21%   
+ip-10-20-5-62.ec2.internal     21m    1%    443Mi    6%    
+ip-10-20-5-95.ec2.internal     207m   10%   2412Mi   33%   
+pz-postpuja-db-0                        pz-postpuja-db           119m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           116m   341Mi   
+pz-eventos-mq-1                         pz-eventos-mq            108m   136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           99m    193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           93m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            55m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            44m    143Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                7m     32Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           4m     266Mi   
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+
+===== HPA (23:05:34) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     3h27m
+ip-10-20-11-133.ec2.internal   504m   26%   2129Mi   29%   
+ip-10-20-13-72.ec2.internal    325m   16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    380m   19%   1507Mi   21%   
+ip-10-20-5-62.ec2.internal     543m   28%   1500Mi   21%   
+ip-10-20-5-95.ec2.internal     990m   51%   2626Mi   36%   
+pz-carga-w2h8m                          k6                       177m   597Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                159m   185Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                152m   67Mi    
+pz-catalogo-db-0                        pz-catalogo-db           112m   201Mi   
+pz-postpuja-db-0                        pz-postpuja-db           106m   339Mi   
+pz-eventos-mq-2                         pz-eventos-mq            98m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            95m    138Mi   
+pz-catalogo-db-1                        pz-catalogo-db           88m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           78m    193Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           71m    50Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        20m    8Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           17m    43Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        17m    7Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                15m    18Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-1                       postgres                 5m     47Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                4m     8Mi     
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+
+===== HPA (23:05:53) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 352%/70%   2     4     4     3h28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h28m
+ip-10-20-11-133.ec2.internal   2000m   103%   2232Mi   31%   
+ip-10-20-13-72.ec2.internal    325m    16%    1707Mi   24%   
+ip-10-20-2-244.ec2.internal    416m    21%    1506Mi   21%   
+ip-10-20-5-62.ec2.internal     176m    9%     1669Mi   23%   
+ip-10-20-5-95.ec2.internal     2001m   103%   2689Mi   37%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                802m   225Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                729m   220Mi    
+pz-carga-w2h8m                          k6                       716m   1136Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                396m   107Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                390m   127Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           220m   50Mi     
+pz-catalogo-db-0                        pz-catalogo-db           219m   200Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           202m   44Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           187m   44Mi     
+pz-catalogo-db-1                        pz-catalogo-db           109m   193Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        109m   8Mi      
+pz-postpuja-db-0                        pz-postpuja-db           106m   192Mi    
+pz-postpuja-db-1                        pz-postpuja-db           102m   193Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        100m   8Mi      
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           96m    46Mi     
+pz-eventos-mq-1                         pz-eventos-mq            75m    136Mi    
+pz-eventos-mq-2                         pz-eventos-mq            60m    143Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                59m    21Mi     
+pz-eventos-mq-0                         pz-eventos-mq            48m    138Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                47m    25Mi     
+pz-usuarios-db-1                        postgres                 8m     88Mi     
+pz-billetera-db-1                       postgres                 8m     46Mi     
+pz-subastas-db-2                        postgres                 7m     67Mi     
+pz-subastas-db-1                        postgres                 7m     45Mi     
+pz-usuarios-db-2                        postgres                 5m     45Mi     
+
+===== HPA (23:06:12) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 461%/70%   2     4     4     3h28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%     2     4     2     3h28m
+ip-10-20-11-133.ec2.internal   458m    23%   2098Mi   29%   
+ip-10-20-13-72.ec2.internal    321m    16%   1708Mi   24%   
+ip-10-20-2-244.ec2.internal    337m    17%   1506Mi   21%   
+ip-10-20-5-62.ec2.internal     95m     4%    443Mi    6%    
+ip-10-20-5-95.ec2.internal     1273m   65%   2511Mi   35%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                755m   228Mi    
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                734m   178Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                297m   131Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           245m   46Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           220m   50Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           219m   44Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           206m   44Mi     
+pz-api-ag-66db45d499-6p8br              pz-api-ag                205m   139Mi    
+pz-carga-w2h8m                          k6                       184m   1246Mi   
+pz-catalogo-db-0                        pz-catalogo-db           170m   201Mi    
+pz-postpuja-db-0                        pz-postpuja-db           118m   192Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        109m   8Mi      
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        100m   8Mi      
+pz-postpuja-db-1                        pz-postpuja-db           95m    194Mi    
+pz-eventos-mq-0                         pz-eventos-mq            80m    137Mi    
+pz-catalogo-db-1                        pz-catalogo-db           79m    193Mi    
+pz-eventos-mq-1                         pz-eventos-mq            75m    136Mi    
+pz-eventos-mq-2                         pz-eventos-mq            59m    156Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                57m    5Mi      
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                42m    4Mi      
+pz-subastas-db-2                        postgres                 6m     67Mi     
+pz-billetera-db-2                       postgres                 6m     74Mi     
+pz-usuarios-db-2                        postgres                 5m     45Mi     
+pz-usuarios-db-1                        postgres                 5m     88Mi     
+pz-subastas-db-1                        postgres                 5m     45Mi     
+
+===== HPA (23:06:32) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 148%/70%   2     4     4     3h28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%     2     4     2     3h28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h28m
+ip-10-20-11-133.ec2.internal   171m   8%    2095Mi   29%   
+ip-10-20-13-72.ec2.internal    312m   16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    344m   17%   1507Mi   21%   
+ip-10-20-5-62.ec2.internal     18m    0%    438Mi    6%    
+ip-10-20-5-95.ec2.internal     223m   11%   2427Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           107m   201Mi   
+pz-postpuja-db-0                        pz-postpuja-db           94m    192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           94m    193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           83m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            74m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            73m    143Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           47m    43Mi    
+pz-eventos-mq-1                         pz-eventos-mq            42m    136Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                7m     44Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           4m     49Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:06:51) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     3h29m
+ip-10-20-11-133.ec2.internal   171m   8%    1993Mi   28%   
+ip-10-20-13-72.ec2.internal    316m   16%   1706Mi   24%   
+ip-10-20-2-244.ec2.internal    311m   16%   1502Mi   21%   
+ip-10-20-5-62.ec2.internal     24m    1%    437Mi    6%    
+ip-10-20-5-95.ec2.internal     200m   10%   2427Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           114m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           104m   201Mi   
+pz-postpuja-db-1                        pz-postpuja-db           102m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           95m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            78m    137Mi   
+pz-eventos-mq-1                         pz-eventos-mq            73m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            58m    142Mi   
+pz-subastas-db-2                        postgres                 8m     67Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-1                        postgres                 6m     46Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     337Mi   
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+
+===== HPA (23:07:10) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     3h29m
+ip-10-20-11-133.ec2.internal   164m   8%    1991Mi   28%   
+ip-10-20-13-72.ec2.internal    307m   15%   1708Mi   24%   
+ip-10-20-2-244.ec2.internal    361m   18%   1508Mi   21%   
+ip-10-20-5-62.ec2.internal     152m   7%    1166Mi   16%   
+ip-10-20-5-95.ec2.internal     373m   19%   2551Mi   35%   
+pz-catalogo-db-0                        pz-catalogo-db           108m   201Mi   
+pz-postpuja-db-0                        pz-postpuja-db           104m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           95m    193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           95m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            80m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            79m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            73m    136Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        6m     8Mi     
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                3m     5Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     337Mi   
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:07:29) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 256%/70%   2     4     4     3h29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 9%/70%     2     4     2     3h29m
+ip-10-20-11-133.ec2.internal   2000m   103%   2185Mi   30%   
+ip-10-20-13-72.ec2.internal    325m    16%    1709Mi   24%   
+ip-10-20-2-244.ec2.internal    405m    20%    1506Mi   21%   
+ip-10-20-5-62.ec2.internal     421m    21%    1491Mi   20%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2635Mi   37%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                844m   204Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                604m   197Mi    
+pz-carga-w2h8m                          k6                       538m   1044Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                373m   76Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           239m   44Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           211m   50Mi     
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           171m   46Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           166m   43Mi     
+pz-api-ag-66db45d499-6p8br              pz-api-ag                152m   73Mi     
+pz-catalogo-db-0                        pz-catalogo-db           132m   201Mi    
+pz-postpuja-db-0                        pz-postpuja-db           118m   192Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        102m   8Mi      
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        100m   8Mi      
+pz-catalogo-db-1                        pz-catalogo-db           97m    192Mi    
+pz-postpuja-db-1                        pz-postpuja-db           80m    193Mi    
+pz-eventos-mq-0                         pz-eventos-mq            66m    181Mi    
+pz-eventos-mq-2                         pz-eventos-mq            57m    142Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                52m    19Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                50m    18Mi     
+pz-eventos-mq-1                         pz-eventos-mq            49m    136Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           17m    337Mi    
+pz-usuarios-db-2                        postgres                 8m     45Mi     
+pz-usuarios-db-1                        postgres                 7m     88Mi     
+pz-subastas-db-2                        postgres                 7m     67Mi     
+pz-billetera-db-2                       postgres                 7m     74Mi     
+
+===== HPA (23:07:49) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 447%/70%   2     4     4     3h30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 19%/70%    2     4     2     3h30m
+ip-10-20-11-133.ec2.internal   1888m   97%    2223Mi   31%   
+ip-10-20-13-72.ec2.internal    315m    16%    1710Mi   24%   
+ip-10-20-2-244.ec2.internal    384m    19%    1506Mi   21%   
+ip-10-20-5-62.ec2.internal     219m    11%    1539Mi   21%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2676Mi   37%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                726m   145Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                604m   197Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                375m   99Mi     
+pz-api-ag-66db45d499-255s7              pz-api-ag                285m   115Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           243m   47Mi     
+pz-catalogo-db-0                        pz-catalogo-db           219m   364Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           218m   50Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           215m   44Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           190m   45Mi     
+pz-carga-w2h8m                          k6                       185m   1121Mi   
+pz-eventos-mq-2                         pz-eventos-mq            117m   142Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        112m   9Mi      
+pz-postpuja-db-0                        pz-postpuja-db           107m   192Mi    
+pz-postpuja-db-1                        pz-postpuja-db           103m   193Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        91m    9Mi      
+pz-catalogo-db-1                        pz-catalogo-db           86m    192Mi    
+pz-eventos-mq-0                         pz-eventos-mq            84m    138Mi    
+pz-eventos-mq-1                         pz-eventos-mq            71m    136Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                54m    18Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                53m    15Mi     
+pz-subastas-db-2                        postgres                 7m     67Mi     
+pz-usuarios-db-1                        postgres                 6m     88Mi     
+pz-subastas-db-1                        postgres                 6m     46Mi     
+pz-usuarios-db-2                        postgres                 5m     45Mi     
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi     
+
+===== HPA (23:08:08) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 59%/70%   2     4     4     3h30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     3h30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%    2     4     2     3h30m
+ip-10-20-11-133.ec2.internal   152m   7%    2132Mi   30%   
+ip-10-20-13-72.ec2.internal    329m   17%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    330m   17%   1509Mi   21%   
+ip-10-20-5-62.ec2.internal     20m    1%    437Mi    6%    
+ip-10-20-5-95.ec2.internal     197m   10%   2517Mi   35%   
+pz-catalogo-db-0                        pz-catalogo-db           141m   356Mi   
+pz-postpuja-db-0                        pz-postpuja-db           134m   192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           97m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            92m    135Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                85m    123Mi   
+pz-postpuja-db-1                        pz-postpuja-db           80m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            58m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            41m    142Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           36m    45Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                25m    4Mi     
+pz-usuarios-db-2                        postgres                 8m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                6m     45Mi    
+pz-subastas-db-2                        postgres                 6m     67Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:08:28) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h30m
+ip-10-20-11-133.ec2.internal   188m   9%    2054Mi   28%   
+ip-10-20-13-72.ec2.internal    327m   16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    297m   15%   1504Mi   21%   
+ip-10-20-5-62.ec2.internal     20m    1%    437Mi    6%    
+ip-10-20-5-95.ec2.internal     206m   10%   2518Mi   35%   
+pz-catalogo-db-1                        pz-catalogo-db           114m   193Mi   
+pz-postpuja-db-0                        pz-postpuja-db           108m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           103m   204Mi   
+pz-postpuja-db-1                        pz-postpuja-db           89m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            51m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            47m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            41m    136Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                9m     31Mi    
+pz-subastas-db-1                        postgres                 8m     47Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                5m     31Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+
+===== HPA (23:08:47) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     3h31m
+ip-10-20-11-133.ec2.internal   961m    49%   2207Mi   31%   
+ip-10-20-13-72.ec2.internal    314m    16%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    387m    20%   1504Mi   21%   
+ip-10-20-5-62.ec2.internal     763m    39%   1351Mi   19%   
+ip-10-20-5-95.ec2.internal     1346m   69%   2604Mi   36%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                462m   201Mi   
+pz-carga-w2h8m                          k6                       221m   776Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                193m   174Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                187m   71Mi    
+pz-catalogo-db-0                        pz-catalogo-db           130m   205Mi   
+pz-postpuja-db-0                        pz-postpuja-db           118m   192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           101m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           93m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            80m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            71m    143Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                25m    22Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        25m    8Mi     
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           17m    43Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        12m    7Mi     
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-billetera-db-2                       postgres                 7m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     76Mi    
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           4m     266Mi   
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+
+===== HPA (23:09:06) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 382%/70%   2     4     4     3h31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 10%/70%    2     4     2     3h31m
+ip-10-20-11-133.ec2.internal   2002m   103%   2224Mi   31%   
+ip-10-20-13-72.ec2.internal    309m    16%    1710Mi   24%   
+ip-10-20-2-244.ec2.internal    423m    21%    1511Mi   21%   
+ip-10-20-5-62.ec2.internal     138m    7%     1394Mi   19%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2652Mi   37%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                735m   142Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                692m   195Mi   
+pz-carga-w2h8m                          k6                       403m   949Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                355m   134Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                284m   145Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           238m   47Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           220m   50Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           220m   44Mi    
+pz-catalogo-db-0                        pz-catalogo-db           191m   205Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           184m   44Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        118m   9Mi     
+pz-postpuja-db-0                        pz-postpuja-db           105m   193Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        99m    8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           93m    193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           87m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            77m    137Mi   
+pz-eventos-mq-2                         pz-eventos-mq            72m    142Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                56m    15Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                50m    18Mi    
+pz-eventos-mq-1                         pz-eventos-mq            44m    135Mi   
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           8m     337Mi   
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+
+===== HPA (23:09:26) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 431%/70%   2     4     4     3h31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 22%/70%    2     4     2     3h31m
+ip-10-20-11-133.ec2.internal   1360m   70%   2115Mi   29%   
+ip-10-20-13-72.ec2.internal    308m    15%   1709Mi   24%   
+ip-10-20-2-244.ec2.internal    388m    20%   1506Mi   21%   
+ip-10-20-5-62.ec2.internal     198m    10%   1461Mi   20%   
+ip-10-20-5-95.ec2.internal     1451m   75%   2534Mi   35%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                708m   142Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                425m   46Mi     
+pz-api-ag-66db45d499-6p8br              pz-api-ag                355m   134Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                284m   145Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           238m   47Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           210m   44Mi     
+pz-catalogo-db-0                        pz-catalogo-db           188m   205Mi    
+pz-carga-w2h8m                          k6                       156m   1044Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           122m   43Mi     
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        118m   9Mi      
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           112m   49Mi     
+pz-eventos-mq-0                         pz-eventos-mq            111m   137Mi    
+pz-eventos-mq-1                         pz-eventos-mq            100m   136Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        96m    8Mi      
+pz-postpuja-db-1                        pz-postpuja-db           93m    193Mi    
+pz-postpuja-db-0                        pz-postpuja-db           90m    193Mi    
+pz-catalogo-db-1                        pz-catalogo-db           87m    193Mi    
+pz-eventos-mq-2                         pz-eventos-mq            72m    142Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                56m    15Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                43m    4Mi      
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           20m    337Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi     
+pz-usuarios-db-1                        postgres                 7m     88Mi     
+pz-subastas-db-2                        postgres                 7m     68Mi     
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi     
+
+===== HPA (23:09:46) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h32m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 92%/70%   2     4     4     3h32m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     3h32m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h32m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h32m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%    2     4     2     3h32m
+ip-10-20-11-133.ec2.internal   142m   7%    2112Mi   29%   
+ip-10-20-13-72.ec2.internal    323m   16%   1711Mi   24%   
+ip-10-20-2-244.ec2.internal    276m   14%   1514Mi   21%   
+ip-10-20-5-62.ec2.internal     21m    1%    442Mi    6%    
+ip-10-20-5-95.ec2.internal     205m   10%   2533Mi   35%   
+pz-catalogo-db-1                        pz-catalogo-db           110m   193Mi   
+pz-catalogo-db-0                        pz-catalogo-db           108m   205Mi   
+pz-postpuja-db-0                        pz-postpuja-db           103m   192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           93m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            73m    136Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           56m    46Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                51m    145Mi   
+pz-eventos-mq-2                         pz-eventos-mq            47m    142Mi   
+pz-eventos-mq-0                         pz-eventos-mq            47m    138Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        12m    9Mi     
+pz-billetera-db-2                       postgres                 7m     74Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                5m     46Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           5m     337Mi   
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        5m     8Mi     
+pz-api-ag-66db45d499-6p8br              pz-api-ag                5m     81Mi    
+pz-usuarios-db-2                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+
+===== HPA (23:10:06) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h32m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 32%/70%   2     4     4     3h32m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h32m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h32m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h32m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%    2     4     2     3h32m
+ip-10-20-11-133.ec2.internal   173m   8%    2006Mi   28%   
+ip-10-20-13-72.ec2.internal    315m   16%   1710Mi   24%   
+ip-10-20-2-244.ec2.internal    310m   16%   1513Mi   21%   
+ip-10-20-5-62.ec2.internal     19m    0%    442Mi    6%    
+ip-10-20-5-95.ec2.internal     212m   10%   2422Mi   34%   
+pz-postpuja-db-1                        pz-postpuja-db           100m   193Mi   
+pz-catalogo-db-0                        pz-catalogo-db           98m    205Mi   
+pz-postpuja-db-0                        pz-postpuja-db           95m    193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           95m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            75m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            68m    143Mi   
+pz-eventos-mq-1                         pz-eventos-mq            40m    136Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                9m     31Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     67Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           4m     49Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     337Mi   
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:10:25) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h32m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 16%/70%   2     4     4     3h32m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     3h32m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h32m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h32m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%    2     4     2     3h32m
+ip-10-20-11-133.ec2.internal   728m    37%   2161Mi   30%   
+ip-10-20-13-72.ec2.internal    324m    16%   1807Mi   25%   
+ip-10-20-2-244.ec2.internal    401m    20%   1511Mi   21%   
+ip-10-20-5-62.ec2.internal     450m    23%   1312Mi   18%   
+ip-10-20-5-95.ec2.internal     1175m   60%   2586Mi   36%   
+pz-carga-w2h8m                          k6                       638m   892Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                168m   68Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                154m   142Mi   
+pz-postpuja-db-0                        pz-postpuja-db           152m   193Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           151m   44Mi    
+pz-catalogo-db-0                        pz-catalogo-db           108m   205Mi   
+pz-eventos-mq-2                         pz-eventos-mq            102m   143Mi   
+pz-catalogo-db-1                        pz-catalogo-db           93m    193Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           84m    49Mi    
+pz-postpuja-db-1                        pz-postpuja-db           83m    194Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           77m    44Mi    
+pz-eventos-mq-0                         pz-eventos-mq            63m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            40m    136Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        40m    8Mi     
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           24m    46Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                18m    20Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                16m    13Mi    
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   6m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     76Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+
+===== HPA (23:10:46) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h33m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 168%/70%   2     4     4     3h33m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h33m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%     2     4     2     3h33m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h33m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%     2     4     2     3h33m
+ip-10-20-11-133.ec2.internal   2000m   103%   2269Mi   31%   
+ip-10-20-13-72.ec2.internal    318m    16%    1844Mi   25%   
+ip-10-20-2-244.ec2.internal    395m    20%    1513Mi   21%   
+ip-10-20-5-62.ec2.internal     137m    7%     1335Mi   18%   
+ip-10-20-5-95.ec2.internal     2000m   103%   2651Mi   37%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                702m   173Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                690m   188Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                383m   124Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                347m   130Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           223m   50Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           217m   44Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           213m   47Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           213m   44Mi    
+pz-catalogo-db-0                        pz-catalogo-db           168m   343Mi   
+pz-carga-w2h8m                          k6                       119m   926Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        104m   8Mi     
+pz-eventos-mq-1                         pz-eventos-mq            94m    136Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        94m    9Mi     
+pz-catalogo-db-1                        pz-catalogo-db           93m    193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           89m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            89m    138Mi   
+pz-postpuja-db-0                        pz-postpuja-db           88m    192Mi   
+pz-eventos-mq-2                         pz-eventos-mq            56m    166Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                53m    15Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           23m    341Mi   
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                18m    20Mi    
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+
+===== HPA (23:11:05) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h33m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 433%/70%   2     4     4     3h33m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h33m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h33m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h33m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 27%/70%    2     4     2     3h33m
+ip-10-20-11-133.ec2.internal   188m   9%    2087Mi   29%   
+ip-10-20-13-72.ec2.internal    326m   16%   1853Mi   26%   
+ip-10-20-2-244.ec2.internal    333m   17%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     81m    4%    443Mi    6%    
+ip-10-20-5-95.ec2.internal     403m   20%   2522Mi   35%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                511m   47Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                484m   47Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           234m   50Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                211m   131Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                203m   132Mi   
+pz-catalogo-db-0                        pz-catalogo-db           188m   206Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           165m   44Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           161m   44Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           146m   46Mi    
+pz-carga-w2h8m                          k6                       134m   1Mi     
+pz-postpuja-db-0                        pz-postpuja-db           126m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           114m   194Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        103m   8Mi     
+pz-catalogo-db-1                        pz-catalogo-db           102m   351Mi   
+pz-eventos-mq-1                         pz-eventos-mq            94m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            89m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            83m    167Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        68m    9Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    4Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                40m    4Mi     
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           7m     341Mi   
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           7m     267Mi   
+pz-subastas-db-2                        postgres                 6m     67Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+
+===== HPA (23:11:24) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h33m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 49%/70%   2     4     4     3h33m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h33m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     3h33m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h33m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 15%/70%   2     4     2     3h33m
+ip-10-20-11-133.ec2.internal   175m   9%    1998Mi   28%   
+ip-10-20-13-72.ec2.internal    323m   16%   1859Mi   26%   
+ip-10-20-2-244.ec2.internal    338m   17%   1511Mi   21%   
+ip-10-20-5-62.ec2.internal     22m    1%    434Mi    6%    
+ip-10-20-5-95.ec2.internal     195m   10%   2420Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           142m   206Mi   
+pz-postpuja-db-0                        pz-postpuja-db           108m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           95m    194Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           89m    43Mi    
+pz-carga-w2h8m                          k6                       76m    1Mi     
+pz-catalogo-db-1                        pz-catalogo-db           74m    193Mi   
+pz-eventos-mq-0                         pz-eventos-mq            62m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            58m    142Mi   
+pz-eventos-mq-1                         pz-eventos-mq            53m    136Mi   
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           8m     266Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-2                        postgres                 6m     67Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           4m     50Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     341Mi   
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+
+===== HPA (23:11:44) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h34m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h34m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h34m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h34m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h34m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     3h34m
+ip-10-20-11-133.ec2.internal   185m   9%    1993Mi   28%   
+ip-10-20-13-72.ec2.internal    317m   16%   1859Mi   26%   
+ip-10-20-2-244.ec2.internal    329m   17%   1513Mi   21%   
+ip-10-20-5-62.ec2.internal     23m    1%    435Mi    6%    
+ip-10-20-5-95.ec2.internal     184m   9%    2420Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           105m   206Mi   
+pz-eventos-mq-0                         pz-eventos-mq            103m   138Mi   
+pz-postpuja-db-0                        pz-postpuja-db           97m    192Mi   
+pz-postpuja-db-1                        pz-postpuja-db           96m    194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           94m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            92m    142Mi   
+pz-eventos-mq-1                         pz-eventos-mq            68m    136Mi   
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-subastas-db-1                        postgres                 6m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           4m     341Mi   
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           4m     266Mi   
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+
+===== HPA (23:12:03) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h34m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h34m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     3h34m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h34m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h34m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     3h34m
+ip-10-20-11-133.ec2.internal   153m   7%    2000Mi   28%   
+ip-10-20-13-72.ec2.internal    321m   16%   1864Mi   26%   
+ip-10-20-2-244.ec2.internal    323m   16%   1512Mi   21%   
+ip-10-20-5-62.ec2.internal     403m   20%   1269Mi   17%   
+ip-10-20-5-95.ec2.internal     782m   40%   2615Mi   36%   
+pz-carga-w2h8m                          k6                       697m   875Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                691m   169Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                220m   87Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                208m   170Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                163m   74Mi    
+pz-catalogo-db-0                        pz-catalogo-db           157m   353Mi   
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           155m   44Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           143m   44Mi    
+pz-postpuja-db-0                        pz-postpuja-db           110m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m    193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           84m    194Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        71m    7Mi     
+pz-eventos-mq-1                         pz-eventos-mq            50m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            47m    142Mi   
+pz-eventos-mq-0                         pz-eventos-mq            46m    138Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           41m    50Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        10m    8Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                9m     13Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+
+===== HPA (23:12:23) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h34m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 411%/70%   2     4     4     3h34m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h34m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h34m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h34m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h34m
+ip-10-20-11-133.ec2.internal   2001m   103%   2267Mi   31%   
+ip-10-20-13-72.ec2.internal    319m    16%    1868Mi   26%   
+ip-10-20-2-244.ec2.internal    414m    21%    1509Mi   21%   
+ip-10-20-5-62.ec2.internal     223m    11%    1386Mi   19%   
+ip-10-20-5-95.ec2.internal     2001m   103%   2673Mi   37%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                701m   196Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                693m   48Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                358m   129Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                320m   129Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           236m   46Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           236m   44Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           232m   44Mi    
+pz-catalogo-db-0                        pz-catalogo-db           206m   207Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           198m   50Mi    
+pz-carga-w2h8m                          k6                       118m   1Mi     
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        103m   10Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        100m   9Mi     
+pz-postpuja-db-0                        pz-postpuja-db           98m    192Mi   
+pz-catalogo-db-1                        pz-catalogo-db           94m    193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           93m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            93m    142Mi   
+pz-eventos-mq-0                         pz-eventos-mq            88m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            61m    136Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    4Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                52m    24Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   6m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     74Mi    
+
+===== HPA (23:12:42) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h35m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 451%/70%   2     4     4     3h35m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h35m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h35m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h35m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h35m
+ip-10-20-11-133.ec2.internal   579m   30%   2095Mi   29%   
+ip-10-20-13-72.ec2.internal    392m   20%   1712Mi   24%   
+ip-10-20-2-244.ec2.internal    352m   18%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     33m    1%    432Mi    6%    
+ip-10-20-5-95.ec2.internal     224m   11%   2550Mi   35%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                693m   48Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                496m   49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           219m   46Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                212m   142Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           198m   50Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           164m   44Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           159m   45Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                141m   138Mi   
+pz-postpuja-db-0                        pz-postpuja-db           138m   344Mi   
+pz-catalogo-db-0                        pz-catalogo-db           132m   207Mi   
+pz-carga-w2h8m                          k6                       118m   1Mi     
+pz-postpuja-db-1                        pz-postpuja-db           111m   194Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        103m   10Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        100m   9Mi     
+pz-catalogo-db-1                        pz-catalogo-db           92m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            84m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            75m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            61m    136Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    4Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                13m    4Mi     
+pz-subastas-db-2                        postgres                 9m     68Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+
+===== HPA (23:13:01) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h35m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 101%/70%   2     4     4     3h35m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h35m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h35m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h35m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h35m
+ip-10-20-11-133.ec2.internal   160m   8%    2096Mi   29%   
+ip-10-20-13-72.ec2.internal    325m   16%   1712Mi   24%   
+ip-10-20-2-244.ec2.internal    329m   17%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     21m    1%    433Mi    6%    
+ip-10-20-5-95.ec2.internal     186m   9%    2541Mi   35%   
+pz-postpuja-db-0                        pz-postpuja-db           141m   192Mi   
+pz-catalogo-db-0                        pz-catalogo-db           114m   207Mi   
+pz-catalogo-db-1                        pz-catalogo-db           108m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           91m    193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            77m    143Mi   
+pz-eventos-mq-1                         pz-eventos-mq            50m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            50m    138Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           35m    45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                7m     31Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                6m     32Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     75Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           4m     49Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:13:21) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h35m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h35m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h35m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h35m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h35m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h35m
+ip-10-20-11-133.ec2.internal   194m   10%   2008Mi   28%   
+ip-10-20-13-72.ec2.internal    315m   16%   1713Mi   24%   
+ip-10-20-2-244.ec2.internal    374m   19%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     22m    1%    434Mi    6%    
+ip-10-20-5-95.ec2.internal     204m   10%   2439Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           114m   193Mi   
+pz-catalogo-db-0                        pz-catalogo-db           110m   207Mi   
+pz-eventos-mq-1                         pz-eventos-mq            97m    179Mi   
+pz-eventos-mq-0                         pz-eventos-mq            94m    138Mi   
+pz-catalogo-db-1                        pz-catalogo-db           90m    194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           87m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            60m    142Mi   
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-subastas-db-1                        postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           3m     43Mi    
+
+===== HPA (23:13:40) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h36m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 91%/70%   2     4     4     3h36m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     3h36m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h36m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h36m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%    2     4     2     3h36m
+ip-10-20-11-133.ec2.internal   749m   38%   2130Mi   29%   
+ip-10-20-13-72.ec2.internal    308m   15%   1714Mi   24%   
+ip-10-20-2-244.ec2.internal    327m   16%   1516Mi   21%   
+ip-10-20-5-62.ec2.internal     459m   23%   1327Mi   18%   
+ip-10-20-5-95.ec2.internal     443m   22%   2538Mi   35%   
+pz-carga-w2h8m                          k6                       456m   873Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                435m   190Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                240m   172Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                239m   97Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                202m   70Mi    
+pz-catalogo-db-0                        pz-catalogo-db           180m   207Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           116m   50Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           109m   45Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           105m   46Mi    
+pz-postpuja-db-0                        pz-postpuja-db           101m   193Mi   
+pz-eventos-mq-2                         pz-eventos-mq            100m   143Mi   
+pz-catalogo-db-1                        pz-catalogo-db           99m    194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           92m    194Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        71m    9Mi     
+pz-eventos-mq-1                         pz-eventos-mq            70m    135Mi   
+pz-eventos-mq-0                         pz-eventos-mq            65m    138Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           41m    43Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                26m    23Mi    
+pz-usuarios-db-2                        postgres                 8m     45Mi    
+pz-billetera-db-2                       postgres                 8m     74Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        8m     8Mi     
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+
+===== HPA (23:13:59) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h36m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 185%/70%   2     4     4     3h36m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h36m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h36m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h36m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%     2     4     2     3h36m
+ip-10-20-11-133.ec2.internal   1999m   103%   2290Mi   32%   
+ip-10-20-13-72.ec2.internal    311m    16%    1714Mi   24%   
+ip-10-20-2-244.ec2.internal    414m    21%    1515Mi   21%   
+ip-10-20-5-62.ec2.internal     136m    7%     1395Mi   19%   
+ip-10-20-5-95.ec2.internal     2001m   103%   2650Mi   37%   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                713m   185Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                592m   51Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                334m   128Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                230m   131Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           224m   44Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           217m   50Mi    
+pz-catalogo-db-0                        pz-catalogo-db           198m   207Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           194m   46Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           178m   44Mi    
+pz-carga-w2h8m                          k6                       163m   1Mi     
+pz-postpuja-db-0                        pz-postpuja-db           117m   193Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        97m    8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           93m    194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           85m    194Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        77m    9Mi     
+pz-eventos-mq-0                         pz-eventos-mq            73m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            66m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            60m    143Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                54m    11Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                52m    20Mi    
+pz-web-fe-66fdb4dc95-f7ssb              pz-web-fe                21m    56Mi    
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+
+===== HPA (23:14:19) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h36m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 406%/70%   2     4     4     3h36m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     3h36m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     3h36m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h36m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%     2     4     2     3h36m
+ip-10-20-11-133.ec2.internal   1004m   52%   2120Mi   29%   
+ip-10-20-13-72.ec2.internal    317m    16%   1714Mi   24%   
+ip-10-20-2-244.ec2.internal    335m    17%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     155m    8%    454Mi    6%    
+ip-10-20-5-95.ec2.internal     458m    23%   2527Mi   35%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                592m   51Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                287m   50Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                230m   131Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           221m   44Mi    
+pz-catalogo-db-0                        pz-catalogo-db           198m   207Mi   
+pz-carga-w2h8m                          k6                       163m   1Mi     
+pz-api-ag-66db45d499-6p8br              pz-api-ag                146m   142Mi   
+pz-postpuja-db-0                        pz-postpuja-db           131m   193Mi   
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           124m   46Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           113m   44Mi    
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        97m    8Mi     
+pz-postpuja-db-1                        pz-postpuja-db           92m    194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           81m    194Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        77m    9Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           70m    50Mi    
+pz-eventos-mq-1                         pz-eventos-mq            66m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            56m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            54m    143Mi   
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                24m    5Mi     
+pz-web-fe-66fdb4dc95-f7ssb              pz-web-fe                21m    56Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                10m    4Mi     
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+
+===== HPA (23:14:38) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h37m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h36m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h36m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h36m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h36m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     3h36m
+ip-10-20-11-133.ec2.internal   157m   8%    2115Mi   29%   
+ip-10-20-13-72.ec2.internal    333m   17%   1714Mi   24%   
+ip-10-20-2-244.ec2.internal    321m   16%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     15m    0%    462Mi    6%    
+ip-10-20-5-95.ec2.internal     203m   10%   2428Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           110m   194Mi   
+pz-catalogo-db-0                        pz-catalogo-db           103m   207Mi   
+pz-catalogo-db-1                        pz-catalogo-db           102m   194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            100m   138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            89m    143Mi   
+pz-postpuja-db-1                        pz-postpuja-db           87m    238Mi   
+pz-eventos-mq-1                         pz-eventos-mq            40m    136Mi   
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     341Mi   
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:14:57) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h37m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h37m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h37m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h37m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h37m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     3h37m
+ip-10-20-11-133.ec2.internal   150m   7%    2009Mi   28%   
+ip-10-20-13-72.ec2.internal    322m   16%   1713Mi   24%   
+ip-10-20-2-244.ec2.internal    295m   15%   1511Mi   21%   
+ip-10-20-5-62.ec2.internal     19m    0%    461Mi    6%    
+ip-10-20-5-95.ec2.internal     200m   10%   2428Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           113m   207Mi   
+pz-postpuja-db-1                        pz-postpuja-db           102m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           97m    194Mi   
+pz-postpuja-db-0                        pz-postpuja-db           95m    193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            80m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            70m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            65m    138Mi   
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           14m    341Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                9m     32Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                6m     32Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     3Mi     
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:15:17) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h37m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     3h37m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     3h37m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h37m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h37m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 11%/70%   2     4     2     3h37m
+ip-10-20-11-133.ec2.internal   1858m   96%   2207Mi   31%   
+ip-10-20-13-72.ec2.internal    314m    16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    341m    17%   1514Mi   21%   
+ip-10-20-5-62.ec2.internal     183m    9%    1336Mi   18%   
+ip-10-20-5-95.ec2.internal     1725m   89%   2598Mi   36%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                647m   188Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                492m   181Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                236m   69Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           228m   44Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           211m   43Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           205m   46Mi    
+pz-catalogo-db-0                        pz-catalogo-db           163m   207Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           148m   50Mi    
+pz-carga-w2h8m                          k6                       127m   892Mi   
+pz-postpuja-db-0                        pz-postpuja-db           122m   347Mi   
+pz-catalogo-db-1                        pz-catalogo-db           116m   342Mi   
+pz-postpuja-db-1                        pz-postpuja-db           107m   194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            104m   136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            95m    190Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        94m    8Mi     
+pz-eventos-mq-0                         pz-eventos-mq            93m    186Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        72m    8Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                57m    19Mi    
+pz-api-ag-66db45d499-6p8br              pz-api-ag                11m    35Mi    
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                6m     15Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+
+===== HPA (23:15:36) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h37m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 35%/70%   2     4     4     3h37m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h37m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     3h37m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h37m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%    2     4     2     3h37m
+ip-10-20-11-133.ec2.internal   2001m   103%   2275Mi   32%   
+ip-10-20-13-72.ec2.internal    306m    15%    1716Mi   24%   
+ip-10-20-2-244.ec2.internal    363m    18%    1518Mi   21%   
+ip-10-20-5-62.ec2.internal     164m    8%     1430Mi   20%   
+ip-10-20-5-95.ec2.internal     2002m   103%   2630Mi   37%   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                793m   193Mi   
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                737m   196Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                362m   133Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                329m   99Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           241m   47Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           237m   44Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           222m   44Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           220m   50Mi    
+pz-catalogo-db-0                        pz-catalogo-db           202m   204Mi   
+pz-carga-w2h8m                          k6                       126m   948Mi   
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        109m   9Mi     
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        102m   8Mi     
+pz-catalogo-db-1                        pz-catalogo-db           97m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            93m    186Mi   
+pz-postpuja-db-0                        pz-postpuja-db           88m    257Mi   
+pz-postpuja-db-1                        pz-postpuja-db           87m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            71m    143Mi   
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                53m    19Mi    
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                53m    16Mi    
+pz-eventos-mq-1                         pz-eventos-mq            44m    136Mi   
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-billetera-db-1                       postgres                 7m     46Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+
+===== HPA (23:15:55) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     3h38m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 460%/70%   2     4     4     3h38m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%     2     4     2     3h38m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     3h38m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     3h38m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%     2     4     2     3h38m
+ip-10-20-11-133.ec2.internal   542m   28%   2099Mi   29%   
+ip-10-20-13-72.ec2.internal    300m   15%   1714Mi   24%   
+ip-10-20-2-244.ec2.internal    303m   15%   1513Mi   21%   
+ip-10-20-5-62.ec2.internal     32m    1%    460Mi    6%    
+ip-10-20-5-95.ec2.internal     702m   36%   2510Mi   35%   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                362m   133Mi   
+pz-waf-fw-7ccbcc75d8-4jbvc              pz-waf-fw                244m   48Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           241m   47Mi    
+pz-waf-fw-7ccbcc75d8-ntx97              pz-waf-fw                185m   48Mi    
+pz-catalogo-db-0                        pz-catalogo-db           154m   205Mi   
+pz-api-ag-66db45d499-255s7              pz-api-ag                134m   113Mi   
+pz-postpuja-db-0                        pz-postpuja-db           129m   194Mi   
+pz-carga-w2h8m                          k6                       97m    1Mi     
+pz-eventos-mq-1                         pz-eventos-mq            91m    136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           84m    194Mi   
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           82m    50Mi    
+pz-eventos-mq-0                         pz-eventos-mq            78m    139Mi   
+pz-catalogo-db-1                        pz-catalogo-db           75m    194Mi   
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           74m    43Mi    
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           60m    44Mi    
+pz-eventos-mq-2                         pz-eventos-mq            59m    143Mi   
+pz-balanceador-lb-5b68dfc6b7-f7x6b      pz-balanceador-lb        29m    10Mi    
+pz-balanceador-lb-5b68dfc6b7-5vvhh      pz-balanceador-lb        26m    9Mi     
+pz-web-rp-5fcbdff9fd-gshmp              pz-web-rp                22m    4Mi     
+pz-web-rp-5fcbdff9fd-45fgr              pz-web-rp                13m    5Mi     
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+
+===== HPA (23:16:15) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h38m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h38m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h38m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h38m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h38m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 9%/70%   2     4     2     3h38m
+ip-10-20-11-133.ec2.internal   137m   7%    2093Mi   29%   
+ip-10-20-13-72.ec2.internal    309m   16%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    323m   16%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     19m    0%    460Mi    6%    
+ip-10-20-5-95.ec2.internal     218m   11%   2508Mi   35%   
+pz-catalogo-db-0                        pz-catalogo-db           121m   205Mi   
+pz-postpuja-db-0                        pz-postpuja-db           111m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           96m    194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           86m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            82m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            68m    139Mi   
+pz-eventos-mq-1                         pz-eventos-mq            42m    136Mi   
+pz-usuarios-db-1                        postgres                 9m     88Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:16:34) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h38m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h38m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     3h38m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h38m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h38m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h38m
+ip-10-20-11-133.ec2.internal   168m   8%    1996Mi   28%   
+ip-10-20-13-72.ec2.internal    307m   15%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    277m   14%   1516Mi   21%   
+ip-10-20-5-62.ec2.internal     18m    0%    454Mi    6%    
+ip-10-20-5-95.ec2.internal     209m   10%   2449Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           121m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           106m   194Mi   
+pz-catalogo-db-0                        pz-catalogo-db           105m   206Mi   
+pz-catalogo-db-1                        pz-catalogo-db           94m    194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            67m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            54m    139Mi   
+pz-eventos-mq-2                         pz-eventos-mq            45m    143Mi   
+pz-api-ag-66db45d499-6p8br              pz-api-ag                10m    32Mi    
+pz-subastas-db-2                        postgres                 9m     68Mi    
+pz-api-ag-66db45d499-255s7              pz-api-ag                8m     30Mi    
+pz-usuarios-db-2                        postgres                 7m     45Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-subastas-db-1                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     342Mi   
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+
+===== HPA (23:16:53) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h39m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h39m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h39m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h39m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h39m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h39m
+ip-10-20-11-133.ec2.internal   168m   8%    2001Mi   28%   
+ip-10-20-13-72.ec2.internal    320m   16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    293m   15%   1514Mi   21%   
+ip-10-20-5-62.ec2.internal     24m    1%    450Mi    6%    
+ip-10-20-5-95.ec2.internal     217m   11%   2471Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           110m   205Mi   
+pz-postpuja-db-0                        pz-postpuja-db           101m   194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           92m    194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            89m    136Mi   
+pz-catalogo-db-1                        pz-catalogo-db           79m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            66m    138Mi   
+pz-eventos-mq-2                         pz-eventos-mq            50m    178Mi   
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-billetera-db-1                       postgres                 8m     47Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-subastas-db-1                        postgres                 5m     46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:17:13) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h39m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h39m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     3h39m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h39m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h39m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h39m
+ip-10-20-11-133.ec2.internal   172m   8%    2003Mi   28%   
+ip-10-20-13-72.ec2.internal    310m   16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    303m   15%   1516Mi   21%   
+ip-10-20-5-62.ec2.internal     22m    1%    447Mi    6%    
+ip-10-20-5-95.ec2.internal     220m   11%   2481Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           125m   206Mi   
+pz-postpuja-db-0                        pz-postpuja-db           113m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           110m   194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            89m    136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           82m    195Mi   
+pz-eventos-mq-2                         pz-eventos-mq            71m    144Mi   
+pz-eventos-mq-0                         pz-eventos-mq            53m    139Mi   
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-billetera-db-2                       postgres                 7m     74Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-1                       postgres                 4m     47Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-lg45b   pz-notificaciones-cl     3m     42Mi    
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:17:32) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h39m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h39m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     3h39m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h39m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h39m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h39m
+ip-10-20-11-133.ec2.internal   156m   8%    2001Mi   28%   
+ip-10-20-13-72.ec2.internal    323m   16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    300m   15%   1517Mi   21%   
+ip-10-20-5-62.ec2.internal     16m    0%    447Mi    6%    
+ip-10-20-5-95.ec2.internal     198m   10%   2433Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           123m   207Mi   
+pz-postpuja-db-1                        pz-postpuja-db           112m   194Mi   
+pz-postpuja-db-0                        pz-postpuja-db           111m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           73m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            64m    143Mi   
+pz-eventos-mq-1                         pz-eventos-mq            64m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            64m    139Mi   
+pz-usuarios-db-1                        postgres                 8m     89Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     3Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+
+===== HPA (23:17:52) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h40m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h40m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h40m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h40m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h40m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h40m
+ip-10-20-11-133.ec2.internal   167m   8%    1994Mi   28%   
+ip-10-20-13-72.ec2.internal    306m   15%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    298m   15%   1514Mi   21%   
+ip-10-20-5-62.ec2.internal     18m    0%    447Mi    6%    
+ip-10-20-5-95.ec2.internal     203m   10%   2432Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           118m   355Mi   
+pz-catalogo-db-0                        pz-catalogo-db           112m   207Mi   
+pz-catalogo-db-1                        pz-catalogo-db           106m   194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            74m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            70m    143Mi   
+pz-postpuja-db-1                        pz-postpuja-db           69m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            63m    139Mi   
+pz-usuarios-db-2                        postgres                 8m     45Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           7m     342Mi   
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-billetera-db-1                       postgres                 6m     47Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-catalogo-cl-6945f954d5-2kj88         pz-catalogo-cl           4m     44Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+
+===== HPA (23:18:11) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h40m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     3h40m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     3h40m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     3h40m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h40m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 16%/70%   2     4     2     3h40m
+ip-10-20-11-133.ec2.internal   173m   8%    1988Mi   27%   
+ip-10-20-13-72.ec2.internal    305m   15%   1717Mi   24%   
+ip-10-20-2-244.ec2.internal    343m   17%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     18m    0%    449Mi    6%    
+ip-10-20-5-95.ec2.internal     202m   10%   2429Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           95m   207Mi   
+pz-postpuja-db-1                        pz-postpuja-db           93m   194Mi   
+pz-postpuja-db-0                        pz-postpuja-db           89m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           77m   194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            63m   139Mi   
+pz-eventos-mq-2                         pz-eventos-mq            61m   143Mi   
+pz-eventos-mq-1                         pz-eventos-mq            61m   136Mi   
+pz-billetera-db-1                       postgres                 8m    46Mi    
+pz-usuarios-db-1                        postgres                 7m    88Mi    
+pz-subastas-db-2                        postgres                 6m    68Mi    
+pz-usuarios-db-2                        postgres                 5m    45Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           5m    342Mi   
+pz-subastas-db-1                        postgres                 5m    46Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m    74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m    75Mi    
+pz-billetera-db-2                       postgres                 5m    74Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m    4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m    3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m    4Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m    46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m    45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m    5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m    5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m    42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m    49Mi    
+
+===== HPA (23:18:31) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h40m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h40m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h40m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     3h40m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h40m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     3h40m
+ip-10-20-11-133.ec2.internal   162m   8%    1996Mi   28%   
+ip-10-20-13-72.ec2.internal    312m   16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    292m   15%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     17m    0%    448Mi    6%    
+ip-10-20-5-95.ec2.internal     200m   10%   2427Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           118m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           112m   195Mi   
+pz-catalogo-db-0                        pz-catalogo-db           93m    207Mi   
+pz-eventos-mq-0                         pz-eventos-mq            91m    139Mi   
+pz-postpuja-db-1                        pz-postpuja-db           88m    194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            74m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            66m    143Mi   
+pz-usuarios-db-1                        postgres                 7m     89Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-2                        postgres                 6m     68Mi    
+pz-subastas-db-1                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-1                       postgres                 4m     46Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     342Mi   
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           3m     45Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:18:53) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h41m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h41m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h41m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     3h41m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h41m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     3h41m
+ip-10-20-11-133.ec2.internal   166m   8%    2002Mi   28%   
+ip-10-20-13-72.ec2.internal    317m   16%   1714Mi   24%   
+ip-10-20-2-244.ec2.internal    309m   16%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     23m    1%    448Mi    6%    
+ip-10-20-5-95.ec2.internal     200m   10%   2420Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           118m   207Mi   
+pz-postpuja-db-0                        pz-postpuja-db           111m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           89m    194Mi   
+pz-eventos-mq-2                         pz-eventos-mq            86m    143Mi   
+pz-postpuja-db-1                        pz-postpuja-db           78m    195Mi   
+pz-eventos-mq-0                         pz-eventos-mq            54m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            44m    136Mi   
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     46Mi    
+
+===== HPA (23:19:13) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h41m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h41m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h41m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h41m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h41m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h41m
+ip-10-20-11-133.ec2.internal   177m   9%    1997Mi   28%   
+ip-10-20-13-72.ec2.internal    308m   15%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    324m   16%   1518Mi   21%   
+ip-10-20-5-62.ec2.internal     22m    1%    448Mi    6%    
+ip-10-20-5-95.ec2.internal     198m   10%   2417Mi   34%   
+pz-postpuja-db-1                        pz-postpuja-db           124m   195Mi   
+pz-postpuja-db-0                        pz-postpuja-db           111m   194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            109m   138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            105m   136Mi   
+pz-catalogo-db-0                        pz-catalogo-db           98m    207Mi   
+pz-catalogo-db-1                        pz-catalogo-db           96m    349Mi   
+pz-eventos-mq-2                         pz-eventos-mq            71m    143Mi   
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-subastas-db-1                        postgres                 7m     45Mi    
+pz-billetera-db-1                       postgres                 7m     47Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   6m     75Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-cl-58cc5c65bd-6kkjc   pz-notificaciones-cl     3m     42Mi    
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     46Mi    
+
+===== HPA (23:19:32) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h41m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h41m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h41m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h41m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h41m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h41m
+ip-10-20-11-133.ec2.internal   196m   10%   1998Mi   28%   
+ip-10-20-13-72.ec2.internal    303m   15%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    330m   17%   1520Mi   21%   
+ip-10-20-5-62.ec2.internal     67m    3%    513Mi    7%    
+ip-10-20-5-95.ec2.internal     190m   9%    2423Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           115m   207Mi   
+pz-postpuja-db-0                        pz-postpuja-db           106m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           87m    194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           81m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            68m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            47m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            41m    142Mi   
+pz-usuarios-db-1                        postgres                 6m     88Mi    
+pz-subastas-db-1                        postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-1                       postgres                 5m     47Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-billetera-db-2                       postgres                 4m     74Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     46Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           3m     43Mi    
+
+===== HPA (23:19:52) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h42m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h42m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h42m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h42m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h42m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h42m
+ip-10-20-11-133.ec2.internal   177m    9%    2004Mi   28%   
+ip-10-20-13-72.ec2.internal    303m    15%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    297m    15%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     1037m   53%   1030Mi   14%   
+ip-10-20-5-95.ec2.internal     204m    10%   2426Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           117m   194Mi   
+pz-catalogo-db-1                        pz-catalogo-db           107m   194Mi   
+pz-catalogo-db-0                        pz-catalogo-db           91m    207Mi   
+pz-eventos-mq-2                         pz-eventos-mq            88m    142Mi   
+pz-postpuja-db-1                        pz-postpuja-db           81m    194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            73m    136Mi   
+pz-eventos-mq-0                         pz-eventos-mq            45m    138Mi   
+pz-subastas-db-2                        postgres                 8m     68Mi    
+pz-usuarios-db-1                        postgres                 7m     88Mi    
+pz-billetera-db-2                       postgres                 7m     74Mi    
+pz-billetera-db-1                       postgres                 6m     47Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-usuarios-cl-5ccb85c549-dmshc         pz-usuarios-cl           4m     266Mi   
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           3m     342Mi   
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+
+===== HPA (23:20:12) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h42m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h42m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     3h42m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h42m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h42m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     3h42m
+ip-10-20-11-133.ec2.internal   194m   10%   1998Mi   28%   
+ip-10-20-13-72.ec2.internal    316m   16%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    275m   14%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     330m   17%   613Mi    8%    
+ip-10-20-5-95.ec2.internal     207m   10%   2424Mi   34%   
+pz-catalogo-db-0                        pz-catalogo-db           134m   217Mi   
+pz-postpuja-db-0                        pz-postpuja-db           120m   193Mi   
+pz-catalogo-db-1                        pz-catalogo-db           110m   194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            84m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            72m    136Mi   
+pz-postpuja-db-1                        pz-postpuja-db           71m    195Mi   
+pz-eventos-mq-2                         pz-eventos-mq            43m    142Mi   
+pz-subastas-db-2                        postgres                 9m     68Mi    
+pz-usuarios-db-1                        postgres                 8m     88Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-subastas-db-1                        postgres                 6m     45Mi    
+pz-billetera-db-1                       postgres                 6m     47Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           5m     342Mi   
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           3m     43Mi    
+
+===== HPA (23:20:31) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h42m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     3h42m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h42m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     3h42m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h42m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     3h42m
+ip-10-20-11-133.ec2.internal   176m   9%    1995Mi   28%   
+ip-10-20-13-72.ec2.internal    318m   16%   1717Mi   24%   
+ip-10-20-2-244.ec2.internal    351m   18%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     20m    1%    614Mi    8%    
+ip-10-20-5-95.ec2.internal     199m   10%   2421Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           109m   193Mi   
+pz-postpuja-db-1                        pz-postpuja-db           105m   195Mi   
+pz-catalogo-db-1                        pz-catalogo-db           98m    194Mi   
+pz-catalogo-db-0                        pz-catalogo-db           91m    207Mi   
+pz-eventos-mq-2                         pz-eventos-mq            74m    143Mi   
+pz-eventos-mq-0                         pz-eventos-mq            59m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            44m    136Mi   
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           9m     342Mi   
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-2                        postgres                 4m     68Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+
+===== HPA (23:20:51) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     3h43m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     3h43m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     3h43m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     3h43m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     3h43m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 11%/70%   2     4     2     3h43m
+ip-10-20-11-133.ec2.internal   168m   8%    2000Mi   28%   
+ip-10-20-13-72.ec2.internal    318m   16%   1715Mi   24%   
+ip-10-20-2-244.ec2.internal    310m   16%   1515Mi   21%   
+ip-10-20-5-62.ec2.internal     17m    0%    613Mi    8%    
+ip-10-20-5-95.ec2.internal     192m   9%    2420Mi   34%   
+pz-postpuja-db-0                        pz-postpuja-db           127m   193Mi   
+pz-catalogo-db-0                        pz-catalogo-db           115m   207Mi   
+pz-postpuja-db-1                        pz-postpuja-db           110m   359Mi   
+pz-eventos-mq-0                         pz-eventos-mq            101m   138Mi   
+pz-catalogo-db-1                        pz-catalogo-db           92m    194Mi   
+pz-eventos-mq-1                         pz-eventos-mq            75m    136Mi   
+pz-eventos-mq-2                         pz-eventos-mq            64m    142Mi   
+pz-subastas-db-2                        postgres                 7m     68Mi    
+pz-usuarios-db-2                        postgres                 6m     45Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-billetera-db-1                       postgres                 5m     46Mi    
+pz-subastas-db-1                        postgres                 4m     45Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     4Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     4Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     46Mi    
+pz-catalogo-cl-6945f954d5-l92rd         pz-catalogo-cl           3m     43Mi    
+
+===== HPA (23:21:11) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h43m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     3h43m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h43m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h43m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h43m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h43m
+ip-10-20-11-133.ec2.internal   208m   10%   1948Mi   27%   
+ip-10-20-13-72.ec2.internal    306m   15%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    283m   14%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     18m    0%    613Mi    8%    
+ip-10-20-5-95.ec2.internal     207m   10%   2415Mi   33%   
+pz-catalogo-db-0                        pz-catalogo-db           115m   207Mi   
+pz-postpuja-db-0                        pz-postpuja-db           110m   193Mi   
+pz-eventos-mq-1                         pz-eventos-mq            97m    137Mi   
+pz-catalogo-db-1                        pz-catalogo-db           93m    194Mi   
+pz-postpuja-db-1                        pz-postpuja-db           73m    195Mi   
+pz-eventos-mq-2                         pz-eventos-mq            65m    142Mi   
+pz-eventos-mq-0                         pz-eventos-mq            41m    138Mi   
+pz-subastas-db-2                        postgres                 9m     68Mi    
+pz-subastas-db-1                        postgres                 7m     46Mi    
+pz-billetera-db-1                       postgres                 6m     46Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-usuarios-db-1                        postgres                 5m     88Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-billetera-db-2                       postgres                 5m     74Mi    
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     3Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           2m     342Mi   
+
+===== HPA (23:21:32) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     3h43m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     3h43m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     3h43m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     3h43m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     3h43m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     3h43m
+ip-10-20-11-133.ec2.internal   146m   7%    1950Mi   27%   
+ip-10-20-13-72.ec2.internal    311m   16%   1716Mi   24%   
+ip-10-20-2-244.ec2.internal    326m   16%   1519Mi   21%   
+ip-10-20-5-62.ec2.internal     24m    1%    611Mi    8%    
+ip-10-20-5-95.ec2.internal     187m   9%    2370Mi   33%   
+pz-postpuja-db-0                        pz-postpuja-db           114m   193Mi   
+pz-catalogo-db-0                        pz-catalogo-db           95m    206Mi   
+pz-postpuja-db-1                        pz-postpuja-db           93m    195Mi   
+pz-catalogo-db-1                        pz-catalogo-db           84m    194Mi   
+pz-eventos-mq-0                         pz-eventos-mq            70m    138Mi   
+pz-eventos-mq-1                         pz-eventos-mq            66m    137Mi   
+pz-eventos-mq-2                         pz-eventos-mq            52m    142Mi   
+pz-usuarios-db-1                        postgres                 6m     89Mi    
+pz-billetera-db-2                       postgres                 6m     74Mi    
+pz-billetera-db-1                       postgres                 6m     47Mi    
+pz-usuarios-db-2                        postgres                 5m     45Mi    
+pz-subastas-db-2                        postgres                 5m     68Mi    
+pz-postpuja-db-arbitro-0                pz-postpuja-db-arbitro   5m     74Mi    
+pz-catalogo-db-arbitro-0                pz-catalogo-db-arbitro   5m     75Mi    
+pz-subastas-db-1                        postgres                 4m     46Mi    
+pz-postpuja-cl-7bc5fdccf4-4zqqw         pz-postpuja-cl           4m     45Mi    
+pz-notificaciones-db-1                  pz-sentinel              4m     3Mi     
+pz-notificaciones-db-0                  pz-sentinel              4m     4Mi     
+pz-notificaciones-centinela-0           pz-sentinel              4m     4Mi     
+pz-postpuja-cl-7bc5fdccf4-jr8dh         pz-postpuja-cl           3m     46Mi    
+pz-notificaciones-db-1                  pz-notificaciones-db     3m     5Mi     
+pz-notificaciones-db-0                  pz-notificaciones-db     3m     5Mi     
+pz-catalogo-cl-6945f954d5-r62tv         pz-catalogo-cl           3m     49Mi    
+pz-catalogo-cl-6945f954d5-pnfcr         pz-catalogo-cl           3m     45Mi    
+pz-usuarios-cl-5ccb85c549-wftx6         pz-usuarios-cl           2m     342Mi   
