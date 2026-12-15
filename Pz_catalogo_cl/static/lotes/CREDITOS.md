@@ -1,7 +1,7 @@
 # Fotos de las piezas de ejemplo
 
 Fotos de Wikimedia Commons, de uso libre. Autor y licencia en la página de cada archivo.
-Se descargan con `scripts/descargar-fotos.sh`.
+Se descargan con `scripts/descargar-fotos.sh` (desde `Pz_catalogo_cl`). El catálogo las sirve en `GET /lotes/<archivo>`.
 
 | Archivo | Página en Wikimedia Commons |
 |---|---|

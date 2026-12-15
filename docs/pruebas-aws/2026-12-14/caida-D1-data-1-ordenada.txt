@@ -1,0 +1,19 @@
+saldo inicial de ana@correo.com: 500,000
+ 10.0 s  data-1 tumbado (aws)
+data-1: pedido volver a encender
+
+peticiones: 1082  fallos: 0  lentas (>1 s): 16
+sin fallos
+la más lenta: 1.7 s
+
+recargas confirmadas: 186  sin confirmar: 0
+saldo final: 500,186  (subió 186)
+OK: el saldo subió exactamente lo confirmado; no se perdió ninguna escritura
+
+segundo  ok  fallos
+      8   6       0
+      9   6       0
+     10   6       0
+     11   6       0
+     12   6       0
+     13   6       0

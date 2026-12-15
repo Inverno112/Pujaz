@@ -9,6 +9,7 @@ resources:
   - distribucion.yaml
   - datos.yaml
   - hpa.yaml
+  - redes.yaml
 
 # Se reutilizan los mismos archivos que usa Docker Compose, sin copiarlos.
 configMapGenerator:

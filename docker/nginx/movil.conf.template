@@ -52,8 +52,14 @@ server {
         proxy_buffering off;
     }
 
+    # Fotos de las piezas: las sirve el catálogo a través del gateway. Solo GET y HEAD
+    # (limit_except GET deja pasar HEAD); sin WebSocket.
     location /lotes/ {
-        proxy_pass http://pz-web-fe:3000;
+        limit_except GET {
+            deny all;
+        }
+
+        proxy_pass http://pz-api-ag:${GATEWAY_PORT};
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;

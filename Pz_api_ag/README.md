@@ -54,6 +54,7 @@ Con `USE_MOCKS=false`, el Gateway llama a los MS (`MS_TRANSACCIONAL_URL` y `MS_C
 - `createItem` envía `description` tal cual. El schema la deja opcional, pero el MS catálogo la exige: sin descripción, el MS responde `BAD_USER_INPUT`.
 - Una lista vacía puede llegar como `[]` o como `null` (así serializa Go un slice vacío); las dos se leen como lista vacía.
 - Si un MS no responde en 5 segundos o está caído, la SPA recibe `INTERNAL`.
+- Las fotos de las piezas (`GET`/`HEAD /lotes/<archivo>`, las rutas del campo `images`) no son GraphQL: `src/infrastructure/http/lotes.ts` las atiende antes de Yoga y las reenvía en streaming a `${MS_CATALOGO_URL}/lotes/<archivo>`. Un nombre que no cumple `^[a-z0-9-]+\.(jpg|jpeg|png|webp)$` da 404; si el catálogo falla, 502. Con `USE_MOCKS=true` responde 404 (los datos falsos usan URLs completas).
 
 ### Qué funciona hoy (12 de octubre)
 

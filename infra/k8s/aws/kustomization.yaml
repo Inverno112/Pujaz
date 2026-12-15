@@ -1,0 +1,52 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Despliegue en EKS (infra/terraform/aws). Lo aplica infra/aws.sh, que además pone las
+# imágenes de ECR, el certificado y las URLs públicas (dependen del balanceador creado).
+resources:
+  - ../base
+  - almacenamiento.yaml
+
+patches:
+  # Entrada: balanceador de red de AWS (NLB) hacia el WAF de cada nodo app.
+  - target: {kind: Service, name: pz-waf-fw}
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          service.beta.kubernetes.io/aws-load-balancer-type: nlb
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+          # IP fija y subred (la zona de los nodos): infra/aws.sh cambia estos marcadores por los
+          # valores de Terraform al desplegar.
+          service.beta.kubernetes.io/aws-load-balancer-eip-allocations: EIP_ENTRADA
+          service.beta.kubernetes.io/aws-load-balancer-subnets: SUBRED_ENTRADA
+      - {op: add, path: /spec/type, value: LoadBalancer}
+      # Cada nodo atiende solo con su WAF: el NLB descarta el nodo que no lo tenga.
+      - {op: add, path: /spec/externalTrafficPolicy, value: Local}
+      # 443 hacia el WAF de la web: con dominio, la dirección queda sin puerto (https://<dominio>).
+      - op: add
+        path: /spec/ports/-
+        value: {name: p443, port: 443, targetPort: 8080}
+      # 8443 hacia el WAF de la app móvil: hay redes que interceptan el 8081.
+      - op: add
+        path: /spec/ports/-
+        value: {name: p8443, port: 8443, targetPort: 8081}
+
+  # Lista de IP confiables del WAF: la de la imagen más la red interna (prueba de carga).
+  - target: {kind: Deployment, name: pz-waf-fw}
+    patch: |
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: listas, configMap: {name: waf-listas}}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: listas, mountPath: /etc/nginx/listas/ip-confiables.conf, subPath: ip-confiables.conf, readOnly: true}
+
+configMapGenerator:
+  - name: waf-listas
+    namespace: pujaz
+    files: [ip-confiables.conf]
+    # Nombre fijo: la prueba de carga lo cambia mientras corre k6.
+    options: {disableNameSuffixHash: true}
+
+# Imágenes en ECR: las fija infra/aws.sh con "kustomize edit set image" (lleva el número de cuenta).

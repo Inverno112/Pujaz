@@ -315,6 +315,10 @@ Dueño de: ítems y sus documentos. No sabe nada de subastas. Sin cambios desde 
 ```
 Errores: 400 `BAD_USER_INPUT` (`name` vacío, `basePrice` <= 0).
 
+**GET/HEAD `/lotes/{archivo}`** — foto de una pieza de ejemplo (las rutas `/lotes/x.jpg` del campo `images`).
+- 200: la imagen (`image/jpeg`, `image/png` o `image/webp`). 404 si el nombre no cumple `^[a-z0-9-]+\.(jpg|jpeg|png|webp)$` o no existe.
+- No es GraphQL: el navegador y la app la piden al proxy, que la manda al Gateway (`/lotes/`), y este al catálogo por el balanceador.
+
 ---
 
 ## 5. Pz_postpuja_cl (MongoDB `pz-postpuja-db`)

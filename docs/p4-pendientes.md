@@ -1,20 +1,21 @@
 # Prototipo 4: estado y pendientes
 
-Estado de cada requisito del enunciado del Prototipo 4 a la fecha (13-dic-2026), qué falta y cómo se propone resolverlo. Lo que está hecho está en la rama `fix/replicas-eventos`.
+Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, después de las pruebas de confiabilidad en EKS), qué falta y cómo se resuelve. Lo construido está en `developcito` y en la rama `feat/despliegue-aws` (despliegue en AWS).
 
 ## 1. Resumen
 
 | Requisito del enunciado | Estado | Qué falta |
 |---|---|---|
-| Load Balancer | A medias | Funciona y está probado ante caídas. Falta la prueba de rendimiento (k6). |
-| Segundo patrón de rendimiento (HPA) | Falta | Solo está en las vistas: en el clúster no hay HPA ni metrics-server. |
-| Replicación (Hot/Warm/Cold spare) | A medias | La capa de aplicación ya es activa-activa (Hot spare). Falta la réplica de las bases. |
+| Load Balancer | Hecho y medido | Rodilla en 1718 usuarios en EKS (2.8), con la carga cargada a un nodo. Repetición con la carga repartida y el WAF con ModSecurity, cortada: 1000 usuarios (397 peticiones/s, 1,38 s) y 1500 (422 peticiones/s, 2,31 s), ambos sin errores. Falta seguir desde 1500 (3.1). |
+| Segundo patrón de rendimiento (HPA) | Hecho y probado | Subió de 2 a 4 copias con la carga y volvió a 2 sin ella (2.8). |
+| Replicación (Hot spare) | Hecho y probado | D1–D4 en EKS: 0 recargas confirmadas perdidas y ventanas con fallos de 10,6 s como máximo. Ver [confiabilidad/informe.md](confiabilidad/informe.md). |
 | Service Discovery | Hecho | — |
-| Cluster | Hecho en local | Falta el despliegue en GCP. |
+| Cluster | Hecho | Local en kind y en AWS con EKS (4 nodos). Caída de `app-1` probada: 0 fallos (2.8). |
 | Health Endpoint Monitoring | Hecho | — |
-| Escenario de interoperabilidad | Hecho (falta la prueba de punta a punta en el sistema) | Recarga de la billetera con una pasarela de pagos detrás de un puerto: Rapyd por defecto (sandbox probado), Wompi opcional. Ver [interoperabilidad-pagos.md](interoperabilidad-pagos.md). |
-| Mantener la seguridad del P3 | Hecho | — |
-| Documento con las 4 vistas | A medias | Elegir la opción A o B de C&C y despliegue y ajustarla a lo construido. |
+| Escenario de interoperabilidad | Hecho y redactado | Escenario de calidad en [interoperabilidad-pagos.md](interoperabilidad-pagos.md). Falta la recarga con Rapyd de punta a punta en EKS (3.1). |
+| Mantener la seguridad del P3 | Hecho | NetworkPolicies en EKS; las fotos ya no pasan por el front web; el WAF revisa el cuerpo con ModSecurity y OWASP CRS, como dicen las vistas; la exención para k6 solo dura lo que dura la prueba (3.2). |
+| Documento con las 4 vistas | A medias | Elegir la opción A o B y ajustarla a lo construido; guía para la vista de despliegue en `orientacion-vista-despliegue-aws.pdf` (3.3). |
+| Documento de entrega | Falta | Redactarlo con las vistas, los escenarios y los resultados de este documento y del informe de confiabilidad (3.5). |
 
 ## 2. Lo que ya está hecho
 
@@ -71,71 +72,132 @@ Nota: la prueba manda unas 8 peticiones/s porque el WAF limita `/graphql` a 10 p
 - Crear la billetera es idempotente.
 - `Pz_usuarios_cl` usa imágenes Temurin multiarquitectura: las variantes `alpine` solo existen para amd64.
 
+### 2.5 HPA (segundo patrón de rendimiento)
+
+- metrics-server instalado (en kind con `--kubelet-insecure-tls`; en EKS como complemento).
+- Un `HorizontalPodAutoscaler` (`autoscaling/v2`) por servicio de lógica: usuarios, subastas, billetera, catálogo, postpuja y notificaciones. Mínimo 2, máximo 4, CPU al 70 %, como dicen las vistas (`infra/k8s/base/hpa.yaml`).
+- Esos Deployments ya no fijan `replicas`: manda el HPA.
+
+### 2.6 Copia en caliente de las bases (Hot spare)
+
+`data-1` tiene la copia activa y `data-2` la pasiva, como en las vistas (`infra/k8s/base/datos.yaml`).
+
+| Base | Cómo se replica | Cambio automático si cae `data-1` |
+|---|---|---|
+| PostgreSQL (usuarios, subastas, billetera) | Operador CloudNativePG: un `Cluster` de 2 instancias por base, réplica síncrona preferida | Sí: CloudNativePG promueve la copia y el Service apunta a la nueva activa |
+| MongoDB (catálogo, postpuja) | Replica set de 2 miembros más un árbitro | Sí: el árbitro da la mayoría para elegir la nueva activa |
+| Redis (notificaciones) | Principal y copia, con Redis Sentinel | Sí: Sentinel promueve la copia; notificaciones se conecta por Sentinel |
+| RabbitMQ (eventos) | Clúster de 3 nodos | Sí: las colas siguen en los nodos que quedan |
+
+### 2.7 Despliegue en AWS (EKS)
+
+GCP se descartó porque no se pudo activar la facturación con créditos. El despliegue quedó en AWS, con los créditos de la cuenta. Detalle en [despliegue.md](despliegue.md).
+
+- `infra/terraform/aws`: EKS 1.37 con los mismos 4 nodos de la vista (`app-1`, `app-2`, `data-1`, `data-2`, tipo `m7i-flex.large`), un quinto nodo `carga` que solo se prende para k6, ECR para las 13 imágenes y una IP fija para la entrada.
+- `infra/k8s/aws`: los mismos manifiestos de `infra/k8s/base`, con la entrada por un balanceador de red de AWS (NLB) en la IP fija y discos gp3.
+- `infra/aws.sh`:
+
+| Comando | Qué hace |
+|---|---|
+| `infra/aws.sh preparar` | Sin clúster: crea ECR y la IP fija, sube las imágenes y genera el certificado de la IP |
+| `infra/aws.sh arriba` | Crea EKS y despliega todo (~20 min) |
+| `infra/aws.sh estado` | Nodos y Pods |
+| `infra/aws.sh movil` | Comando para compilar la app móvil contra la IP fija |
+| `infra/aws.sh abajo` | Borra el clúster; deja la IP, las imágenes y el certificado para volver a subir |
+
+- La IP fija hace que la URL y el certificado no cambien entre subidas: la app móvil se compila una sola vez.
+- La segmentación de red del P3 se aplica con NetworkPolicies (`infra/k8s/base/redes.yaml`): ninguna conexión entra a un Pod salvo por los caminos permitidos. En EKS las aplica el agente de políticas del VPC CNI.
+- Ninguna llave va en el repo: las de Rapyd salen de `.env` a un Secret y los certificados quedan fuera del repo.
+- Costo: unos US$0,55 por hora de créditos mientras el clúster está arriba. Se sube para probar y se baja al terminar.
+- **CI/CD** (`.github/workflows/imagenes-aws.yml`): con push a `feat/despliegue-aws`, GitHub construye y sube a ECR solo las imágenes que cambiaron y, si el clúster está prendido, despliega. Entra a AWS por OIDC con el rol `pujaz-ci`, sin llaves guardadas. Detalle en [despliegue.md](despliegue.md).
+
+### 2.8 Resultados de las pruebas en EKS (14-dic-2026)
+
+Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
+
+**Rendimiento del balanceador (k6 dentro del clúster, query `items`: WAF → gateway → balanceador → catálogo).** La rodilla se buscó como en `docs/rendimiento/analisis.md`: se sube hasta el primer nivel con errores y luego se busca por mitades entre el último sin errores y el primero con errores.
+
+| Usuarios | Peticiones/s | Promedio | p95 | Errores |
+|---|---|---|---|---|
+| 1 | 1 | 8 ms | 11 ms | 0 % |
+| 200 | 194 | 18 ms | 58 ms | 0 % |
+| 500 | 420 | 161 ms | 938 ms | 0 % |
+| 1000 | 348 | 1,72 s | 3,6 s | 0 % |
+| 1250 | 485 | 1,46 s | 2,8 s | 0 % |
+| 1500 | 464 | 1,67 s | 3,6 s | 0 % |
+| 1625 | 464 | 2,25 s | 4,3 s | 0 % |
+| 1687 | 472 | 2,34 s | 3,8 s | 0 % |
+| **1718** | **476** | **2,36 s** | **3,6 s** | **0 % (rodilla)** |
+| 1734 | 469 | 2,34 s | 3,9 s | 0,15 % |
+| 1750 | 399 | 2,63 s | 4,3 s | 0,70 % |
+| 2000 | 267 | 3,05 s | 5,0 s | 1,82 % |
+
+- **Rodilla: 1718 usuarios concurrentes.** Desde 1734 aparecen errores.
+- El techo es de unas 475 peticiones/s, contra 37 del Codespace (rodilla en 510).
+- **Ojo:** después de la caída de `app-1`, los Pods no volvieron a repartirse y la búsqueda corrió casi toda sobre `app-2` (98 % de CPU contra 9 % de `app-1`). Hay que repetirla con la carga repartida (3.2.3).
+
+**HPA.** El catálogo subió de 2 a 3 copias con 93 % de CPU y a 4 con 123 %. Sin carga volvió a 3 y a 2 en unos 5 minutos. Los demás servicios se quedaron en 2, porque la prueba no los usa.
+
+**Caída de `app-1`** (se pone en 0 su grupo de nodos con tráfico de fondo): de 555 peticiones, 0 fallos y 1 lenta (más de 1 s).
+
+**Arreglos que salieron de las pruebas:**
+- El gateway no arrancaba con RabbitMQ en clúster: la cola del precio en vivo ahora se declara clásica.
+- El nodo de carga pasó a 8 GB: con 4 GB, k6 se quedaba sin memoria en 1500 usuarios.
+- Entrada con dominio y certificado público: `https://pujaz.duckdns.org` (DuckDNS y Let's Encrypt). El WAF sigue terminando el TLS.
+
 ## 3. Pendientes y cómo resolverlos
 
-### 3.1 HPA (segundo patrón de rendimiento)
+### 3.1 Pruebas en EKS: hechas y pendientes
 
-Lo que dicen las vistas (sección "Autoescalado"): HPA en los 6 servicios de lógica, mínimo 2, máximo 4, CPU al 70 %.
+1. ~~**Caída de los nodos de datos (Hot spare).**~~ Hecho. Detalle completo en [confiabilidad/informe.md](confiabilidad/informe.md).
 
-1. Instalar metrics-server. En kind necesita el argumento `--kubelet-insecure-tls`; en k3s ya viene instalado.
-2. Un `HorizontalPodAutoscaler` (`autoscaling/v2`) por servicio: usuarios, subastas, billetera, catálogo, postpuja y notificaciones, con `minReplicas: 2`, `maxReplicas: 4` y CPU al 70 %. Los Deployments ya tienen `resources.requests.cpu`, que el HPA necesita para calcular el porcentaje.
-3. Quitar `replicas: 2` de esos Deployments, para que el HPA mande.
-4. Probarlo con la carga de k6 (3.3) y registrar con `kubectl get hpa -w` cómo sube y baja.
+| # | Escenario | Fallos | Recargas confirmadas | ¿Se perdió alguna? |
+|---|---|---|---|---|
+| D1 | Caída ordenada de `data-1` | 0 de 1082 | 186 | No: el saldo subió exactamente 186 |
+| D2 | Caída de golpe de `data-1` (se termina la máquina) | 5 de 1063, en 10,6 s | 166 (7 sin confirmar, no aplicadas) | No: subió exactamente 166 |
+| D3 | Vuelve `data-1` | — | — | Las 6 bases con 2 copias sanas sin intervención, tras D1 y tras D2 |
+| D4 | Caída ordenada de `data-2` con las 6 bases activas en él | 6 de 1060, en 10,4 s | 186 | No: subió exactamente 186; el activo volvió a `data-1` |
 
-**Por decidir:** el HPA en `Pz_api_ag`. Todo el tráfico pasa por él y Node.js usa un solo núcleo por proceso, así que es candidato. Se decide con la prueba de carga: si `kubectl top pods` muestra el gateway cerca de 1 núcleo, se agrega y se actualizan las vistas. Si se agrega, tener en cuenta que al reducir copias se cortan los WebSockets del precio en vivo y los clientes deben reconectarse.
+   Por aclarar: en D2, CloudNativePG registró la promoción ~2 min 20 s después del corte, aunque el cliente casi no vio errores en ese tiempo (informe, 5.3).
 
-### 3.2 Réplica de las bases (Hot spare)
+2. ~~**Despliegue de los arreglos y pruebas de humo.**~~ Hecho, desplegado por el CI/CD desde GitHub. Por `https://pujaz.duckdns.org`: web 200, catálogo y login responden, la foto `/lotes/reloj-vintage.jpg` llega desde el catálogo (200, `image/jpeg`); inyección SQL, XSS y `../../etc/passwd` en el cuerpo de GraphQL dan 403; un Pod con la etiqueta del proxy móvil ya no llega a `pz-web-fe` y uno con la del proxy web sí; la lista de IP confiables del WAF está vacía fuera de las pruebas de carga.
+3. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo.
+4. **App móvil contra la nube:** entrar, ver el catálogo con fotos y pujar (con datos móviles: la red de la universidad bloquea el 8443).
+5. **Terminar la rodilla con la carga repartida:** `infra/pruebas/aws_evidencia.sh carga rodilla-2 "2000 2500 3000 4000" 1500`. Va desde el computador, pero solo manda órdenes: corre dentro del clúster.
 
-Hoy cada base tiene una sola copia, en `data-1` (`infra/k8s/base/datos.yaml`). Si cae `data-1`, cae el sistema. Las vistas dicen que `data-1` es la activa y `data-2` la pasiva.
+### 3.2 Detalles por corregir
 
-**PostgreSQL (usuarios, subastas, billetera), con el operador CloudNativePG:**
-1. Instalar el operador.
-2. Reemplazar cada StatefulSet por un recurso `Cluster` de 2 instancias, una en `data-1` y otra en `data-2` (por la etiqueta `pujaz/rol: datos`, como los StatefulSets de hoy).
-3. Bootstrap `initdb`: crea la base y corre los mismos scripts de semilla de hoy (`postInitApplicationSQLRefs` con los ConfigMaps de las migraciones). Como solo hay datos de semilla, no hay migración de datos.
-4. La contraseña sale del Secret `pujaz-secretos`.
-5. CloudNativePG crea el Service `<nombre>-rw`, que siempre apunta a la activa. Hay dos opciones: cambiar los `DATABASE_URL` a `pz-usuarios-db-rw`, etc., o mantener un Service con el nombre de hoy que seleccione la instancia activa (`cnpg.io/instanceRole: primary`).
-6. Las vistas indican réplica síncrona preferida: confirma en los dos nodos y, si falta la copia, la activa sigue sola.
+1. ~~**Las fotos de la app pasan por el front web.**~~ Corregido: las fotos (`/lotes/<archivo>`) las sirve `Pz_catalogo_cl` desde `static/lotes/`. Los dos proxies mandan `/lotes/` a `pz-api-ag`, que las pide al catálogo por `pz-balanceador-lb`. `pz-web-fe` vuelve a recibir solo de `pz-web-rp`. Falta un validador para fotos subidas por usuarios (hoy solo hay fotos semilla).
+2. ~~**La exención del WAF para k6 es permanente.**~~ Corregido: `infra/k8s/aws/ip-confiables.conf` queda vacío; `aws_evidencia.sh carga` pone la red interna como confiable al empezar y la quita al terminar (también si la prueba se corta).
+3. ~~**Reparto después de una caída.**~~ Corregido con el descheduler (`infra/k8s/plataforma/descheduler.yaml`): cada minuto saca los Pods que rompen "una copia por nodo" y el planificador los pone en el nodo que volvió. Falta repetir la búsqueda de la rodilla con la carga repartida.
+4. **HPA en `Pz_api_ag`: por decidir.** La vigilancia de la prueba solo guardó el consumo por nodo. Hay que registrar también el consumo por Pod para ver si el gateway llega a 1 núcleo.
+5. **La app en redes que bloquean puertos.** Algunas redes solo dejan salir por 80, 443 y 8080; la app usa 8081 (u 8443). Opción: que la app también entre por el 443 con otro nombre (`movil.pujaz.duckdns.org`).
+6. ~~**El WAF no hacía lo que dicen las vistas.**~~ Corregido: ahora usa ModSecurity con OWASP CRS 4.31 (paranoia 1, umbral 5) y revisa el cuerpo JSON de GraphQL. Una inyección SQL, un XSS o `../../etc/passwd` en una variable dan 403; los flujos reales pasan sin exclusiones. Cuesta unos 2,5 ms por petición. Ver `Pz_waf_fw/README.md`. `docs/vistas/capas/vista-capas.md` todavía dice que el WAF no usa ModSecurity: hay que corregirlo.
 
-**MongoDB (catálogo, postpuja):** replica set. Con 2 miembros no hay cambio automático si cae uno, porque no queda mayoría: hace falta un árbitro en un tercer nodo.
+### 3.3 Vistas
 
-**Redis (notificaciones):** principal en `data-1`, copia en `data-2` y Redis Sentinel (3 copias) para el cambio automático, como en las vistas.
+1. Elegir la opción A o B de `docs/vistas/propuesta-2` para C&C y despliegue.
+2. Ajustarla a lo construido:
+   - Los microservicios no tienen Service: se llega a ellos por el balanceador.
+   - La entrada local es HAProxy; en la nube, el balanceador de red de AWS en la IP fija.
+   - La nube es AWS (EKS), no GCP.
+   - El HPA según lo que se decida en 3.1.
+3. Descomposición: agregar la nota de que el balanceador se organiza por sus módulos (ver la vista de capas, sección 4.1.5).
 
-**Prueba:** apagar `data-1` con tráfico (igual que `caida_nodo.py`, cambiando el nodo) y medir cuánto tarda la copia en quedar como activa y cuántas peticiones fallan.
+### 3.4 Redacción del escenario de interoperabilidad
 
-Si no alcanza el tiempo, priorizar las PostgreSQL, que guardan el dinero y las pujas, y documentar Mongo y Redis como límite conocido.
-
-### 3.3 Prueba de rendimiento del balanceador (k6)
-
-1. Script base: `docs/lab6/performance_test.js`, con el mismo método de `docs/rendimiento/analisis.md`.
-2. Eximir la IP de k6 en el WAF durante la prueba, como se hizo en ese análisis. Si no, se mide el límite del WAF y no el sistema.
-3. Usar una ruta que pase por el balanceador: la query GraphQL `items` (gateway → balanceador → catálogo).
-4. Comparar el tiempo de respuesta, el throughput y la rodilla, por ejemplo con 1 y con 2 réplicas por módulo, y luego con el HPA activo.
-5. Repetirla en GCP una vez desplegado: esa es la medición que cuenta.
-
-### 3.4 Escenario de interoperabilidad: recarga con una pasarela de pagos (sandbox)
-
-**Estado:** implementado. La billetera habla con la pasarela por un puerto (`PasarelaPagos`) con dos adaptadores: **Rapyd** (por defecto) y **Wompi** (opcional, `PASARELA=wompi`). Wompi se dejó como secundario porque no se logró conectar con su sandbox, y PayU porque sus credenciales públicas de prueba ya no funcionan. El sandbox de Rapyd sí se probó: crear la página de pago, pagar con tarjeta y consultar el pago por su id, que devuelve `paid: true`, `CLO` y la referencia de Pujaz. Detalle en [interoperabilidad-pagos.md](interoperabilidad-pagos.md).
-
-**Flujo:**
-1. El usuario pide recargar un monto.
-2. `Pz_billetera_cl` crea una recarga pendiente con una referencia única y abre el pago en la pasarela (`IniciarPago`). Devuelve solo la URL de la página de pago.
-3. El usuario paga en la página de la pasarela y vuelve a `/billetera/recarga?ref=<referencia>`.
-4. La billetera consulta el pago (`ConsultarPago`). Solo acredita si está aprobado, el pago es de esa recarga, el monto y la moneda coinciden y no se había acreditado. Si no, la rechaza con el motivo.
-5. El gateway y el balanceador exponen las dos funciones: iniciar sin reintento y confirmar con reintento, porque es idempotente.
-
-**Por qué consultar y no esperar el webhook:** el webhook necesita una URL pública. En local no la hay. En GCP se puede agregar.
-
-**Falta:**
-- Probarlo de punta a punta con el sistema arriba y las llaves de Rapyd en `.env` (`python3 infra/pruebas/recarga_pagos.py aprobada`).
-- Confirmar si Rapyd acepta `localhost` como URL de regreso. Si no, se abre a mano `/billetera/recarga?ref=…`.
-- Un proceso que revise solo las recargas que quedaron `PENDING` porque el usuario pagó y no volvió.
-
-**Redacción del escenario (por hacer):** debe contarse desde una situación concreta del negocio, no como un intercambio genérico entre sistemas. La idea es esta: un postor quiere recargar su billetera con dinero real, a través de una pasarela de pagos externa, para poder pujar. El escenario tiene que dejar claro:
+La implementación está lista (ver [interoperabilidad-pagos.md](interoperabilidad-pagos.md)). Falta contarlo desde una situación concreta del negocio: un postor quiere recargar su billetera con dinero real, a través de una pasarela de pagos externa, para poder pujar. El escenario tiene que dejar claro:
 - Qué pasa cuando el pago se aprueba: el saldo aparece en la billetera una sola vez y el postor puede pujar con él.
 - Qué pasa cuando el pago se rechaza o llega alterado: el saldo no cambia y el postor sabe por qué.
 - Cómo se mide que se cumple.
 
-#### Otras opciones de escenario
+Queda como mejora, no como requisito: un proceso que revise solo las recargas que quedaron `PENDING` porque el usuario pagó y no volvió.
+
+### 3.5 Documento de entrega
+
+Falta redactarlo. Debe reunir las 4 vistas ajustadas (3.3), el escenario de interoperabilidad (3.4) y los resultados de las pruebas (2.8 y 3.1), con la evidencia de `docs/pruebas-aws/`.
+
+### 3.6 Otras opciones de escenario (por si el equipo cambia)
 
 Si el equipo prefiere otro escenario, estas opciones también son intercambios con un sistema externo a partir de un momento real de la subasta. Ninguna está implementada. Antes de elegir, hay que confirmar que el proveedor ofrece un ambiente de pruebas gratuito.
 
@@ -149,34 +211,9 @@ Si el equipo prefiere otro escenario, estas opciones también son intercambios c
 
 **Criterio para elegir:** que el sistema externo sea real y tenga ambiente de pruebas, que se pueda demostrar en vivo, y que el resultado se vea en Pujaz (saldo, guía o aviso). La recarga con pasarela de pagos sigue siendo la que mejor cumple las tres condiciones. Le siguen el aviso fuera de la app, por lo poco que hay que cambiar, y el envío de la pieza, por lo cercano al negocio.
 
-### 3.5 Despliegue en GCP
-
-El Terraform de hoy (`infra/terraform/local`) crea el clúster en kind. Para GCP hace falta otro módulo (por ejemplo `infra/terraform/gcp`) con:
-- La cuenta de servicio y el IAM para que Terraform cree los recursos.
-- La red, las subredes y el firewall según la vista de despliegue.
-- Las VMs con k3s.
-- Artifact Registry y el push de las imágenes: en la nube no hay `kind load`.
-- El balanceador de Google en lugar de HAProxy, revisando los dos nodos `app`.
-- El estado de Terraform en un bucket de GCS, no en el repo.
-
-Los manifiestos de `infra/k8s/base` se reutilizan tal cual; solo cambia la capa `local` por una de GCP (imágenes y Service de entrada).
-
-**Seguridad:** `infra/.gitignore` ya ignora `*.tfvars`, las llaves JSON de cuentas de servicio y el estado. Ninguna llave ni contraseña va al repo.
-
-**Por confirmar:** la cuota del proyecto en GCP, y si la versión de k3s que se instale soporta `trafficDistribution: PreferSameNode` (en local se probó con Kubernetes 1.37; en versiones anteriores puede no estar habilitado).
-
-### 3.6 Vistas
-
-1. Elegir la opción A o B de `docs/vistas/propuesta-2` para C&C y despliegue.
-2. Ajustarla a lo construido:
-   - Los microservicios no tienen Service: se llega a ellos por el balanceador.
-   - La entrada local es HAProxy; en GCP, el balanceador de Google.
-   - El HPA según lo que se decida en 3.1.
-3. Descomposición: agregar la nota de que el balanceador se organiza por sus módulos (ver la vista de capas, sección 4.1.5).
-
 ## 4. Límites conocidos
 
 - Una petición que ya iba en camino cuando cae un nodo puede fallar; el usuario la repite.
-- El registro acepta latidos de cualquier Pod de la red interna. Faltan NetworkPolicies que lo limiten.
 - Si los dos registros caen, el balanceador sigue con la última lista conocida; no ve réplicas nuevas hasta que un registro vuelva.
-- Mientras no exista la réplica de las bases (3.2), la caída de `data-1` tumba el sistema.
+- En AWS todos los nodos están en una sola zona, porque los discos de las bases van atados a una zona. Si cae la zona entera, cae el sistema.
+- La recarga se confirma consultando el pago al volver de Rapyd, no por webhook.

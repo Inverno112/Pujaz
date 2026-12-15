@@ -138,7 +138,7 @@ func TestCadaFuncionLlegaASuModulo(t *testing.T) {
 		for _, f := range modulos[m].Funciones() {
 			n++
 			ruta := f.Patron
-			for _, x := range []string{"{id}", "{r}", "{userId}"} {
+			for _, x := range []string{"{id}", "{r}", "{userId}", "{archivo}"} {
 				ruta = strings.ReplaceAll(ruta, x, "x1")
 			}
 			antes := reps[m].hits.Load()
@@ -320,6 +320,56 @@ func TestCuerpoDeMasDe1MB(t *testing.T) {
 	srv, _ := armar(t, map[string][]integracion.Replica{"catalogo": {a.rep("a")}})
 	if c, _ := pedir(t, srv, "POST", "/catalogo/items", strings.Repeat("a", 1<<20+10)); c != 413 {
 		t.Fatalf("= %d", c)
+	}
+}
+
+// Las fotos de los lotes pasan como bytes, con sus cabeceras, y HEAD también llega.
+func TestFotoDeLotePasaBinariaConSusCabeceras(t *testing.T) {
+	foto := []byte{0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 'J', 'F', 'I', 'F', 0x00, 0x01, 0xff, 0xd9}
+	a := nuevaReplica(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Content-Length", "14")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Header().Set("ETag", `"abc"`)
+		if r.Method == http.MethodGet {
+			w.Write(foto)
+		}
+	})
+	srv, modulos := armar(t, map[string][]integracion.Replica{"catalogo": {a.rep("a")}})
+
+	resp, err := http.Get(srv.URL + "/catalogo/lotes/reloj-vintage.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cuerpo, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || string(cuerpo) != string(foto) {
+		t.Fatalf("%d, %d bytes", resp.StatusCode, len(cuerpo))
+	}
+	if resp.Header.Get("Content-Type") != "image/jpeg" || resp.ContentLength != 14 ||
+		resp.Header.Get("Cache-Control") == "" || resp.Header.Get("ETag") != `"abc"` {
+		t.Fatalf("cabeceras: %v (largo %d)", resp.Header, resp.ContentLength)
+	}
+
+	resp, err = http.Head(srv.URL + "/catalogo/lotes/reloj-vintage.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 || resp.ContentLength != 14 {
+		t.Fatalf("HEAD: %d largo %d", resp.StatusCode, resp.ContentLength)
+	}
+	if ultima := a.vistas[len(a.vistas)-1]; ultima != "HEAD /lotes/reloj-vintage.jpg" {
+		t.Fatalf("llegó %q", ultima)
+	}
+
+	// Una foto se puede repetir en otra réplica; un tramo de más no es una función declarada.
+	subs := []interfaz.Submodulo{{Funciones: modulos["catalogo"].Funciones()}}
+	if f, ok := interfaz.Buscar(subs, "GET", "/lotes/reloj-vintage.jpg"); !ok || !f.Reintento {
+		t.Fatalf("%+v", f)
+	}
+	if c, _ := pedir(t, srv, "GET", "/catalogo/lotes/a/b.jpg", ""); c != 404 {
+		t.Fatalf("GET /catalogo/lotes/a/b.jpg = %d, quería 404", c)
 	}
 }
 

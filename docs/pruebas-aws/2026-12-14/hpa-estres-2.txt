@@ -1,0 +1,31 @@
+
+===== HPA (20:47:11) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     69m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 7%/70%   2     4     2     69m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     69m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     69m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     69m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     69m
+ip-10-20-0-179.ec2.internal    439m        22%         1638Mi      23%         
+ip-10-20-11-133.ec2.internal   138m        7%          1369Mi      19%         
+ip-10-20-13-78.ec2.internal    320m        16%         1618Mi      22%         
+ip-10-20-5-64.ec2.internal     23m         1%          610Mi       19%         
+ip-10-20-5-95.ec2.internal     152m        7%          2292Mi      32%         
+ip-10-20-0-148.ec2.internal    <unknown>   <unknown>   <unknown>   <unknown>   
+
+===== HPA (20:52:57) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:54:47) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     81m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     81m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     81m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     81m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     81m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 4%/70%   2     4     2     81m
+ip-10-20-0-148.ec2.internal    31m    1%    361Mi    11%   
+ip-10-20-0-179.ec2.internal    420m   21%   1645Mi   23%   
+ip-10-20-11-133.ec2.internal   122m   6%    1398Mi   19%   
+ip-10-20-13-78.ec2.internal    348m   18%   1622Mi   22%   
+ip-10-20-5-95.ec2.internal     152m   7%    2341Mi   32%   

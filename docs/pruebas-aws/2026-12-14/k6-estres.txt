@@ -1,0 +1,165 @@
+=== NIVEL 1000 usuarios (01:16:22 UTC) ===
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 22458   695.755465/s
+    checks_succeeded...: 100.00% 22458 out of 22458
+    checks_failed......: 0.00%   0 out of 22458
+
+    ✓ status 200
+    ✓ catalogo
+
+    CUSTOM
+    errores........................: 0.00%  0 out of 11229
+
+    HTTP
+    http_req_duration..............: avg=1.72s med=1.94s p(90)=3.06s p(95)=3.63s max=7.32s
+      { expected_response:true }...: avg=1.72s med=1.94s p(90)=3.06s p(95)=3.63s max=7.32s
+    http_req_failed................: 0.00%  0 out of 11229
+    http_reqs......................: 11229  347.877732/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.77s med=3.08s p(90)=4.11s p(95)=4.79s max=8.32s
+    iterations.....................: 11229  347.877732/s
+    vus............................: 252    min=252        max=1000
+    vus_max........................: 1000   min=1000       max=1000
+
+    NETWORK
+    data_received..................: 13 MB  407 kB/s
+    data_sent......................: 4.0 MB 123 kB/s
+
+
+
+=== RESUMEN 1000
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "status 200": {
+                "fails": 0,
+                "name": "status 200",
+                "path": "::status 200",
+                "id": "fad9fa412b86fcb03bee97c80dcd61f1",
+                "passes": 11229
+            },
+            "catalogo": {
+                "passes": 11229,
+                "fails": 0,
+                "name": "catalogo",
+                "path": "::catalogo",
+                "id": "b2dc2ee6e55b82e40a55b12419727d66"
+            }
+        }
+    },
+    "metrics": {
+        "vus": {
+            "value": 252,
+            "min": 252,
+            "max": 1000
+        },
+        "iterations": {
+            "count": 11229,
+            "rate": 347.8777322504716
+        },
+        "http_req_blocked": {
+            "avg": 45.147476600943904,
+            "med": 0.00418,
+            "p(90)": 0.012312600000000009,
+            "p(95)": 511.07376160000007,
+            "max": 764.614721
+        },
+        "http_req_connecting": {
+            "max": 389.456001,
+            "avg": 10.4089659825452,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 96.4393694
+        },
+        "vus_max": {
+            "value": 1000,
+            "min": 1000,
+            "max": 1000
+        },
+        "http_req_duration": {
+            "avg": 1725.861336643428,
+            "med": 1940.883096,
+            "p(90)": 3066.2566684000003,
+            "p(95)": 3631.4646158000005,
+            "max": 7320.584537
+        },
+        "iteration_duration": {
+            "avg": 2771.6247649877064,
+            "med": 3080.632441,
+            "p(90)": 4112.878689,
+            "p(95)": 4790.9346812,
+            "max": 8321.63527
+        },
+        "http_req_sending": {
+            "p(90)": 0.029215200000000045,
+            "p(95)": 17.100235400000006,
+            "max": 104.569848,
+            "avg": 2.5072917858224404,
+            "med": 0.013416
+        },
+        "data_sent": {
+            "count": 3965861,
+            "rate": 122863.54360144158
+        },
+        "http_req_tls_handshaking": {
+            "avg": 21.384629266720104,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 231.5970996,
+            "max": 366.473458
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 11229,
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 11229,
+            "rate": 347.8777322504716
+        },
+        "http_req_waiting": {
+            "max": 7320.539154,
+            "avg": 1723.3132439159285,
+            "med": 1939.082117,
+            "p(90)": 3063.0197998000003,
+            "p(95)": 3628.939319
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 22458,
+            "value": 1
+        },
+        "data_received": {
+            "count": 13147825,
+            "rate": 407323.4967518084
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 1725.861336643428,
+            "med": 1940.883096,
+            "p(90)": 3066.2566684000003,
+            "p(95)": 3631.4646158000005,
+            "max": 7320.584537
+        },
+        "http_req_receiving": {
+            "p(95)": 0.06938920000000001,
+            "max": 4.00094,
+            "avg": 0.040800941668893205,
+            "med": 0.035319,
+            "p(90)": 0.058638800000000005
+        },
+        "errores": {
+            "passes": 0,
+            "fails": 11229,
+            "value": 0
+        }
+    }
+}
+=== NIVEL 1500 usuarios (01:17:55 UTC) ===

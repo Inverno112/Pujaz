@@ -15,6 +15,9 @@ var Submodulos = []comun.Submodulo{
 	{Nombre: "Consulta", Funciones: []comun.Funcion{
 		{Nombre: "Listar, buscar y ver la ficha de una pieza", Metodo: "GET", Patron: "/items", Reintento: true},
 		{Nombre: "Listar, buscar y ver la ficha de una pieza", Metodo: "GET", Patron: "/items/{id}", Reintento: true},
+		// Fotos de las piezas de ejemplo; el catálogo valida el nombre del archivo.
+		{Nombre: "Ver la foto de una pieza", Metodo: "GET", Patron: "/lotes/{archivo}", Reintento: true},
+		{Nombre: "Ver la foto de una pieza", Metodo: "HEAD", Patron: "/lotes/{archivo}", Reintento: true},
 	}},
 	{Nombre: "", Funciones: []comun.Funcion{ // funciones sueltas
 		{Nombre: "Publicar pieza", Metodo: "POST", Patron: "/items", Reintento: false},

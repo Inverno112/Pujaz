@@ -45,6 +45,8 @@ plataforma() {
   kubectl -n kube-system patch deployment metrics-server --type=json \
     -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' 2>/dev/null || true
   kubectl -n cnpg-system rollout status deployment cnpg-controller-manager --timeout=300s
+  # Descheduler: vuelve a repartir los Pods cuando regresa un nodo caído.
+  kubectl apply -f infra/k8s/plataforma/descheduler.yaml
 }
 
 # Los nodos de datos solo reciben las bases y sus copias (las que toleran el taint).

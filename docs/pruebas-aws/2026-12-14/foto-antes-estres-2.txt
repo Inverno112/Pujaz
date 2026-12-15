@@ -1,0 +1,471 @@
+
+===== Nodos (20:46:40) =====
+NAME                           STATUS   ROLES    AGE   VERSION               ROL     NODO     CAPACITYTYPE   ZONE
+ip-10-20-0-179.ec2.internal    Ready    <none>   71m   v1.37.3-eks-ea69a9e   datos   data-2   ON_DEMAND      us-east-1a
+ip-10-20-11-133.ec2.internal   Ready    <none>   33m   v1.37.3-eks-ea69a9e   app     app-1    ON_DEMAND      us-east-1a
+ip-10-20-13-78.ec2.internal    Ready    <none>   71m   v1.37.3-eks-ea69a9e   datos   data-1   ON_DEMAND      us-east-1a
+ip-10-20-5-64.ec2.internal     Ready    <none>   30m   v1.37.3-eks-ea69a9e   carga   carga    ON_DEMAND      us-east-1a
+ip-10-20-5-95.ec2.internal     Ready    <none>   71m   v1.37.3-eks-ea69a9e   app     app-2    ON_DEMAND      us-east-1a
+
+===== Pods y su nodo (20:46:42) =====
+NAME                                    READY   STATUS      RESTARTS      AGE   IP             NODE                           NOMINATED NODE   READINESS GATES
+pz-subastas-db-1                        1/1     Running     0             68m   10.20.2.161    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-notificaciones-db-1                  2/2     Running     0             69m   10.20.1.161    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-postpuja-db-0                        1/1     Running     0             69m   10.20.1.165    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-catalogo-db-0                        1/1     Running     0             69m   10.20.1.162    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-usuarios-db-2                        1/1     Running     0             67m   10.20.1.166    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-eventos-mq-1                         1/1     Running     0             69m   10.20.1.164    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-billetera-db-1                       1/1     Running     0             68m   10.20.2.162    ip-10-20-0-179.ec2.internal    <none>           <none>
+pz-subastas-cl-78d645ccc9-smwhc         2/2     Running     0             33m   10.20.15.6     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-usuarios-cl-5ccb85c549-dmshc         2/2     Running     0             33m   10.20.15.0     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-catalogo-cl-b9f545b-68h5c            2/2     Running     0             29m   10.20.15.9     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-registro-sd-98965556-22bqr           1/1     Running     0             33m   10.20.15.5     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-waf-fw-84c55d7dbf-wzg96              1/1     Running     0             33m   10.20.15.1     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-postpuja-db-arbitro-0                1/1     Running     0             33m   10.20.15.7     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-catalogo-db-arbitro-0                1/1     Running     0             33m   10.20.15.2     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-web-fe-7d968444c-55sbk               1/1     Running     0             33m   10.20.15.3     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-web-rp-5574fbc8cf-mvpnw              1/1     Running     0             33m   10.20.15.4     ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-eventos-mq-2                         1/1     Running     0             33m   10.20.14.192   ip-10-20-11-133.ec2.internal   <none>           <none>
+pz-catalogo-db-1                        1/1     Running     0             69m   10.20.3.129    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-postpuja-db-1                        1/1     Running     0             69m   10.20.3.131    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-usuarios-db-1                        1/1     Running     0             68m   10.20.3.133    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-subastas-db-2                        1/1     Running     0             67m   10.20.3.135    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-billetera-db-2                       1/1     Running     0             67m   10.20.3.136    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-eventos-mq-0                         1/1     Running     0             69m   10.20.3.132    ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-notificaciones-db-0                  2/2     Running     0             69m   10.20.0.48     ip-10-20-13-78.ec2.internal    <none>           <none>
+pz-carga-clbvs                          0/1     Completed   0             30m   10.20.1.97     ip-10-20-5-64.ec2.internal     <none>           <none>
+pz-catalogo-cl-b9f545b-7h4sg            2/2     Running     0             69m   10.20.6.167    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-notificaciones-centinela-0           1/1     Running     0             33m   10.20.9.124    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-postpuja-cl-7bc5fdccf4-kq52g         2/2     Running     0             69m   10.20.6.169    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-catalogo-db-iniciar-v9tqj            0/1     Completed   0             69m   10.20.6.175    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-cierre-cl-6bcd98c54-htzxv            1/1     Running     0             33m   10.20.9.119    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-api-ag-864f45f9b-chqlc               1/1     Running     0             33m   10.20.7.18     ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-postpuja-db-iniciar-5qwts            0/1     Completed   0             69m   10.20.9.114    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-notificaciones-cl-58cc5c65bd-6kkjc   2/2     Running     0             69m   10.20.9.112    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-registro-sd-98965556-5gvkg           1/1     Running     0             69m   10.20.6.170    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-notificaciones-cl-58cc5c65bd-2b8f8   2/2     Running     0             33m   10.20.9.122    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-subastas-cl-78d645ccc9-tvk2v         2/2     Running     4 (68m ago)   69m   10.20.6.171    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-postpuja-cl-7bc5fdccf4-jr8dh         2/2     Running     0             33m   10.20.9.123    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-movil-rp-575f47b8c6-dpr28            1/1     Running     0             69m   10.20.6.168    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-billetera-cl-67557968d7-kbl7p        2/2     Running     0             60m   10.20.6.175    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-usuarios-cl-5ccb85c549-wftx6         2/2     Running     3 (68m ago)   69m   10.20.9.113    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-movil-rp-575f47b8c6-2hp5w            1/1     Running     0             33m   10.20.9.121    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-billetera-cl-67557968d7-6tzw5        2/2     Running     0             33m   10.20.9.117    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-waf-fw-84c55d7dbf-bgdxp              1/1     Running     0             69m   10.20.6.172    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-balanceador-lb-76b4b99578-sw4ps      1/1     Running     0             33m   10.20.9.118    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-balanceador-lb-76b4b99578-4dxvf      1/1     Running     0             69m   10.20.6.165    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-web-fe-7d968444c-shdlw               1/1     Running     0             69m   10.20.6.173    ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-api-ag-864f45f9b-t5m4f               1/1     Running     0             60m   10.20.7.16     ip-10-20-5-95.ec2.internal     <none>           <none>
+pz-web-rp-5574fbc8cf-npk7q              1/1     Running     0             69m   10.20.6.174    ip-10-20-5-95.ec2.internal     <none>           <none>
+
+===== HPA (20:46:43) =====
+NAME                   REFERENCE                         TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2         4         2          69m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2         4         2          69m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2         4         2          69m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2         4         2          69m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2         4         2          69m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 14%/70%   2         4         2          69m
+
+===== Consumo (20:46:45) =====
+NAME                           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-10-20-0-179.ec2.internal    386m         20%      1639Mi          23%         
+ip-10-20-11-133.ec2.internal   142m         7%       1368Mi          19%         
+ip-10-20-13-78.ec2.internal    321m         16%      1619Mi          22%         
+ip-10-20-5-64.ec2.internal     18m          0%       610Mi           19%         
+ip-10-20-5-95.ec2.internal     143m         7%       2297Mi          32%         
+NAME                                    CPU(cores)   MEMORY(bytes)   
+pz-postpuja-db-0                        111m         89Mi            
+pz-catalogo-db-1                        107m         90Mi            
+pz-catalogo-db-0                        90m          96Mi            
+pz-postpuja-db-1                        86m          91Mi            
+pz-eventos-mq-0                         85m          138Mi           
+pz-eventos-mq-1                         69m          138Mi           
+pz-eventos-mq-2                         65m          185Mi           
+pz-usuarios-cl-5ccb85c549-dmshc         12m          256Mi           
+pz-billetera-db-2                       7m           53Mi            
+pz-notificaciones-db-0                  6m           9Mi             
+pz-subastas-db-1                        6m           71Mi            
+pz-notificaciones-db-1                  6m           9Mi             
+pz-usuarios-db-1                        6m           88Mi            
+pz-usuarios-db-2                        6m           51Mi            
+pz-billetera-db-1                       6m           70Mi            
+pz-catalogo-db-arbitro-0                5m           74Mi            
+pz-subastas-db-2                        5m           47Mi            
+pz-postpuja-db-arbitro-0                5m           74Mi            
+pz-catalogo-cl-b9f545b-7h4sg            4m           49Mi            
+pz-notificaciones-centinela-0           4m           3Mi             
+pz-catalogo-cl-b9f545b-68h5c            4m           46Mi            
+pz-postpuja-cl-7bc5fdccf4-jr8dh         4m           48Mi            
+pz-postpuja-cl-7bc5fdccf4-kq52g         4m           50Mi            
+pz-usuarios-cl-5ccb85c549-wftx6         3m           339Mi           
+pz-notificaciones-cl-58cc5c65bd-2b8f8   3m           45Mi            
+pz-notificaciones-cl-58cc5c65bd-6kkjc   3m           45Mi            
+pz-balanceador-lb-76b4b99578-sw4ps      2m           6Mi             
+pz-api-ag-864f45f9b-t5m4f               2m           34Mi            
+pz-web-fe-7d968444c-55sbk               2m           47Mi            
+
+===== PostgreSQL (CloudNativePG): primaria y réplica (20:46:48) =====
+NAME              AGE   INSTANCES   READY   STATUS                     PRIMARY
+pz-billetera-db   69m   2           2       Cluster in healthy state   pz-billetera-db-1
+pz-subastas-db    69m   2           2       Cluster in healthy state   pz-subastas-db-1
+pz-usuarios-db    69m   2           2       Cluster in healthy state   pz-usuarios-db-1
+NAME                READY   STATUS    RESTARTS   AGE   IP            NODE                          NOMINATED NODE   READINESS GATES   CLUSTER           INSTANCEROLE
+pz-billetera-db-1   1/1     Running   0          68m   10.20.2.162   ip-10-20-0-179.ec2.internal   <none>           <none>            pz-billetera-db   primary
+pz-billetera-db-2   1/1     Running   0          67m   10.20.3.136   ip-10-20-13-78.ec2.internal   <none>           <none>            pz-billetera-db   replica
+pz-subastas-db-1    1/1     Running   0          68m   10.20.2.161   ip-10-20-0-179.ec2.internal   <none>           <none>            pz-subastas-db    primary
+pz-subastas-db-2    1/1     Running   0          67m   10.20.3.135   ip-10-20-13-78.ec2.internal   <none>           <none>            pz-subastas-db    replica
+pz-usuarios-db-1    1/1     Running   0          68m   10.20.3.133   ip-10-20-13-78.ec2.internal   <none>           <none>            pz-usuarios-db    primary
+pz-usuarios-db-2    1/1     Running   0          67m   10.20.1.166   ip-10-20-0-179.ec2.internal   <none>           <none>            pz-usuarios-db    replica
+
+===== MongoDB catalogo: miembros del replica set (20:46:51) =====
+pz-catalogo-db-0.pz-catalogo-db:27017  PRIMARY
+pz-catalogo-db-1.pz-catalogo-db:27017  SECONDARY
+pz-catalogo-db-arbitro-0.pz-catalogo-db-arbitro:27017  ARBITER
+
+===== MongoDB postpuja: miembros del replica set (20:46:53) =====
+pz-postpuja-db-0.pz-postpuja-db:27017  PRIMARY
+pz-postpuja-db-1.pz-postpuja-db:27017  SECONDARY
+pz-postpuja-db-arbitro-0.pz-postpuja-db-arbitro:27017  ARBITER
+
+===== Redis: principal según Sentinel (20:46:56) =====
+pz-notificaciones-db-0.pz-notificaciones-db
+6379
+name
+pz-notificaciones-db-1.pz-notificaciones-db:6379
+
+===== RabbitMQ: miembros y colas (20:46:58) =====
+Running Nodes
+
+name	type	messages
+billetera_eventos	classic	0
+amq.gen-Uh1IYPVv00yJXPRmjcnLsg	classic	0
+amq.gen-DJS1wfJhzeSmGm9ANuWCVQ	classic	0
+postpuja.eventos	classic	0
+pujaz.notificaciones	classic	0
+
+===== Balanceador: réplicas que ve por módulo (20:47:03) =====
+-- pod/pz-balanceador-lb-76b4b99578-4dxvf
+{
+  "listaCargada": true,
+  "modulos": {
+    "billetera": {
+      "replicas": [
+        {
+          "id": "pz-billetera-cl-67557968d7-6tzw5",
+          "url": "http://10.20.9.117:8082",
+          "apartada": false,
+          "peticiones": 1,
+          "fallos": 0
+        },
+        {
+          "id": "pz-billetera-cl-67557968d7-kbl7p",
+          "url": "http://10.20.6.175:8082",
+          "apartada": false,
+          "peticiones": 2,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Iniciar recarga con tarjeta": {
+          "peticiones": 2,
+          "fallos": 0
+        },
+        "Ver saldo e historial": {
+          "peticiones": 3,
+          "fallos": 0
+        }
+      }
+    },
+    "catalogo": {
+      "replicas": [
+        {
+          "id": "pz-catalogo-cl-b9f545b-68h5c",
+          "url": "http://10.20.15.9:8000",
+          "apartada": false,
+          "peticiones": 5605,
+          "fallos": 0
+        },
+        {
+          "id": "pz-catalogo-cl-b9f545b-7h4sg",
+          "url": "http://10.20.6.167:8000",
+          "apartada": false,
+          "peticiones": 11861,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Listar, buscar y ver la ficha de una pieza": {
+          "peticiones": 40698,
+          "fallos": 0
+        }
+      }
+    },
+    "notificaciones": {
+      "replicas": [
+        {
+          "id": "pz-notificaciones-cl-58cc5c65bd-2b8f8",
+          "url": "http://10.20.9.122:8000",
+          "apartada": false,
+          "peticiones": 1,
+          "fallos": 0
+        },
+        {
+          "id": "pz-notificaciones-cl-58cc5c65bd-6kkjc",
+          "url": "http://10.20.9.112:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Ver mis notificaciones": {
+          "peticiones": 1,
+          "fallos": 0
+        }
+      }
+    },
+    "postpuja": {
+      "replicas": [
+        {
+          "id": "pz-postpuja-cl-7bc5fdccf4-jr8dh",
+          "url": "http://10.20.9.123:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        },
+        {
+          "id": "pz-postpuja-cl-7bc5fdccf4-kq52g",
+          "url": "http://10.20.6.169:8000",
+          "apartada": false,
+          "peticiones": 1,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Ver mis entregas": {
+          "peticiones": 2,
+          "fallos": 0
+        }
+      }
+    },
+    "subastas": {
+      "replicas": [
+        {
+          "id": "pz-subastas-cl-78d645ccc9-smwhc",
+          "url": "http://10.20.15.6:8081",
+          "apartada": false,
+          "peticiones": 8,
+          "fallos": 0
+        },
+        {
+          "id": "pz-subastas-cl-78d645ccc9-tvk2v",
+          "url": "http://10.20.6.171:8081",
+          "apartada": false,
+          "peticiones": 16,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Cerrar subastas vencidas": {
+          "peticiones": 14,
+          "fallos": 0
+        },
+        "Consultar subastas": {
+          "peticiones": 18,
+          "fallos": 0
+        }
+      }
+    },
+    "usuarios": {
+      "replicas": [
+        {
+          "id": "pz-usuarios-cl-5ccb85c549-dmshc",
+          "url": "http://10.20.15.0:8080",
+          "apartada": false,
+          "peticiones": 6,
+          "fallos": 0
+        },
+        {
+          "id": "pz-usuarios-cl-5ccb85c549-wftx6",
+          "url": "http://10.20.9.113:8080",
+          "apartada": false,
+          "peticiones": 12,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Iniciar sesión": {
+          "peticiones": 4,
+          "fallos": 0
+        },
+        "Registrarse": {
+          "peticiones": 1,
+          "fallos": 0
+        },
+        "Ver perfil": {
+          "peticiones": 20,
+          "fallos": 0
+        }
+      }
+    }
+  }
+}
+
+-- pod/pz-balanceador-lb-76b4b99578-sw4ps
+{
+  "listaCargada": true,
+  "modulos": {
+    "billetera": {
+      "replicas": [
+        {
+          "id": "pz-billetera-cl-67557968d7-6tzw5",
+          "url": "http://10.20.9.117:8082",
+          "apartada": false,
+          "peticiones": 3,
+          "fallos": 0
+        },
+        {
+          "id": "pz-billetera-cl-67557968d7-kbl7p",
+          "url": "http://10.20.6.175:8082",
+          "apartada": false,
+          "peticiones": 2,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Confirmar recarga con tarjeta": {
+          "peticiones": 1,
+          "fallos": 0
+        },
+        "Iniciar recarga con tarjeta": {
+          "peticiones": 1,
+          "fallos": 0
+        },
+        "Recargar con código promocional": {
+          "peticiones": 1,
+          "fallos": 0
+        },
+        "Ver saldo e historial": {
+          "peticiones": 2,
+          "fallos": 0
+        }
+      }
+    },
+    "catalogo": {
+      "replicas": [
+        {
+          "id": "pz-catalogo-cl-b9f545b-68h5c",
+          "url": "http://10.20.15.9:8000",
+          "apartada": false,
+          "peticiones": 6001,
+          "fallos": 0
+        },
+        {
+          "id": "pz-catalogo-cl-b9f545b-7h4sg",
+          "url": "http://10.20.6.167:8000",
+          "apartada": false,
+          "peticiones": 9136,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Listar, buscar y ver la ficha de una pieza": {
+          "peticiones": 30272,
+          "fallos": 0
+        }
+      }
+    },
+    "notificaciones": {
+      "replicas": [
+        {
+          "id": "pz-notificaciones-cl-58cc5c65bd-2b8f8",
+          "url": "http://10.20.9.122:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        },
+        {
+          "id": "pz-notificaciones-cl-58cc5c65bd-6kkjc",
+          "url": "http://10.20.9.112:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        }
+      ],
+      "funciones": {}
+    },
+    "postpuja": {
+      "replicas": [
+        {
+          "id": "pz-postpuja-cl-7bc5fdccf4-jr8dh",
+          "url": "http://10.20.9.123:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        },
+        {
+          "id": "pz-postpuja-cl-7bc5fdccf4-kq52g",
+          "url": "http://10.20.6.169:8000",
+          "apartada": false,
+          "peticiones": 0,
+          "fallos": 0
+        }
+      ],
+      "funciones": {}
+    },
+    "subastas": {
+      "replicas": [
+        {
+          "id": "pz-subastas-cl-78d645ccc9-smwhc",
+          "url": "http://10.20.15.6:8081",
+          "apartada": false,
+          "peticiones": 11,
+          "fallos": 0
+        },
+        {
+          "id": "pz-subastas-cl-78d645ccc9-tvk2v",
+          "url": "http://10.20.6.171:8081",
+          "apartada": false,
+          "peticiones": 11,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Cerrar subastas vencidas": {
+          "peticiones": 20,
+          "fallos": 0
+        },
+        "Consultar subastas": {
+          "peticiones": 2,
+          "fallos": 0
+        }
+      }
+    },
+    "usuarios": {
+      "replicas": [
+        {
+          "id": "pz-usuarios-cl-5ccb85c549-dmshc",
+          "url": "http://10.20.15.0:8080",
+          "apartada": false,
+          "peticiones": 3,
+          "fallos": 0
+        },
+        {
+          "id": "pz-usuarios-cl-5ccb85c549-wftx6",
+          "url": "http://10.20.9.113:8080",
+          "apartada": false,
+          "peticiones": 2,
+          "fallos": 0
+        }
+      ],
+      "funciones": {
+        "Ver perfil": {
+          "peticiones": 5,
+          "fallos": 0
+        }
+      }
+    }
+  }
+}
+

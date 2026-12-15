@@ -1,0 +1,206 @@
+# Segmentación de red del P3 (perímetro → borde → lógica → datos), llevada a Kubernetes.
+# En Compose la daban las redes `internal`; aquí, NetworkPolicies de entrada:
+#   1. Ninguna conexión entra a un Pod de `pujaz`...
+#   2. ...salvo por los caminos de este archivo (la tabla "Caminos permitidos" de la vista,
+#      más los del P4: balanceador, registro y copias de las bases).
+# Solo se filtra la entrada: así toda conexión no listada se corta en el destino, y siguen
+# libres el DNS y la salida de la billetera a la pasarela de pagos.
+# Kubernetes siempre deja pasar el tráfico desde el propio nodo (sondas del kubelet).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: nada-entra}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# ---------- Perímetro ----------
+# El WAF es la única entrada desde Internet (el balanceador de la nube conserva la IP del cliente).
+# También entra el Job de la prueba de rendimiento (k6), que vive dentro del clúster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-al-waf}
+spec:
+  podSelector: {matchLabels: {app: pz-waf-fw}}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}, {port: 8081}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-los-proxies}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [pz-web-rp, pz-movil-rp]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-waf-fw}}}]
+      ports: [{port: 80}]
+---
+# ---------- Borde ----------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-al-front-web}
+spec:
+  podSelector: {matchLabels: {app: pz-web-fe}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-web-rp}}}]
+      ports: [{port: 3000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-al-gateway}
+spec:
+  podSelector: {matchLabels: {app: pz-api-ag}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [pz-web-rp, pz-movil-rp, pz-web-fe]}]
+      ports: [{port: 4000}]
+---
+# ---------- Lógica ----------
+# Al balanceador solo llegan el gateway y el cierre; a los microservicios, solo el balanceador.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-al-balanceador}
+spec:
+  podSelector: {matchLabels: {app: pz-balanceador-lb}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [pz-api-ag, pz-cierre-cl]}]
+      ports: [{port: 8090}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-los-microservicios}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [pz-usuarios-cl, pz-subastas-cl, pz-billetera-cl, pz-catalogo-cl, pz-postpuja-cl, pz-notificaciones-cl]
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-balanceador-lb}}}]
+      ports: [{port: 8080}, {port: 8081}, {port: 8082}, {port: 8000}]
+---
+# Al registro llegan los latidos (van en el Pod de cada microservicio) y las consultas del balanceador.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-al-registro}
+spec:
+  podSelector: {matchLabels: {app: pz-registro-sd}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [pz-balanceador-lb, pz-usuarios-cl, pz-subastas-cl, pz-billetera-cl, pz-catalogo-cl, pz-postpuja-cl, pz-notificaciones-cl]
+      ports: [{port: 8500}]
+---
+# ---------- Eventos ----------
+# Publican o consumen: el gateway y los servicios, menos el catálogo. Los miembros del clúster
+# de RabbitMQ se hablan entre sí por todos sus puertos.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-eventos}
+spec:
+  podSelector: {matchLabels: {app: pz-eventos-mq}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [pz-api-ag, pz-usuarios-cl, pz-subastas-cl, pz-billetera-cl, pz-postpuja-cl, pz-notificaciones-cl]
+      ports: [{port: 5672}]
+    - from: [{podSelector: {matchLabels: {app: pz-eventos-mq}}}]
+---
+# ---------- Datos: cada base solo la alcanza su microservicio (database per service) ----------
+# PostgreSQL: su servicio, sus propias instancias (réplica) y el operador CloudNativePG.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-usuarios-db}
+spec:
+  podSelector: {matchLabels: {cnpg.io/cluster: pz-usuarios-db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-usuarios-cl}}}]
+      ports: [{port: 5432}]
+    - from:
+        - podSelector: {matchLabels: {cnpg.io/cluster: pz-usuarios-db}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: cnpg-system}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-subastas-db}
+spec:
+  podSelector: {matchLabels: {cnpg.io/cluster: pz-subastas-db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-subastas-cl}}}]
+      ports: [{port: 5432}]
+    - from:
+        - podSelector: {matchLabels: {cnpg.io/cluster: pz-subastas-db}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: cnpg-system}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-billetera-db}
+spec:
+  podSelector: {matchLabels: {cnpg.io/cluster: pz-billetera-db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: pz-billetera-cl}}}]
+      ports: [{port: 5432}]
+    - from:
+        - podSelector: {matchLabels: {cnpg.io/cluster: pz-billetera-db}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: cnpg-system}}
+---
+# MongoDB: su servicio, los miembros del replica set con su árbitro y el Job que lo inicia.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-catalogo-db}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [pz-catalogo-db, pz-catalogo-db-arbitro]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [pz-catalogo-cl, pz-catalogo-db, pz-catalogo-db-arbitro]}]
+        - podSelector: {matchLabels: {batch.kubernetes.io/job-name: pz-catalogo-db-iniciar}}
+      ports: [{port: 27017}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-postpuja-db}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [pz-postpuja-db, pz-postpuja-db-arbitro]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [pz-postpuja-cl, pz-postpuja-db, pz-postpuja-db-arbitro]}]
+        - podSelector: {matchLabels: {batch.kubernetes.io/job-name: pz-postpuja-db-iniciar}}
+      ports: [{port: 27017}]
+---
+# Redis: su servicio y los Pods de la misma base (principal, copia y Sentinels).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entra-a-notificaciones-db}
+spec:
+  podSelector: {matchLabels: {centinela: notificaciones}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: pz-notificaciones-cl}}
+        - podSelector: {matchLabels: {centinela: notificaciones}}
+      ports: [{port: 6379}, {port: 26379}]

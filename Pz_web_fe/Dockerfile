@@ -24,7 +24,7 @@ ENV NODE_ENV=production \
 RUN addgroup -S nextjs && adduser -S nextjs -G nextjs
 COPY --from=build --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nextjs /app/.next/static ./.next/static
-# Logo, emblema y fotos de las piezas de ejemplo (public/)
+# Logo y emblema (public/). Las fotos de los lotes las sirve el catálogo por el gateway.
 COPY --from=build --chown=nextjs:nextjs /app/public ./public
 USER nextjs
 
