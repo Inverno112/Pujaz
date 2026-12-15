@@ -1,0 +1,579 @@
+
+===== HPA (19:56:01) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     18m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     18m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     18m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     18m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     18m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     18m
+ip-10-20-0-179.ec2.internal    378m   19%   1605Mi   22%   
+ip-10-20-10-44.ec2.internal    27m    1%    382Mi    12%   
+ip-10-20-13-218.ec2.internal   161m   8%    1858Mi   26%   
+ip-10-20-13-78.ec2.internal    341m   17%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     90m    4%    1672Mi   23%   
+
+===== HPA (19:56:18) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     18m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 8%/70%   2     4     2     18m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     18m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     18m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     18m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     18m
+ip-10-20-0-179.ec2.internal    446m   23%   1604Mi   22%   
+ip-10-20-10-44.ec2.internal    111m   5%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   179m   9%    1827Mi   25%   
+ip-10-20-13-78.ec2.internal    397m   20%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     108m   5%    1672Mi   23%   
+
+===== HPA (19:56:36) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     18m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 8%/70%   2     4     2     18m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     18m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     18m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     18m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     18m
+ip-10-20-0-179.ec2.internal    366m   18%   1607Mi   22%   
+ip-10-20-10-44.ec2.internal    28m    1%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   170m   8%    1831Mi   25%   
+ip-10-20-13-78.ec2.internal    333m   17%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     101m   5%    1644Mi   23%   
+
+===== HPA (19:56:53) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     19m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 8%/70%   2     4     2     19m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     19m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     19m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     19m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     19m
+ip-10-20-0-179.ec2.internal    393m   20%   1606Mi   22%   
+ip-10-20-10-44.ec2.internal    29m    1%    412Mi    13%   
+ip-10-20-13-218.ec2.internal   175m   9%    1836Mi   25%   
+ip-10-20-13-78.ec2.internal    334m   17%   1423Mi   20%   
+ip-10-20-5-95.ec2.internal     421m   21%   2032Mi   28%   
+
+===== HPA (19:57:11) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     19m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 7%/70%   2     4     2     19m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     19m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     19m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     19m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     19m
+ip-10-20-0-179.ec2.internal    389m    20%   1604Mi   22%   
+ip-10-20-10-44.ec2.internal    26m     1%    412Mi    13%   
+ip-10-20-13-218.ec2.internal   176m    9%    1830Mi   25%   
+ip-10-20-13-78.ec2.internal    327m    16%   1417Mi   19%   
+ip-10-20-5-95.ec2.internal     1105m   57%   1948Mi   27%   
+
+===== HPA (19:57:28) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     19m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     19m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     19m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     19m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     19m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     19m
+ip-10-20-0-179.ec2.internal    393m   20%   1605Mi   22%   
+ip-10-20-10-44.ec2.internal    28m    1%    413Mi    13%   
+ip-10-20-13-218.ec2.internal   195m   10%   1840Mi   25%   
+ip-10-20-13-78.ec2.internal    338m   17%   1420Mi   19%   
+ip-10-20-5-95.ec2.internal     127m   6%    1810Mi   25%   
+
+===== HPA (19:57:45) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     20m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 7%/70%   2     4     2     20m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     20m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     20m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     20m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     20m
+ip-10-20-0-179.ec2.internal    398m   20%   1604Mi   22%   
+ip-10-20-10-44.ec2.internal    36m    1%    435Mi    13%   
+ip-10-20-13-218.ec2.internal   238m   12%   1848Mi   26%   
+ip-10-20-13-78.ec2.internal    339m   17%   1418Mi   19%   
+ip-10-20-5-95.ec2.internal     90m    4%    1812Mi   25%   
+
+===== HPA (19:58:03) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     20m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 93%/70%   2     4     2     20m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     20m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     20m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     20m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%    2     4     2     20m
+ip-10-20-0-179.ec2.internal    383m   19%   1610Mi   22%   
+ip-10-20-10-44.ec2.internal    44m    2%    439Mi    13%   
+ip-10-20-13-218.ec2.internal   312m   16%   1862Mi   26%   
+ip-10-20-13-78.ec2.internal    322m   16%   1421Mi   19%   
+ip-10-20-5-95.ec2.internal     286m   14%   1844Mi   25%   
+
+===== HPA (19:58:20) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     20m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 93%/70%   2     4     3     20m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     20m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     20m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     20m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%    2     4     2     20m
+ip-10-20-0-179.ec2.internal    396m   20%   1607Mi   22%   
+ip-10-20-10-44.ec2.internal    43m    2%    441Mi    14%   
+ip-10-20-13-218.ec2.internal   266m   13%   1867Mi   26%   
+ip-10-20-13-78.ec2.internal    327m   16%   1420Mi   19%   
+ip-10-20-5-95.ec2.internal     254m   13%   1850Mi   26%   
+
+===== HPA (19:58:37) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     20m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 32%/70%   2     4     3     20m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     20m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     20m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     20m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%    2     4     2     20m
+ip-10-20-0-179.ec2.internal    389m   20%   1612Mi   22%   
+ip-10-20-10-44.ec2.internal    31m    1%    442Mi    14%   
+ip-10-20-13-218.ec2.internal   171m   8%    1872Mi   26%   
+ip-10-20-13-78.ec2.internal    338m   17%   1421Mi   19%   
+ip-10-20-5-95.ec2.internal     140m   7%    1869Mi   26%   
+
+===== HPA (19:58:55) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     21m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     3     21m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     21m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     21m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     21m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     21m
+ip-10-20-0-179.ec2.internal    384m   19%   1635Mi   23%   
+ip-10-20-10-44.ec2.internal    24m    1%    442Mi    14%   
+ip-10-20-13-218.ec2.internal   168m   8%    1871Mi   26%   
+ip-10-20-13-78.ec2.internal    326m   16%   1424Mi   20%   
+ip-10-20-5-95.ec2.internal     99m    5%    1870Mi   26%   
+
+===== HPA (19:59:12) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     21m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     3     21m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     21m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     21m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     21m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     21m
+ip-10-20-0-179.ec2.internal    390m   20%   1627Mi   22%   
+ip-10-20-10-44.ec2.internal    45m    2%    476Mi    15%   
+ip-10-20-13-218.ec2.internal   269m   13%   1870Mi   26%   
+ip-10-20-13-78.ec2.internal    331m   17%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     96m    4%    1869Mi   26%   
+
+===== HPA (19:59:29) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     21m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 23%/70%   2     4     3     21m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     21m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     21m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     21m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%    2     4     2     21m
+ip-10-20-0-179.ec2.internal    412m   21%   1631Mi   22%   
+ip-10-20-10-44.ec2.internal    69m    3%    482Mi    15%   
+ip-10-20-13-218.ec2.internal   425m   22%   1883Mi   26%   
+ip-10-20-13-78.ec2.internal    348m   18%   1424Mi   20%   
+ip-10-20-5-95.ec2.internal     440m   22%   1908Mi   26%   
+
+===== HPA (19:59:47) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     22m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 123%/70%   2     4     3     22m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     22m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     22m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     22m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%     2     4     2     22m
+ip-10-20-0-179.ec2.internal    411m   21%   1644Mi   23%   
+ip-10-20-10-44.ec2.internal    65m    3%    482Mi    15%   
+ip-10-20-13-218.ec2.internal   358m   18%   1933Mi   27%   
+ip-10-20-13-78.ec2.internal    324m   16%   1419Mi   19%   
+ip-10-20-5-95.ec2.internal     408m   21%   1908Mi   26%   
+
+===== HPA (20:00:04) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     22m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 13%/70%   2     4     4     22m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     22m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     22m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     22m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 12%/70%   2     4     2     22m
+ip-10-20-0-179.ec2.internal    385m   19%   1652Mi   23%   
+ip-10-20-10-44.ec2.internal    28m    1%    440Mi    14%   
+ip-10-20-13-218.ec2.internal   189m   9%    1902Mi   26%   
+ip-10-20-13-78.ec2.internal    329m   17%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     101m   5%    1872Mi   26%   
+
+===== HPA (20:00:21) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     22m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     22m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     22m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     22m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     22m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 13%/70%   2     4     2     22m
+ip-10-20-0-179.ec2.internal    389m   20%   1653Mi   23%   
+ip-10-20-10-44.ec2.internal    35m    1%    428Mi    13%   
+ip-10-20-13-218.ec2.internal   162m   8%    1898Mi   26%   
+ip-10-20-13-78.ec2.internal    330m   17%   1420Mi   19%   
+ip-10-20-5-95.ec2.internal     113m   5%    1872Mi   26%   
+
+===== HPA (20:00:38) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 7%/70%   2     4     4     22m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     22m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     22m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     22m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     22m
+ip-10-20-0-179.ec2.internal    404m   20%   1652Mi   23%   
+ip-10-20-10-44.ec2.internal    32m    1%    460Mi    14%   
+ip-10-20-13-218.ec2.internal   175m   9%    1906Mi   26%   
+ip-10-20-13-78.ec2.internal    337m   17%   1422Mi   20%   
+ip-10-20-5-95.ec2.internal     93m    4%    1874Mi   26%   
+
+===== HPA (20:00:56) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 19%/70%   2     4     4     23m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     23m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     23m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%    2     4     2     23m
+ip-10-20-0-179.ec2.internal    426m    22%   1657Mi   23%   
+ip-10-20-10-44.ec2.internal    100m    5%    497Mi    15%   
+ip-10-20-13-218.ec2.internal   686m    35%   1946Mi   27%   
+ip-10-20-13-78.ec2.internal    1188m   61%   1845Mi   25%   
+ip-10-20-5-95.ec2.internal     658m    34%   1917Mi   26%   
+
+===== HPA (20:01:13) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 164%/70%   2     4     4     23m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     23m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%     2     4     2     23m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%     2     4     2     23m
+ip-10-20-0-179.ec2.internal    426m   22%   1660Mi   23%   
+ip-10-20-10-44.ec2.internal    108m   5%    506Mi    16%   
+ip-10-20-13-218.ec2.internal   714m   36%   1950Mi   27%   
+ip-10-20-13-78.ec2.internal    895m   46%   1584Mi   22%   
+ip-10-20-5-95.ec2.internal     618m   32%   1914Mi   26%   
+
+===== HPA (20:01:30) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     23m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 186%/70%   2     4     4     23m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     23m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     23m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     23m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%     2     4     2     23m
+ip-10-20-0-179.ec2.internal    376m   19%   1613Mi   22%   
+ip-10-20-10-44.ec2.internal    27m    1%    430Mi    13%   
+ip-10-20-13-218.ec2.internal   282m   14%   1952Mi   27%   
+ip-10-20-13-78.ec2.internal    330m   17%   1587Mi   22%   
+ip-10-20-5-95.ec2.internal     135m   6%    1888Mi   26%   
+
+===== HPA (20:01:48) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     24m
+ip-10-20-0-179.ec2.internal    396m   20%   1611Mi   22%   
+ip-10-20-10-44.ec2.internal    32m    1%    430Mi    13%   
+ip-10-20-13-218.ec2.internal   194m   10%   1926Mi   27%   
+ip-10-20-13-78.ec2.internal    332m   17%   1586Mi   22%   
+ip-10-20-5-95.ec2.internal     94m    4%    1887Mi   26%   
+
+===== HPA (20:02:05) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     24m
+ip-10-20-0-179.ec2.internal    373m   19%   1615Mi   22%   
+ip-10-20-10-44.ec2.internal    19m    0%    429Mi    13%   
+ip-10-20-13-218.ec2.internal   174m   9%    1925Mi   27%   
+ip-10-20-13-78.ec2.internal    326m   16%   1588Mi   22%   
+ip-10-20-5-95.ec2.internal     102m   5%    1887Mi   26%   
+
+===== HPA (20:02:23) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     24m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 26%/70%   2     4     4     24m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     24m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     24m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     24m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%    2     4     2     24m
+ip-10-20-0-179.ec2.internal    397m   20%   1612Mi   22%   
+ip-10-20-10-44.ec2.internal    26m    1%    430Mi    13%   
+ip-10-20-13-218.ec2.internal   454m   23%   2097Mi   29%   
+ip-10-20-13-78.ec2.internal    337m   17%   1587Mi   22%   
+ip-10-20-5-95.ec2.internal     100m   5%    1888Mi   26%   
+
+===== HPA (20:02:40) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     25m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 236%/70%   2     4     4     25m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     25m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%     2     4     2     25m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     25m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%     2     4     2     25m
+ip-10-20-0-179.ec2.internal    481m    24%   1614Mi   22%   
+ip-10-20-10-44.ec2.internal    174m    9%    611Mi    19%   
+ip-10-20-13-218.ec2.internal   1349m   69%   2199Mi   30%   
+ip-10-20-13-78.ec2.internal    339m    17%   1587Mi   22%   
+ip-10-20-5-95.ec2.internal     1186m   61%   2008Mi   28%   
+
+===== HPA (20:02:57) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%     2     4     2     25m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 413%/70%   2     4     4     25m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%     2     4     2     25m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%     2     4     2     25m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%     2     4     2     25m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%     2     4     2     25m
+ip-10-20-0-179.ec2.internal    379m   19%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    34m    1%    429Mi    13%   
+ip-10-20-13-218.ec2.internal   466m   24%   2186Mi   30%   
+ip-10-20-13-78.ec2.internal    334m   17%   1588Mi   22%   
+ip-10-20-5-95.ec2.internal     198m   10%   1893Mi   26%   
+
+===== HPA (20:03:15) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:03:42) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:03:58) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:04:15) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:04:31) =====
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+Unable to connect to the server: dial tcp: lookup B30DC1ED4888ED6D930562A423CCAE14.gr7.us-east-1.eks.amazonaws.com: no such host
+
+===== HPA (20:04:47) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     27m
+ip-10-20-0-179.ec2.internal    401m   20%   1616Mi   22%   
+ip-10-20-10-44.ec2.internal    24m    1%    424Mi    13%   
+ip-10-20-13-218.ec2.internal   171m   8%    2079Mi   29%   
+ip-10-20-13-78.ec2.internal    337m   17%   1589Mi   22%   
+ip-10-20-5-95.ec2.internal     89m    4%    1882Mi   26%   
+
+===== HPA (20:05:05) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     27m
+ip-10-20-0-179.ec2.internal    394m   20%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    20m    1%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   174m   9%    2076Mi   29%   
+ip-10-20-13-78.ec2.internal    329m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     90m    4%    1884Mi   26%   
+
+===== HPA (20:05:22) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     27m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     27m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     27m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     27m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     27m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     27m
+ip-10-20-0-179.ec2.internal    384m   19%   1614Mi   22%   
+ip-10-20-10-44.ec2.internal    26m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   183m   9%    2077Mi   29%   
+ip-10-20-13-78.ec2.internal    329m   17%   1588Mi   22%   
+ip-10-20-5-95.ec2.internal     102m   5%    1881Mi   26%   
+
+===== HPA (20:05:40) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 11%/70%   2     4     2     28m
+ip-10-20-0-179.ec2.internal    394m   20%   1614Mi   22%   
+ip-10-20-10-44.ec2.internal    24m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   156m   8%    2078Mi   29%   
+ip-10-20-13-78.ec2.internal    336m   17%   1589Mi   22%   
+ip-10-20-5-95.ec2.internal     97m    5%    1884Mi   26%   
+
+===== HPA (20:05:58) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     28m
+ip-10-20-0-179.ec2.internal    402m   20%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    20m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   177m   9%    2081Mi   29%   
+ip-10-20-13-78.ec2.internal    346m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     101m   5%    1883Mi   26%   
+
+===== HPA (20:06:15) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     28m
+ip-10-20-0-179.ec2.internal    391m   20%   1616Mi   22%   
+ip-10-20-10-44.ec2.internal    22m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   165m   8%    2082Mi   29%   
+ip-10-20-13-78.ec2.internal    332m   17%   1590Mi   22%   
+ip-10-20-5-95.ec2.internal     94m    4%    1883Mi   26%   
+
+===== HPA (20:06:33) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     28m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     28m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     28m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%   2     4     2     28m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     28m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 5%/70%   2     4     2     28m
+ip-10-20-0-179.ec2.internal    376m   19%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    26m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   188m   9%    2084Mi   29%   
+ip-10-20-13-78.ec2.internal    336m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     111m   5%    1892Mi   26%   
+
+===== HPA (20:06:51) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%    2     4     2     29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 10%/70%   2     4     2     29m
+ip-10-20-0-179.ec2.internal    387m   20%   1619Mi   22%   
+ip-10-20-10-44.ec2.internal    21m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   175m   9%    2086Mi   29%   
+ip-10-20-13-78.ec2.internal    329m   17%   1590Mi   22%   
+ip-10-20-5-95.ec2.internal     111m   5%    1892Mi   26%   
+
+===== HPA (20:07:08) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 7%/70%   2     4     2     29m
+ip-10-20-0-179.ec2.internal    386m   20%   1618Mi   22%   
+ip-10-20-10-44.ec2.internal    18m    0%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   197m   10%   2088Mi   29%   
+ip-10-20-13-78.ec2.internal    342m   17%   1589Mi   22%   
+ip-10-20-5-95.ec2.internal     98m    5%    1891Mi   26%   
+
+===== HPA (20:07:26) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     29m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     4     29m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%    2     4     2     29m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     29m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     29m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 17%/70%   2     4     2     29m
+ip-10-20-0-179.ec2.internal    380m   19%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    23m    1%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   159m   8%    2086Mi   29%   
+ip-10-20-13-78.ec2.internal    349m   18%   1592Mi   22%   
+ip-10-20-5-95.ec2.internal     98m    5%    1891Mi   26%   
+
+===== HPA (20:07:43) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 6%/70%   2     4     2     30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 8%/70%   2     4     2     30m
+ip-10-20-0-179.ec2.internal    389m   20%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    26m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   179m   9%    2087Mi   29%   
+ip-10-20-13-78.ec2.internal    326m   16%   1587Mi   22%   
+ip-10-20-5-95.ec2.internal     88m    4%    1890Mi   26%   
+
+===== HPA (20:08:00) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     4     30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%   2     4     2     30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%   2     4     2     30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     30m
+ip-10-20-0-179.ec2.internal    379m   19%   1619Mi   22%   
+ip-10-20-10-44.ec2.internal    21m    1%    422Mi    13%   
+ip-10-20-13-218.ec2.internal   183m   9%    2087Mi   29%   
+ip-10-20-13-78.ec2.internal    333m   17%   1590Mi   22%   
+ip-10-20-5-95.ec2.internal     98m    5%    1904Mi   26%   
+
+===== HPA (20:08:18) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     3     30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 17%/70%   2     4     2     30m
+ip-10-20-0-179.ec2.internal    399m   20%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    25m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   164m   8%    2087Mi   29%   
+ip-10-20-13-78.ec2.internal    333m   17%   1588Mi   22%   
+ip-10-20-5-95.ec2.internal     93m    4%    1891Mi   26%   
+
+===== HPA (20:08:35) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     30m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     2     30m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     30m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%    2     4     2     30m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     30m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 38%/70%   2     4     2     30m
+ip-10-20-0-179.ec2.internal    390m   20%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    20m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   216m   11%   2055Mi   28%   
+ip-10-20-13-78.ec2.internal    329m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     114m   5%    1842Mi   25%   
+
+===== HPA (20:08:53) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     2     31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 36%/70%   2     4     2     31m
+ip-10-20-0-179.ec2.internal    391m   20%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    19m    0%    424Mi    13%   
+ip-10-20-13-218.ec2.internal   166m   8%    2057Mi   28%   
+ip-10-20-13-78.ec2.internal    313m   16%   1589Mi   22%   
+ip-10-20-5-95.ec2.internal     140m   7%    1848Mi   26%   
+
+===== HPA (20:09:10) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     2     31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%    2     4     2     31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 8%/70%    2     4     2     31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 37%/70%   2     4     2     31m
+ip-10-20-0-179.ec2.internal    375m   19%   1617Mi   22%   
+ip-10-20-10-44.ec2.internal    23m    1%    423Mi    13%   
+ip-10-20-13-218.ec2.internal   182m   9%    2053Mi   28%   
+ip-10-20-13-78.ec2.internal    326m   16%   1588Mi   22%   
+ip-10-20-5-95.ec2.internal     106m   5%    1838Mi   25%   
+
+===== HPA (20:09:28) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%    2     4     2     31m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%    2     4     2     31m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 5%/70%    2     4     2     31m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 7%/70%    2     4     2     31m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%    2     4     2     31m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 31%/70%   2     4     2     31m
+ip-10-20-0-179.ec2.internal    379m   19%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    48m    2%    445Mi    14%   
+ip-10-20-13-218.ec2.internal   171m   8%    2054Mi   28%   
+ip-10-20-13-78.ec2.internal    330m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     94m    4%    1839Mi   25%   
+
+===== HPA (20:09:46) =====
+pz-billetera-cl        Deployment/pz-billetera-cl        cpu: 2%/70%   2     4     2     32m
+pz-catalogo-cl         Deployment/pz-catalogo-cl         cpu: 6%/70%   2     4     2     32m
+pz-notificaciones-cl   Deployment/pz-notificaciones-cl   cpu: 4%/70%   2     4     2     32m
+pz-postpuja-cl         Deployment/pz-postpuja-cl         cpu: 6%/70%   2     4     2     32m
+pz-subastas-cl         Deployment/pz-subastas-cl         cpu: 2%/70%   2     4     2     32m
+pz-usuarios-cl         Deployment/pz-usuarios-cl         cpu: 6%/70%   2     4     2     32m
+ip-10-20-0-179.ec2.internal    379m   19%   1620Mi   22%   
+ip-10-20-10-44.ec2.internal    24m    1%    444Mi    14%   
+ip-10-20-13-218.ec2.internal   157m   8%    2058Mi   28%   
+ip-10-20-13-78.ec2.internal    333m   17%   1591Mi   22%   
+ip-10-20-5-95.ec2.internal     103m   5%    1839Mi   25%   

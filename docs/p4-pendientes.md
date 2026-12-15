@@ -1,20 +1,21 @@
 # Prototipo 4: estado y pendientes
 
-Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026), qué falta y cómo se resuelve. Lo construido está en `developcito` y en la rama `feat/despliegue-aws` (despliegue en AWS).
+Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, después de las primeras pruebas en EKS), qué falta y cómo se resuelve. Lo construido está en `developcito` y en la rama `feat/despliegue-aws` (despliegue en AWS).
 
 ## 1. Resumen
 
 | Requisito del enunciado | Estado | Qué falta |
 |---|---|---|
-| Load Balancer | Hecho; falta medir | Probado ante caídas en local. Falta la prueba de rendimiento con k6 en EKS (3.1). |
-| Segundo patrón de rendimiento (HPA) | Hecho; falta probar | HPA en los 6 servicios de lógica (mínimo 2, máximo 4, CPU al 70 %). Falta verlo subir y bajar con la carga de k6 (3.1). |
-| Replicación (Hot spare) | Hecho; falta probar | Aplicación activa-activa y copia en caliente de cada base en `data-2`. Falta tumbar `data-1` en EKS (3.1). |
+| Load Balancer | Hecho y medido | Rodilla en 1718 usuarios en EKS (2.8). Repetir con la carga repartida en los dos nodos de aplicación (3.2.3). |
+| Segundo patrón de rendimiento (HPA) | Hecho y probado | Subió de 2 a 4 copias con la carga y volvió a 2 sin ella (2.8). |
+| Replicación (Hot spare) | Hecho; falta probar | Tumbar `data-1` en EKS: escenarios en 3.1. |
 | Service Discovery | Hecho | — |
-| Cluster | Hecho | Local en kind y en AWS con EKS (4 nodos). Falta correr las pruebas allá (3.1). |
+| Cluster | Hecho | Local en kind y en AWS con EKS (4 nodos). Caída de `app-1` probada: 0 fallos (2.8). |
 | Health Endpoint Monitoring | Hecho | — |
-| Escenario de interoperabilidad | Hecho; falta probar y redactar | Recarga de la billetera con Rapyd (sandbox). Falta la prueba de punta a punta en EKS (3.1) y la redacción del escenario (3.3). |
-| Mantener la seguridad del P3 | Hecho | La segmentación por zonas del P3 pasa a NetworkPolicies (`infra/k8s/base/redes.yaml`), aplicadas en EKS. |
-| Documento con las 4 vistas | A medias | Elegir la opción A o B de C&C y despliegue y ajustarla a lo construido (3.2). |
+| Escenario de interoperabilidad | Hecho; falta probar y redactar | Recarga con Rapyd de punta a punta en EKS (3.1) y la redacción del escenario (3.4). |
+| Mantener la seguridad del P3 | Hecho, con detalles | NetworkPolicies aplicadas en EKS. Quedan dos caminos por corregir: las fotos de la app pasan por el front web y la exención del WAF para k6 es permanente (3.2). |
+| Documento con las 4 vistas | A medias | Elegir la opción A o B y ajustarla a lo construido; guía para la vista de despliegue en `orientacion-vista-despliegue-aws.pdf` (3.3). |
+| Documento de entrega | Falta | Redactarlo con las vistas, los escenarios y los resultados de este documento (3.5). |
 
 ## 2. Lo que ya está hecho
 
@@ -109,22 +110,65 @@ GCP se descartó porque no se pudo activar la facturación con créditos. El des
 - Ninguna llave va en el repo: las de Rapyd salen de `.env` a un Secret y los certificados quedan fuera del repo.
 - Costo: unos US$0,55 por hora de créditos mientras el clúster está arriba. Se sube para probar y se baja al terminar.
 
+### 2.8 Resultados de las pruebas en EKS (14-dic-2026)
+
+Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
+
+**Rendimiento del balanceador (k6 dentro del clúster, query `items`: WAF → gateway → balanceador → catálogo).** La rodilla se buscó como en `docs/rendimiento/analisis.md`: se sube hasta el primer nivel con errores y luego se busca por mitades entre el último sin errores y el primero con errores.
+
+| Usuarios | Peticiones/s | Promedio | p95 | Errores |
+|---|---|---|---|---|
+| 1 | 1 | 8 ms | 11 ms | 0 % |
+| 200 | 194 | 18 ms | 58 ms | 0 % |
+| 500 | 420 | 161 ms | 938 ms | 0 % |
+| 1000 | 348 | 1,72 s | 3,6 s | 0 % |
+| 1250 | 485 | 1,46 s | 2,8 s | 0 % |
+| 1500 | 464 | 1,67 s | 3,6 s | 0 % |
+| 1625 | 464 | 2,25 s | 4,3 s | 0 % |
+| 1687 | 472 | 2,34 s | 3,8 s | 0 % |
+| **1718** | **476** | **2,36 s** | **3,6 s** | **0 % (rodilla)** |
+| 1734 | 469 | 2,34 s | 3,9 s | 0,15 % |
+| 1750 | 399 | 2,63 s | 4,3 s | 0,70 % |
+| 2000 | 267 | 3,05 s | 5,0 s | 1,82 % |
+
+- **Rodilla: 1718 usuarios concurrentes.** Desde 1734 aparecen errores.
+- El techo es de unas 475 peticiones/s, contra 37 del Codespace (rodilla en 510).
+- **Ojo:** después de la caída de `app-1`, los Pods no volvieron a repartirse y la búsqueda corrió casi toda sobre `app-2` (98 % de CPU contra 9 % de `app-1`). Hay que repetirla con la carga repartida (3.2.3).
+
+**HPA.** El catálogo subió de 2 a 3 copias con 93 % de CPU y a 4 con 123 %. Sin carga volvió a 3 y a 2 en unos 5 minutos. Los demás servicios se quedaron en 2, porque la prueba no los usa.
+
+**Caída de `app-1`** (se pone en 0 su grupo de nodos con tráfico de fondo): de 555 peticiones, 0 fallos y 1 lenta (más de 1 s).
+
+**Arreglos que salieron de las pruebas:**
+- El gateway no arrancaba con RabbitMQ en clúster: la cola del precio en vivo ahora se declara clásica.
+- El nodo de carga pasó a 8 GB: con 4 GB, k6 se quedaba sin memoria en 1500 usuarios.
+- Entrada con dominio y certificado público: `https://pujaz.duckdns.org` (DuckDNS y Let's Encrypt). El WAF sigue terminando el TLS.
+
 ## 3. Pendientes y cómo resolverlos
 
-### 3.1 Pruebas en EKS (en curso)
+### 3.1 Pruebas que faltan en EKS
 
-Se corren en este orden, guardando la evidencia en `docs/pruebas-aws/<fecha>/` con `infra/pruebas/aws_evidencia.sh`:
+1. **Caída de `data-1` (Hot spare).** Escenarios:
 
-1. **Humo:** entrar a la web y a la app móvil, ver el catálogo, pujar. Foto del estado: dónde quedó cada Pod, PostgreSQL 2/2, Mongo con activa, copia y árbitro, Sentinel y RabbitMQ con 3 nodos.
-2. **Rendimiento del balanceador y HPA:** k6 dentro del clúster, en el nodo `carga`, contra la query GraphQL `items` (WAF → gateway → balanceador → catálogo). Niveles de 1, 50, 100, 200 y 500 usuarios, con el método de `docs/rendimiento/analisis.md`. Al mismo tiempo se graba `kubectl get hpa` y `kubectl top`. El rango interno del clúster queda exento del límite del WAF solo para esta prueba; el tráfico de internet sigue limitado.
-3. **HPA bajando:** sin carga, ver que vuelve a 2 copias.
-4. **Caída de `app-1`:** `caida_nodo.py app-1 aws`. Se mide cuántas peticiones fallan.
-5. **Caída de `data-1` (Hot spare):** `caida_nodo.py data-1 aws`. Se mide cuánto tarda cada base en promover su copia y cuántas peticiones fallan, y se verifica que los saldos no pierdan ninguna recarga confirmada.
-6. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo. En EKS la URL de regreso es la IP fija, no `localhost`.
+| # | Escenario | Qué se mide | Resultado esperado |
+|---|---|---|---|
+| D1 | Caída ordenada de `data-1` (se pone en 0 su grupo de nodos) con lecturas y recargas de fondo | Segundos con fallos; cuánto tarda cada base en promover su copia (PostgreSQL ×3, Mongo ×2, Redis, RabbitMQ); saldos antes y después | `data-2` queda activo; ninguna recarga confirmada se pierde |
+| D2 | Caída de golpe de `data-1` (se termina la máquina) | Lo mismo que D1 | Igual que D1, con un corte algo más largo |
+| D3 | Vuelve `data-1` | Que cada base lo tome como copia y se ponga al día | `data-1` pasivo, `data-2` activo |
+| D4 | Caída de `data-2` cuando es el activo | Que el activo vuelva a `data-1` | El papel de activo se turna |
 
-**Por decidir con el resultado de k6:** el HPA en `Pz_api_ag`. Si `kubectl top pods` muestra el gateway cerca de 1 núcleo, se agrega y se actualizan las vistas. Al reducir copias se cortan los WebSockets del precio en vivo y los clientes deben reconectarse.
+2. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo.
+3. **App móvil contra la nube:** entrar, ver el catálogo con fotos y pujar.
 
-### 3.2 Vistas
+### 3.2 Detalles por corregir
+
+1. **Las fotos de la app pasan por el front web.** `pz-movil-rp` pide `/lotes/` a `pz-web-fe`; el proxy de la app no debe depender del front web. Hoy la NetworkPolicy deja ese camino abierto para que las fotos carguen. Debe ir por el gateway hacia el catálogo.
+2. **La exención del WAF para k6 es permanente.** La red interna del clúster queda sin límite de frecuencia todo el tiempo; debería aplicarse solo mientras corre la prueba.
+3. **Reparto después de una caída.** Cuando un nodo de aplicación vuelve, los Pods se quedan en el otro. Hay que repartirlos de nuevo y repetir la búsqueda de la rodilla.
+4. **HPA en `Pz_api_ag`: por decidir.** La vigilancia de la prueba solo guardó el consumo por nodo. Hay que registrar también el consumo por Pod para ver si el gateway llega a 1 núcleo.
+5. **La app en redes que bloquean puertos.** Algunas redes solo dejan salir por 80, 443 y 8080; la app usa 8081 (u 8443). Opción: que la app también entre por el 443 con otro nombre (`movil.pujaz.duckdns.org`).
+
+### 3.3 Vistas
 
 1. Elegir la opción A o B de `docs/vistas/propuesta-2` para C&C y despliegue.
 2. Ajustarla a lo construido:
@@ -134,7 +178,7 @@ Se corren en este orden, guardando la evidencia en `docs/pruebas-aws/<fecha>/` c
    - El HPA según lo que se decida en 3.1.
 3. Descomposición: agregar la nota de que el balanceador se organiza por sus módulos (ver la vista de capas, sección 4.1.5).
 
-### 3.3 Redacción del escenario de interoperabilidad
+### 3.4 Redacción del escenario de interoperabilidad
 
 La implementación está lista (ver [interoperabilidad-pagos.md](interoperabilidad-pagos.md)). Falta contarlo desde una situación concreta del negocio: un postor quiere recargar su billetera con dinero real, a través de una pasarela de pagos externa, para poder pujar. El escenario tiene que dejar claro:
 - Qué pasa cuando el pago se aprueba: el saldo aparece en la billetera una sola vez y el postor puede pujar con él.
@@ -143,7 +187,11 @@ La implementación está lista (ver [interoperabilidad-pagos.md](interoperabilid
 
 Queda como mejora, no como requisito: un proceso que revise solo las recargas que quedaron `PENDING` porque el usuario pagó y no volvió.
 
-### 3.4 Otras opciones de escenario (por si el equipo cambia)
+### 3.5 Documento de entrega
+
+Falta redactarlo. Debe reunir las 4 vistas ajustadas (3.3), el escenario de interoperabilidad (3.4) y los resultados de las pruebas (2.8 y 3.1), con la evidencia de `docs/pruebas-aws/`.
+
+### 3.6 Otras opciones de escenario (por si el equipo cambia)
 
 Si el equipo prefiere otro escenario, estas opciones también son intercambios con un sistema externo a partir de un momento real de la subasta. Ninguna está implementada. Antes de elegir, hay que confirmar que el proveedor ofrece un ambiente de pruebas gratuito.
 
