@@ -1,7 +1,7 @@
 # Pz_waf_fw · Firewall de aplicación
 
 Las entradas web 8080 y móvil 8081 requieren **HTTPS/WSS**. Antes de iniciar,
-genera o proporciona los certificados siguiendo [Canal seguro](../docs/canal-seguro.md).
+genera o proporciona los certificados siguiendo [Canal seguro](../docs/seguridad/canal-seguro.md).
 La terminación TLS ocurre en este WAF; los proxies internos conservan HTTP/WS.
 La comprobación interna de salud usa `127.0.0.1:8090`, sin publicar ese puerto.
 

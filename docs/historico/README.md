@@ -2,7 +2,7 @@
 
 Borradores y propuestas de antes de la primera entrega. Se conservan como registro del proceso, pero **no describen el sistema entregado**: algunas cosas que proponen no se implementaron en esta versión.
 
-Para la arquitectura vigente, ver [p1_1c.md](../../p1_1c.md), la [vista C&C](../vistas/cc/vista-cc-broker.md) y los [estilos arquitectónicos](../estilos_arquitectonicos.md).
+Para la arquitectura vigente, ver [p1_1c.md](../../p1_1c.md), la [vista C&C](../vistas/cc/vista-cc-broker.md) y los [estilos arquitectónicos](../arquitectura/estilos_arquitectonicos.md).
 
 | Archivo | Qué es |
 | --- | --- |

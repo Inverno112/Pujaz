@@ -26,11 +26,11 @@ La versión entregada en la primera entrega es la etiqueta **`v1.0-entrega1`**, 
 Más detalle:
 
 - [Vista de componentes y conectores](docs/vistas/cc/vista-cc-broker.md)
-- [Estilos arquitectónicos](docs/estilos_arquitectonicos.md)
+- [Estilos arquitectónicos](docs/arquitectura/estilos_arquitectonicos.md)
 - [Contrato GraphQL](docs/contrato/schema.graphql) y [contrato REST](docs/contrato/rest.md)
-- [Modelo de datos](docs/modelo_de_datos.md)
-- [Subarquitectura del gateway](docs/subarquitectura-gateway.md)
-- [Infraestructura](docs/infraestructura.md)
+- [Modelo de datos](docs/arquitectura/modelo_de_datos.md)
+- [Subarquitectura del gateway](docs/arquitectura/subarquitectura-gateway.md)
+- [Infraestructura](docs/despliegue/infraestructura.md)
 
 ## Cómo ejecutarlo
 
@@ -59,11 +59,11 @@ docker compose up --build
 
 Abre <http://localhost:8080>. Para detenerlo: `docker compose down` (agrega `-v` para borrar los datos y volver a las semillas).
 
-En Windows, usa `Copy-Item .env.example .env` en lugar de `cp`. La guía completa está en el [instructivo de despliegue](docs/Instructivo%20para%20desplegar%20PUJAZ.md).
+En Windows, usa `Copy-Item .env.example .env` en lugar de `cp`. La guía completa está en el [instructivo de despliegue](docs/despliegue/Instructivo%20para%20desplegar%20PUJAZ.md).
 
 ## Datos de prueba
 
-Ver [credenciales de prueba](docs/credenciales_prueba.md). En resumen: usuario `ana@correo.com`, contraseña `12345678`, y código de recarga `PROMO2026`.
+Ver [credenciales de prueba](docs/pruebas/credenciales_prueba.md). En resumen: usuario `ana@correo.com`, contraseña `12345678`, y código de recarga `PROMO2026`.
 
 ## Pruebas
 
@@ -73,7 +73,7 @@ cd Pz_postpuja_cl && pip install -r requirements.txt && python -m pytest
 cd Pz_api_ag && npm install && npm test
 ```
 
-Las pruebas de extremo a extremo (Playwright) están en `tests/e2e/` y su plan en [plan-pruebas-e2e.md](docs/plan-pruebas-e2e.md).
+Las pruebas de extremo a extremo (Playwright) están en `tests/e2e/` y su plan en [plan-pruebas-e2e.md](docs/pruebas/plan-pruebas-e2e.md).
 
 ## Equipo
 
