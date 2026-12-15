@@ -30,6 +30,6 @@ Pz_waf_fw/certs/
 
 # Resultados sueltos, exportaciones de vistas y material del curso
 /resultados_waf*.zip
-docs/lab6/resultados.zip
-docs/lab6/\[SwArch_*
+docs/labs/lab6/resultados.zip
+docs/labs/lab6/\[SwArch_*
 docs/vistas/**/*.zip

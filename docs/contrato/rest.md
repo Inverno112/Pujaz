@@ -151,7 +151,7 @@ Errores: 422 `INSUFFICIENT_FUNDS` (`available` < `amount`), 400 `BAD_USER_INPUT`
 - **Idempotente:** si ya estaba `RELEASED`, responde 200 igual y no crea otro movimiento. Si está `CHARGED`, no la toca y responde 200 con su estado actual.
 - Errores: 404 `NOT_FOUND` (no existe o no es de ese usuario).
 
-**Recargas con la pasarela de pagos** (escenario de interoperabilidad). La billetera es la única que habla con la pasarela, a través del puerto `PasarelaPagos`: Rapyd por defecto (`PASARELA=rapyd`) o Wompi (`PASARELA=wompi`). Ver [docs/interoperabilidad-pagos.md](../interoperabilidad-pagos.md).
+**Recargas con la pasarela de pagos** (escenario de interoperabilidad). La billetera es la única que habla con la pasarela, a través del puerto `PasarelaPagos`: Rapyd por defecto (`PASARELA=rapyd`) o Wompi (`PASARELA=wompi`). Ver [docs/entrega-p4/interoperabilidad-pagos.md](../entrega-p4/interoperabilidad-pagos.md).
 
 **POST `/users/{userId}/wallet/topups`** — inicia una recarga: la guarda como `PENDING`, abre el pago en la pasarela y devuelve a dónde mandar al usuario. La pasarela lo devuelve a `PAGOS_URL_REGRESO?ref=<referencia>`.
 

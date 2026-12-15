@@ -44,7 +44,7 @@ PAUSA = 0.5  # s entre peticiones de cada hilo de lectura
 PAUSA_ESCRITURA = 1.0  # s entre recargas
 ANTES = 10  # s de tráfico antes de tumbar el nodo
 LIMITE = 5  # s por petición
-USUARIO = ("ana@correo.com", "12345678")  # docs/credenciales_prueba.md
+USUARIO = ("ana@correo.com", "12345678")  # docs/pruebas/credenciales_prueba.md
 PROMO = "PROMO2026"
 
 contexto = ssl.create_default_context()

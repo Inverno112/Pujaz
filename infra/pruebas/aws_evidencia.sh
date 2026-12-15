@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Evidencia de las pruebas en AWS, para la defensa. Guarda en docs/pruebas-aws/<fecha>/.
+# Evidencia de las pruebas en AWS, para la defensa. Guarda en docs/entrega-p4/pruebas-aws/<fecha>/.
 # Uso:
 #   infra/pruebas/aws_evidencia.sh foto <etiqueta>        estado completo (nodos, pods, bases, réplicas)
 #   infra/pruebas/aws_evidencia.sh vigilar <etiqueta> <s> HPA y consumo cada 15 s durante <s> segundos

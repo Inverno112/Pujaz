@@ -12,7 +12,7 @@ metadata:
   namespace: pujaz
 data:
   prueba.js: |
-    // Mismo método de docs/rendimiento/analisis.md: VUS usuarios durante 30 s, cada uno pide y espera 1 s.
+    // Mismo método de docs/entrega-p4/rendimiento/analisis.md: VUS usuarios durante 30 s, cada uno pide y espera 1 s.
     import http from 'k6/http';
     import { check, sleep } from 'k6';
     import { Rate } from 'k6/metrics';
@@ -41,7 +41,7 @@ data:
     #!/bin/sh
     # Sube nivel por nivel hasta el primero con errores y ahí para. Luego busca por mitades entre
     # el último nivel sin errores y el primero con errores, hasta que estén a PRECISION usuarios:
-    # la rodilla es el último nivel sin errores (método de docs/rendimiento/analisis.md).
+    # la rodilla es el último nivel sin errores (método de docs/entrega-p4/rendimiento/analisis.md).
     # Entre niveles, 60 s de pausa (el HPA alcanza a reaccionar y se ve en kubectl get hpa).
     correr() {
       echo "=== NIVEL $1 usuarios ($(date -u +%H:%M:%S) UTC) ==="

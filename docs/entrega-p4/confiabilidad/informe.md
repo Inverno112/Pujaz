@@ -2,7 +2,7 @@
 
 Pruebas de disponibilidad y de no pérdida de datos hechas el 14-dic-2026 sobre el despliegue en AWS (EKS). Este informe reúne los escenarios de calidad, los patrones que los atienden, cómo se probaron, qué se midió y qué falta.
 
-La evidencia en bruto está en `docs/pruebas-aws/2026-12-14/`. La sección 8 dice qué archivo respalda cada número.
+La evidencia en bruto está en `docs/entrega-p4/pruebas-aws/2026-12-14/`. La sección 8 dice qué archivo respalda cada número.
 
 ## 1. Alcance
 
@@ -16,7 +16,7 @@ Pujaz tiene que seguir atendiendo cuando falla una máquina completa, no solo un
 | **Health Endpoint Monitoring** | `Pz_latido_sc` vive en el mismo Pod de cada microservicio, revisa su `/health` cada 5 s y solo si responde avisa al registro. Una copia sin latido sale de la lista a los 15 s | `Pz_latido_sc/` |
 | **Hot spare (copia en caliente)** | Cada base tiene una copia activa y otra pasiva, una en cada nodo de datos, que se mantiene al día todo el tiempo. Si cae la activa, la pasiva toma su lugar sola | `infra/k8s/base/datos.yaml` |
 
-Quedan fuera de este informe el rendimiento (`docs/rendimiento/` y `docs/p4-pendientes.md` 2.8) y la seguridad (`docs/escenarios/escenario-1/`, `Pz_waf_fw/README.md`).
+Quedan fuera de este informe el rendimiento (`docs/entrega-p4/rendimiento/` y `docs/entrega-p4/p4-pendientes.md` 2.8) y la seguridad (`docs/escenarios/escenario-1/`, `Pz_waf_fw/README.md`).
 
 ## 2. Escenarios de calidad
 
@@ -187,7 +187,7 @@ Antes de la caída: **las 6 bases activas en `data-2`**.
 
 ## 8. Evidencia
 
-Todo en `docs/pruebas-aws/2026-12-14/`:
+Todo en `docs/entrega-p4/pruebas-aws/2026-12-14/`:
 
 | Escenario | Resultado del cliente | Quién era activo, cada 5 s | Estado antes y después |
 |---|---|---|---|

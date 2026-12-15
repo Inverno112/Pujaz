@@ -153,7 +153,7 @@ repositorios de ECR y sube las imágenes; es lo más lento). Después, con el cl
 | 5 | Caída de `data-1` (Hot spare): lecturas y recargas continuas; el saldo debe subir exactamente lo confirmado | `infra/pruebas/aws_evidencia.sh caida data-1 aws` | ~15 min |
 | 6 | Foto final y bajar | `infra/pruebas/aws_evidencia.sh foto final` y `infra/aws.sh abajo` | ~10 min |
 
-- La evidencia queda en `docs/pruebas-aws/<fecha>/`.
+- La evidencia queda en `docs/entrega-p4/pruebas-aws/<fecha>/`.
 - k6 corre en un quinto nodo, `carga`, aparte de los 4 de la vista: no les quita cómputo. El script
   lo prende (2–3 min), corre la prueba y lo apaga aunque algo falle. Ataca el Service interno del
   WAF, así que la conexión de quien prueba no entra en la medición; no pasa por el NLB de AWS, pero

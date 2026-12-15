@@ -1,6 +1,6 @@
 # Prueba de rendimiento con el WAF: resultados y análisis
 
-Es la misma prueba de carga del laboratorio 6 ([`docs/lab6/analisis.md`](../lab6/analisis.md)), repetida con la arquitectura actual. Ahora toda petición entra por el firewall de aplicación `pz-waf-fw`, que termina TLS (HTTPS). El objetivo es encontrar la rodilla de la curva de rendimiento con más precisión.
+Es la misma prueba de carga del laboratorio 6 ([`docs/labs/lab6/analisis.md`](../../labs/lab6/analisis.md)), repetida con la arquitectura actual. Ahora toda petición entra por el firewall de aplicación `pz-waf-fw`, que termina TLS (HTTPS). El objetivo es encontrar la rodilla de la curva de rendimiento con más precisión.
 
 Datos crudos: `resultados_waf_2.zip`, con un `.txt` y un `.json` de k6 por nivel (100 a 600 usuarios).
 

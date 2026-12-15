@@ -1,8 +1,8 @@
 # Prueba de rendimiento en AWS (EKS): resultados y análisis
 
-Búsqueda de la rodilla de la curva de rendimiento con Pujaz desplegado en Amazon EKS, para el Load Balancer y el HPA del Prototipo 4. Es la misma prueba de `docs/rendimiento/analisis.md` (P3, en un Codespace), llevada al clúster.
+Búsqueda de la rodilla de la curva de rendimiento con Pujaz desplegado en Amazon EKS, para el Load Balancer y el HPA del Prototipo 4. Es la misma prueba de `docs/entrega-p4/rendimiento/analisis.md` (P3, en un Codespace), llevada al clúster.
 
-Evidencia en `docs/pruebas-aws/2026-12-14/`: `k6-rodilla.txt` (primera medición), `k6-rodilla-2-parcial.txt` y `k6-rodilla-3.txt` (medición final), con la vigilancia de nodos, Pods y HPA en `hpa-rodilla*.txt`.
+Evidencia en `docs/entrega-p4/pruebas-aws/2026-12-14/`: `k6-rodilla.txt` (primera medición), `k6-rodilla-2-parcial.txt` y `k6-rodilla-3.txt` (medición final), con la vigilancia de nodos, Pods y HPA en `hpa-rodilla*.txt`.
 
 ## Cómo se hizo
 

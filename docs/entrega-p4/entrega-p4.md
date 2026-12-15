@@ -8,11 +8,11 @@ Pujaz es un sistema de subastas en línea: los postores recargan su billetera, p
 |---|---|---|
 | **Load Balancer** | Dos niveles. Afuera, el balanceador de red de AWS (NLB) reparte entre los WAF de los dos nodos de aplicación. Adentro, `Pz_balanceador_lb` (componente propio, en Go) reparte cada petición entre las copias de cada microservicio, aparta las que no responden y reintenta solo lo que es seguro repetir | Sección 3; `Pz_balanceador_lb/README.md` |
 | **Segundo patrón de rendimiento** | Autoescalado horizontal (HPA): cada servicio de lógica pasa de 2 a 4 copias cuando su CPU supera el 70 % | Sección 4.2; `infra/k8s/base/hpa.yaml` |
-| **Replicación (Hot spare)** | Cada base de datos tiene una copia activa y una pasiva, al día todo el tiempo, en nodos distintos. Si cae la activa, la pasiva toma su lugar sola | Sección 5; `docs/confiabilidad/informe.md` |
+| **Replicación (Hot spare)** | Cada base de datos tiene una copia activa y una pasiva, al día todo el tiempo, en nodos distintos. Si cae la activa, la pasiva toma su lugar sola | Sección 5; `docs/entrega-p4/confiabilidad/informe.md` |
 | **Service Discovery** | `Pz_registro_sd` (propio, en Go): lista de copias vivas de cada microservicio, que el balanceador consulta | Sección 3 |
-| **Cluster** | Kubernetes con 4 nodos en pares: `app-1`/`app-2` (aplicación, activo-activo) y `data-1`/`data-2` (bases, activo-pasivo). Local en kind y en la nube en Amazon EKS | Sección 2; `docs/despliegue.md` |
+| **Cluster** | Kubernetes con 4 nodos en pares: `app-1`/`app-2` (aplicación, activo-activo) y `data-1`/`data-2` (bases, activo-pasivo). Local en kind y en la nube en Amazon EKS | Sección 2; `docs/despliegue/despliegue.md` |
 | **Health Endpoint Monitoring** | `Pz_latido_sc` (propio, en Go) va junto a cada microservicio, revisa su `/health` cada 5 s y, si responde, avisa al registro | Sección 3 |
-| **Escenario de interoperabilidad** | Recarga de la billetera con una pasarela de pagos real (Rapyd, sandbox), detrás de un puerto y un adaptador | Sección 6; `docs/interoperabilidad-pagos.md` |
+| **Escenario de interoperabilidad** | Recarga de la billetera con una pasarela de pagos real (Rapyd, sandbox), detrás de un puerto y un adaptador | Sección 6; `docs/entrega-p4/interoperabilidad-pagos.md` |
 | **Mantener la seguridad del P3** | Canal seguro TLS con certificado público, WAF con ModSecurity y OWASP CRS, y la segmentación de red del P3 reproducida con NetworkPolicies | Sección 7 |
 | **Vistas de arquitectura** | C&C, despliegue, capas y descomposición, ajustadas a lo construido | `docs/vistas/` |
 
@@ -26,7 +26,7 @@ Pujaz es un sistema de subastas en línea: los postores recargan su billetera, p
 | Imágenes | Construidas en la máquina | Amazon ECR, construidas y subidas por GitHub Actions |
 | Cómo se levanta | `infra/local.sh arriba` | `infra/aws.sh arriba` (Terraform + `kubectl`), unos 20 min |
 
-**Por qué AWS:** la vista original estaba pensada para Google Cloud, pero allí no se pudo pagar con créditos; en AWS sí había. El clúster por dentro es el mismo (`docs/despliegue.md`, "Por qué AWS y no GCP").
+**Por qué AWS:** la vista original estaba pensada para Google Cloud, pero allí no se pudo pagar con créditos; en AWS sí había. El clúster por dentro es el mismo (`docs/despliegue/despliegue.md`, "Por qué AWS y no GCP").
 
 **CI/CD:** con un push a la rama de despliegue, GitHub Actions construye y sube a ECR solo las imágenes que cambiaron y, si el clúster está prendido, despliega. Entra a AWS por OIDC con un rol que solo acepta esa rama: no hay llaves de AWS guardadas en GitHub. Los secretos de la aplicación no pasan por GitHub.
 
@@ -54,9 +54,9 @@ Prueba con k6 dentro del clúster, en una máquina aparte que solo se prende par
 
 | Medición | Rodilla | Techo | Notas |
 |---|---|---|---|
-| P3, Codespace de 4 núcleos con Docker Compose | 510 usuarios | ~37 peticiones/s | `docs/rendimiento/analisis.md` |
+| P3, Codespace de 4 núcleos con Docker Compose | 510 usuarios | ~37 peticiones/s | `docs/entrega-p4/rendimiento/analisis.md` |
 | P4, EKS, primera medición | 1718 usuarios | ~475 peticiones/s | La carga quedó casi toda en un nodo (ver 4.3) |
-| **P4, EKS, carga repartida y WAF con ModSecurity** | **3109 usuarios** | ~410 peticiones/s | Los dos nodos al 97–98 % de CPU. `docs/rendimiento/analisis-eks.md` |
+| **P4, EKS, carga repartida y WAF con ModSecurity** | **3109 usuarios** | ~410 peticiones/s | Los dos nodos al 97–98 % de CPU. `docs/entrega-p4/rendimiento/analisis-eks.md` |
 
 ### 4.2 HPA
 
@@ -71,7 +71,7 @@ Con carga, el catálogo subió de 2 a 3 copias con 93 % de CPU y a 4 con 123 %. 
 
 ## 5. Confiabilidad
 
-Detalle completo, con escenarios de calidad, método y evidencia: `docs/confiabilidad/informe.md`.
+Detalle completo, con escenarios de calidad, método y evidencia: `docs/entrega-p4/confiabilidad/informe.md`.
 
 | Prueba en EKS | Fallos vistos por el usuario | Escrituras confirmadas perdidas |
 |---|---|---|
@@ -92,7 +92,7 @@ Un postor que se quedó sin saldo en medio de una subasta paga con tarjeta en la
 - **Patrones:** Puertos y Adaptadores (puerto `PasarelaPagos` en la billetera) y Anti-Corruption Layer (cada adaptador traduce el API de su pasarela al modelo de Pujaz).
 - **Medidas:** un pago aprobado se acredita exactamente una vez, aunque se confirme varias veces a la vez; los rechazados, vencidos, alterados o ajenos no cambian el saldo; ninguna llave llega al navegador; cambiar de pasarela es cambiar una variable.
 
-Escenario completo, casos y pruebas: `docs/interoperabilidad-pagos.md`.
+Escenario completo, casos y pruebas: `docs/entrega-p4/interoperabilidad-pagos.md`.
 
 ## 7. Seguridad mantenida del P3
 
@@ -116,4 +116,4 @@ infra/pruebas/aws_evidencia.sh carga rodilla "1000 1500 2000" 500   # búsqueda 
 infra/aws.sh abajo                                      # apaga todo lo que cobra por hora
 ```
 
-Toda la evidencia de las pruebas del 14-dic está en `docs/pruebas-aws/2026-12-14/`.
+Toda la evidencia de las pruebas del 14-dic está en `docs/entrega-p4/pruebas-aws/2026-12-14/`.

@@ -28,7 +28,7 @@ Usamos **dos GitHub Codespaces**, que son máquinas virtuales en los servidores 
 
 Son dos máquinas distintas, así que se cumple la regla de lanzar la carga desde un nodo independiente. Ninguno de nuestros portátiles carga con la prueba y la medición no depende del internet de las casas. Los dos Codespaces los puede abrir una sola persona desde su cuenta.
 
-**Archivos de esta carpeta (`docs/lab6/`):**
+**Archivos de esta carpeta (`docs/labs/lab6/`):**
 
 | Archivo | Para qué |
 |---|---|
@@ -40,7 +40,7 @@ Son dos máquinas distintas, así que se cumple la regla de lanzar la carga desd
 
 ## 0. Antes de empezar
 
-Los Codespaces se crean desde lo que está en GitHub, así que la carpeta `docs/lab6/` tiene que estar subida a una rama (por ejemplo `developcito`). Si no está subida, en el Codespace cliente toca crear los dos scripts a mano copiándolos del repo local.
+Los Codespaces se crean desde lo que está en GitHub, así que la carpeta `docs/labs/lab6/` tiene que estar subida a una rama (por ejemplo `developcito`). Si no está subida, en el Codespace cliente toca crear los dos scripts a mano copiándolos del repo local.
 
 **Horas gratis:** las cuentas personales tienen unas 120 horas-núcleo al mes. Un servidor de 4 núcleos y un cliente de 2 núcleos durante 2 h gastan 12; sobra. **Apagar los dos Codespaces al terminar.**
 
@@ -120,7 +120,7 @@ k6 version
 Reemplazar `URL` por la URL pública del servidor (paso 1.3):
 
 ```bash
-cd docs/lab6
+cd docs/labs/lab6
 k6 run -e BASE_URL=URL -e VUS=1 performance_test.js
 ```
 
@@ -136,14 +136,14 @@ Si `catalogo cargado` falla con 1 usuario, **no seguir**. Revisar que el puerto 
 ./correr_niveles.sh URL
 ```
 
-El script corre 1, 50, 100, 200, 500, 1000 y 2000 usuarios, 30 s cada uno, con 60 s de pausa entre niveles. Guarda cada resultado en `docs/lab6/resultados/`.
+El script corre 1, 50, 100, 200, 500, 1000 y 2000 usuarios, 30 s cada uno, con 60 s de pausa entre niveles. Guarda cada resultado en `docs/labs/lab6/resultados/`.
 
 - Si en un nivel los errores ya son muy altos (más del 50 %), se puede cortar con `Ctrl+C`.
 - Para afinar la rodilla con niveles intermedios: `./correr_niveles.sh URL 300 400`.
 
 ### 2.4 Bajar los resultados y apagar
 
-1. En el explorador de archivos del Codespace: clic derecho sobre `docs/lab6/resultados` → **Download**.
+1. En el explorador de archivos del Codespace: clic derecho sobre `docs/labs/lab6/resultados` → **Download**.
 2. Apagar los dos Codespaces: *github.com/codespaces → ⋯ → Stop codespace*.
 
 ---

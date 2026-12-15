@@ -1,6 +1,6 @@
 # Estilos arquitectónicos · Pujaz
 
-Estilos usados en la primera entrega ([p1_1c.md](../p1_1c.md), sección 3.2). Los patrones (API Gateway, base de datos por servicio, publicar-suscribir) y las tácticas (JWT, limitar la exposición, bloqueo en la transacción) apoyan estos estilos, pero no son estilos.
+Estilos usados en la primera entrega ([p1_1c.md](../../p1_1c.md), sección 3.2). Los patrones (API Gateway, base de datos por servicio, publicar-suscribir) y las tácticas (JWT, limitar la exposición, bloqueo en la transacción) apoyan estos estilos, pero no son estilos.
 
 Un estilo arquitectónico es una colección con nombre de decisiones de diseño que se aplican en un contexto, restringen las decisiones propias del sistema y producen cualidades beneficiosas. En Pujaz usamos tres estilos.
 

@@ -1,10 +1,10 @@
 # Vista de despliegue: de GCP (GKE) a AWS (EKS)
 
-Orientación para actualizar la vista de despliegue de la propuesta 2 (`docs/vistas/propuesta-2/opcion-*/vista-despliegue-propuesta-2.md`) a lo que quedó construido en AWS.
+Orientación para actualizar la vista de despliegue de la propuesta 2 (`docs/vistas/anteriores/propuesta-2/opcion-*/vista-despliegue-propuesta-2.md`) a lo que quedó construido en AWS.
 
 ## Por qué el cambio
 
-En GCP no se pudo pagar con créditos: los de prueba ya estaban vencidos, Google rechazó crear una cuenta de facturación nueva y los créditos de la compañera no aparecieron en ninguna cuenta de facturación. En AWS sí había créditos. El detalle está en `docs/despliegue.md`, sección "Por qué AWS y no GCP" (PR #66).
+En GCP no se pudo pagar con créditos: los de prueba ya estaban vencidos, Google rechazó crear una cuenta de facturación nueva y los créditos de la compañera no aparecieron en ninguna cuenta de facturación. En AWS sí había créditos. El detalle está en `docs/despliegue/despliegue.md`, sección "Por qué AWS y no GCP" (PR #66).
 
 **Lo de adentro del clúster no cambia:** los 4 nodos en pares, qué corre en cada uno, las réplicas, el HPA, la copia de las bases, el cambio de activo y el alcance ante fallos. Solo cambia la parte de la nube.
 
@@ -68,4 +68,4 @@ Comprobado en EKS: desde un Pod cualquiera del namespace, las bases, RabbitMQ, e
 |---|---|---|
 | La zona de disponibilidad completa de AWS | Cae todo el sistema, porque los 4 nodos están en la misma zona | Al volver la zona; los discos se conservan |
 
-Lo que se tolera sigue siendo la caída de un nodo, uno a la vez. Quedó probado en EKS: caída de `app-1` sin fallos, y caídas de `data-1` y `data-2` sin perder ninguna recarga confirmada (ver `docs/confiabilidad/informe.md`).
+Lo que se tolera sigue siendo la caída de un nodo, uno a la vez. Quedó probado en EKS: caída de `app-1` sin fallos, y caídas de `data-1` y `data-2` sin perder ninguna recarga confirmada (ver `docs/entrega-p4/confiabilidad/informe.md`).

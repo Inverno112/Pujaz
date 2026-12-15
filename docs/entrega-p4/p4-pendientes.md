@@ -29,7 +29,7 @@ Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, 
 
 Los tres están en Go sin librerías externas, con pruebas (`go test -race`) que corren en el CI.
 
-Documentación: vista de capas en `docs/vistas/propuesta-2/capas/` (tier Distribución, piezas de cada componente y carpetas del código).
+Documentación: vista de capas en `docs/vistas/anteriores/propuesta-2/capas/` (tier Distribución, piezas de cada componente y carpetas del código).
 
 ### 2.2 Clúster local
 
@@ -91,7 +91,7 @@ Nota: la prueba manda unas 8 peticiones/s porque el WAF limita `/graphql` a 10 p
 
 ### 2.7 Despliegue en AWS (EKS)
 
-GCP se descartó porque no se pudo activar la facturación con créditos. El despliegue quedó en AWS, con los créditos de la cuenta. Detalle en [despliegue.md](despliegue.md).
+GCP se descartó porque no se pudo activar la facturación con créditos. El despliegue quedó en AWS, con los créditos de la cuenta. Detalle en [despliegue.md](../despliegue/despliegue.md).
 
 - `infra/terraform/aws`: EKS 1.37 con los mismos 4 nodos de la vista (`app-1`, `app-2`, `data-1`, `data-2`, tipo `m7i-flex.large`), un quinto nodo `carga` que solo se prende para k6, ECR para las 13 imágenes y una IP fija para la entrada.
 - `infra/k8s/aws`: los mismos manifiestos de `infra/k8s/base`, con la entrada por un balanceador de red de AWS (NLB) en la IP fija y discos gp3.
@@ -109,13 +109,13 @@ GCP se descartó porque no se pudo activar la facturación con créditos. El des
 - La segmentación de red del P3 se aplica con NetworkPolicies (`infra/k8s/base/redes.yaml`): ninguna conexión entra a un Pod salvo por los caminos permitidos. En EKS las aplica el agente de políticas del VPC CNI.
 - Ninguna llave va en el repo: las de Rapyd salen de `.env` a un Secret y los certificados quedan fuera del repo.
 - Costo: unos US$0,55 por hora de créditos mientras el clúster está arriba. Se sube para probar y se baja al terminar.
-- **CI/CD** (`.github/workflows/imagenes-aws.yml`): con push a `feat/despliegue-aws`, GitHub construye y sube a ECR solo las imágenes que cambiaron y, si el clúster está prendido, despliega. Entra a AWS por OIDC con el rol `pujaz-ci`, sin llaves guardadas. Detalle en [despliegue.md](despliegue.md).
+- **CI/CD** (`.github/workflows/imagenes-aws.yml`): con push a `feat/despliegue-aws`, GitHub construye y sube a ECR solo las imágenes que cambiaron y, si el clúster está prendido, despliega. Entra a AWS por OIDC con el rol `pujaz-ci`, sin llaves guardadas. Detalle en [despliegue.md](../despliegue/despliegue.md).
 
 ### 2.8 Resultados de las pruebas en EKS (14-dic-2026)
 
-Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
+Evidencia completa en `docs/entrega-p4/pruebas-aws/2026-12-14/`.
 
-**Rendimiento del balanceador (k6 dentro del clúster, query `items`: WAF → gateway → balanceador → catálogo).** La rodilla se buscó como en `docs/rendimiento/analisis.md`: se sube hasta el primer nivel con errores y luego se busca por mitades entre el último sin errores y el primero con errores.
+**Rendimiento del balanceador (k6 dentro del clúster, query `items`: WAF → gateway → balanceador → catálogo).** La rodilla se buscó como en `docs/entrega-p4/rendimiento/analisis.md`: se sube hasta el primer nivel con errores y luego se busca por mitades entre el último sin errores y el primero con errores.
 
 | Usuarios | Peticiones/s | Promedio | p95 | Errores |
 |---|---|---|---|---|
@@ -172,11 +172,11 @@ Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
 3. ~~**Reparto después de una caída.**~~ Corregido con el descheduler (`infra/k8s/plataforma/descheduler.yaml`): cada minuto saca los Pods que rompen "una copia por nodo" y el planificador los pone en el nodo que volvió. Falta repetir la búsqueda de la rodilla con la carga repartida.
 4. **HPA en `Pz_api_ag`: por decidir.** La vigilancia de la prueba solo guardó el consumo por nodo. Hay que registrar también el consumo por Pod para ver si el gateway llega a 1 núcleo.
 5. **La app en redes que bloquean puertos.** Algunas redes solo dejan salir por 80, 443 y 8080; la app usa 8081 (u 8443). Opción: que la app también entre por el 443 con otro nombre (`movil.pujaz.duckdns.org`).
-6. ~~**El WAF no hacía lo que dicen las vistas.**~~ Corregido: ahora usa ModSecurity con OWASP CRS 4.31 (paranoia 1, umbral 5) y revisa el cuerpo JSON de GraphQL. Una inyección SQL, un XSS o `../../etc/passwd` en una variable dan 403; los flujos reales pasan sin exclusiones. Cuesta unos 2,5 ms por petición. Ver `Pz_waf_fw/README.md`. `docs/vistas/capas/vista-capas.md` todavía dice que el WAF no usa ModSecurity: hay que corregirlo.
+6. ~~**El WAF no hacía lo que dicen las vistas.**~~ Corregido: ahora usa ModSecurity con OWASP CRS 4.31 (paranoia 1, umbral 5) y revisa el cuerpo JSON de GraphQL. Una inyección SQL, un XSS o `../../etc/passwd` en una variable dan 403; los flujos reales pasan sin exclusiones. Cuesta unos 2,5 ms por petición. Ver `Pz_waf_fw/README.md`. `docs/vistas/anteriores/capas/vista-capas.md` todavía dice que el WAF no usa ModSecurity: hay que corregirlo.
 
 ### 3.3 Vistas
 
-1. Elegir la opción A o B de `docs/vistas/propuesta-2` para C&C y despliegue.
+1. Elegir la opción A o B de `docs/vistas/anteriores/propuesta-2` para C&C y despliegue.
 2. Ajustarla a lo construido:
    - Los microservicios no tienen Service: se llega a ellos por el balanceador.
    - La entrada local es HAProxy; en la nube, el balanceador de red de AWS en la IP fija.
@@ -195,7 +195,7 @@ Queda como mejora, no como requisito: un proceso que revise solo las recargas qu
 
 ### 3.5 Documento de entrega
 
-Falta redactarlo. Debe reunir las 4 vistas ajustadas (3.3), el escenario de interoperabilidad (3.4) y los resultados de las pruebas (2.8 y 3.1), con la evidencia de `docs/pruebas-aws/`.
+Falta redactarlo. Debe reunir las 4 vistas ajustadas (3.3), el escenario de interoperabilidad (3.4) y los resultados de las pruebas (2.8 y 3.1), con la evidencia de `docs/entrega-p4/pruebas-aws/`.
 
 ### 3.6 Otras opciones de escenario (por si el equipo cambia)
 
