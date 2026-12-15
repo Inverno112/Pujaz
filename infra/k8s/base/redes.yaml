@@ -44,7 +44,10 @@ spec:
   podSelector: {matchLabels: {app: pz-web-fe}}
   policyTypes: [Ingress]
   ingress:
-    - from: [{podSelector: {matchLabels: {app: pz-web-rp}}}]
+    # pz-movil-rp entra solo por las fotos de los lotes (/lotes/), que hoy sirve el front web.
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [pz-web-rp, pz-movil-rp]}]
       ports: [{port: 3000}]
 ---
 apiVersion: networking.k8s.io/v1
