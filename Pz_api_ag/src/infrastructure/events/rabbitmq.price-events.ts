@@ -76,7 +76,14 @@ export class RabbitPriceEvents implements PriceEvents {
   private async subscribe(model: ChannelModel): Promise<void> {
     const channel = await model.createChannel();
     await channel.assertExchange(EXCHANGE, 'fanout', { durable: true });
-    const { queue } = await channel.assertQueue('', { exclusive: true, autoDelete: true, durable: false });
+    // Cola propia de esta réplica: clásica a propósito, porque el broker declara de quórum las colas sin
+    // tipo y una de quórum no admite nombre asignado por el servidor ni ser exclusiva.
+    const { queue } = await channel.assertQueue('', {
+      exclusive: true,
+      autoDelete: true,
+      durable: false,
+      arguments: { 'x-queue-type': 'classic' },
+    });
     await channel.bindQueue(queue, EXCHANGE, '');
     await channel.consume(queue, (message) => {
       if (!message) return;
