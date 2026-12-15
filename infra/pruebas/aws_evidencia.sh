@@ -3,7 +3,8 @@
 # Uso:
 #   infra/pruebas/aws_evidencia.sh foto <etiqueta>        estado completo (nodos, pods, bases, réplicas)
 #   infra/pruebas/aws_evidencia.sh vigilar <etiqueta> <s> HPA y consumo cada 15 s durante <s> segundos
-#   infra/pruebas/aws_evidencia.sh carga                  prende el nodo de carga, corre k6 vigilando el HPA y lo apaga
+#   infra/pruebas/aws_evidencia.sh carga [etiqueta] ["niveles"] [base_ok]  prende el nodo de carga, corre k6 vigilando el HPA y lo apaga
+#                                                         (por defecto: carga, "1 50 100 200 500")
 #   infra/pruebas/aws_evidencia.sh caida <nodo> <modo>    infra/pruebas/caida_nodo.py con fotos antes y después
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -89,22 +90,29 @@ case "${1:-}" in
     vigilar "${3:-300}" 2>&1 | tee "$DIR/hpa-${2:-vigilar}.txt"
     ;;
   carga)
+    et="${2:-carga}"
+    niveles="${3:-1 50 100 200 500}"
+    base_ok="${4:-0}"   # último nivel ya medido sin errores (para buscar la rodilla desde ahí)
     # El nodo de carga cobra solo mientras corre la prueba: se apaga pase lo que pase.
     trap 'echo "Apagando el nodo de carga"; nodo_carga 0' EXIT
     nodo_carga 1
     echo "Esperando el nodo de carga (2-3 min)"
     until kubectl get nodes -l pujaz/nodo=carga --no-headers 2>/dev/null | grep -q ' Ready'; do sleep 10; done
-    foto > "$DIR/foto-antes-carga.txt" 2>&1
+    foto > "$DIR/foto-antes-$et.txt" 2>&1
     $K delete job pz-carga --ignore-not-found
-    kubectl apply -f infra/pruebas/carga/k6.yaml
-    # 5 niveles × (30 s + 60 s de pausa) ≈ 8 min; se vigila un poco más para ver bajar el HPA.
-    vigilar 840 > "$DIR/hpa-carga.txt" 2>&1 &
+    sed "s/{name: NIVELES, value: \"[^\"]*\"}/{name: NIVELES, value: \"$niveles\"}/; s/{name: BASE_OK, value: \"[^\"]*\"}/{name: BASE_OK, value: \"$base_ok\"}/" infra/pruebas/carga/k6.yaml | kubectl apply -f -
+    # Cada nivel: 30 s + 60 s de pausa; se vigila 4 min más para ver bajar el HPA.
+    n=$(echo $niveles | wc -w)
+    vigilar $((n * 90 + 900)) > "$DIR/hpa-$et.txt" 2>&1 &
     vigila=$!
     $K wait --for=condition=Ready pod -l job-name=pz-carga --timeout=300s
-    $K logs -f job/pz-carga | tee "$DIR/k6.txt"
+    # Seguir el log puede cortarse con carga alta; se espera a que el Job termine y se baja el log completo.
+    $K logs -f job/pz-carga || true
+    until [ -n "$($K get job pz-carga -o jsonpath='{.status.completionTime}{.status.failed}')" ]; do sleep 15; done
+    $K logs job/pz-carga > "$DIR/k6-$et.txt"
     wait "$vigila"
-    foto > "$DIR/foto-despues-carga.txt" 2>&1
-    echo "Guardado en $DIR (k6.txt, hpa-carga.txt y fotos)"
+    foto > "$DIR/foto-despues-$et.txt" 2>&1
+    echo "Guardado en $DIR (k6-$et.txt, hpa-$et.txt y fotos)"
     ;;
   caida)
     nodo="${2:?nodo: app-1, app-2, data-1 o data-2}"

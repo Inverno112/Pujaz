@@ -25,7 +25,7 @@ variable "tipo_nodo" {
 variable "tipo_nodo_carga" {
   description = "Tipo de máquina del nodo de carga (k6); solo se prende durante la prueba de rendimiento"
   type        = string
-  default     = "c7i-flex.large"
+  default     = "m7i-flex.large" # 8 GB: con 4 GB, k6 se quedó sin memoria en 1500 usuarios
 }
 
 variable "nodos_spot" {

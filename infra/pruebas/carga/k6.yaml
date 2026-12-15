@@ -39,15 +39,38 @@ data:
     }
   correr.sh: |
     #!/bin/sh
-    # Un nivel tras otro, con 60 s de pausa (el HPA alcanza a reaccionar y se ve en kubectl get hpa -w).
-    for VUS in ${NIVELES:-1 50 100 200 500}; do
-      echo "=== NIVEL $VUS usuarios ($(date -u +%H:%M:%S) UTC) ==="
-      k6 run --quiet -e VUS="$VUS" --summary-export="/tmp/vus-$VUS.json" /prueba/prueba.js || true
-      echo "=== RESUMEN $VUS"
-      cat "/tmp/vus-$VUS.json"
+    # Sube nivel por nivel hasta el primero con errores y ahí para. Luego busca por mitades entre
+    # el último nivel sin errores y el primero con errores, hasta que estén a PRECISION usuarios:
+    # la rodilla es el último nivel sin errores (método de docs/rendimiento/analisis.md).
+    # Entre niveles, 60 s de pausa (el HPA alcanza a reaccionar y se ve en kubectl get hpa).
+    correr() {
+      echo "=== NIVEL $1 usuarios ($(date -u +%H:%M:%S) UTC) ==="
+      k6 run --quiet -e VUS="$1" --summary-export="/tmp/vus-$1.json" /prueba/prueba.js || true
+      echo "=== RESUMEN $1"
+      cat "/tmp/vus-$1.json" 2>/dev/null
       echo
+      # Tasa de errores del nivel; sin resumen (k6 no terminó) cuenta como fallo.
+      TASA=$(awk '/"errores"/ {f=1} f && /"value"/ {gsub(/[^0-9.eE+-]/, "", $2); print $2; exit}' "/tmp/vus-$1.json" 2>/dev/null)
+      TASA=${TASA:-1}
+      echo "=== ERRORES $1 usuarios: $TASA"
       sleep 60
+      awk -v t="$TASA" 'BEGIN {exit !(t > 0)}'   # éxito (0) si hubo errores
+    }
+    OK=${BASE_OK:-0}
+    FALLA=""
+    for VUS in ${NIVELES:-1 50 100 200 500}; do
+      if correr "$VUS"; then FALLA=$VUS; break; fi
+      OK=$VUS
     done
+    if [ -n "$FALLA" ]; then
+      while [ $((FALLA - OK)) -gt "${PRECISION:-25}" ]; do
+        MEDIO=$(((OK + FALLA) / 2))
+        if correr "$MEDIO"; then FALLA=$MEDIO; else OK=$MEDIO; fi
+      done
+      echo "=== RODILLA: $OK usuarios (último sin errores); primeros errores con $FALLA ==="
+    else
+      echo "=== SIN ERRORES hasta $OK usuarios: subir los niveles ==="
+    fi
     echo "=== FIN ($(date -u +%H:%M:%S) UTC) ==="
 ---
 apiVersion: batch/v1
@@ -70,8 +93,10 @@ spec:
           command: [sh, /prueba/correr.sh]
           env:
             - {name: NIVELES, value: "1 50 100 200 500"}
+            - {name: BASE_OK, value: "0"}
+            - {name: PRECISION, value: "25"}
           resources:
-            requests: {cpu: 1500m, memory: 2Gi}
+            requests: {cpu: 1500m, memory: 6Gi}
           volumeMounts:
             - {name: prueba, mountPath: /prueba}
       volumes:
