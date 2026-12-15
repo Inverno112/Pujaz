@@ -141,6 +141,9 @@ desplegar() {
     reemplazos+=(-e "s#image: pujaz/$n:local#image: $reg/$n:$(etiqueta "$c")#")
   done
   reemplazos+=(-e "s#EIP_ENTRADA#$(eip_entrada)#" -e "s#SUBRED_ENTRADA#$(subred_entrada)#")
+  # Los Jobs que inician Mongo no se pueden modificar: se borran y se vuelven a crear. Al repetirse
+  # no cambian nada (el replica set ya existe y los datos iniciales solo se cargan en una base vacía).
+  kubectl -n pujaz delete job pz-catalogo-db-iniciar pz-postpuja-db-iniciar --ignore-not-found
   kubectl kustomize --load-restrictor LoadRestrictionsNone infra/k8s/aws | sed "${reemplazos[@]}" | kubectl apply -f -
   kubectl -n pujaz set env deployment/pz-api-ag CORS_ORIGIN="$(web)"
   kubectl -n pujaz set env deployment/pz-billetera-cl PAGOS_URL_REGRESO="$(web)/billetera/recarga"
