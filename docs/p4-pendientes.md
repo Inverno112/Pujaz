@@ -13,7 +13,7 @@ Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026),
 | Cluster | Hecho | Local en kind y en AWS con EKS (4 nodos). Falta correr las pruebas allá (3.1). |
 | Health Endpoint Monitoring | Hecho | — |
 | Escenario de interoperabilidad | Hecho; falta probar y redactar | Recarga de la billetera con Rapyd (sandbox). Falta la prueba de punta a punta en EKS (3.1) y la redacción del escenario (3.3). |
-| Mantener la seguridad del P3 | Hecho | — |
+| Mantener la seguridad del P3 | Hecho | La segmentación por zonas del P3 pasa a NetworkPolicies (`infra/k8s/base/redes.yaml`), aplicadas en EKS. |
 | Documento con las 4 vistas | A medias | Elegir la opción A o B de C&C y despliegue y ajustarla a lo construido (3.2). |
 
 ## 2. Lo que ya está hecho
@@ -105,6 +105,7 @@ GCP se descartó porque no se pudo activar la facturación con créditos. El des
 | `infra/aws.sh abajo` | Borra el clúster; deja la IP, las imágenes y el certificado para volver a subir |
 
 - La IP fija hace que la URL y el certificado no cambien entre subidas: la app móvil se compila una sola vez.
+- La segmentación de red del P3 se aplica con NetworkPolicies (`infra/k8s/base/redes.yaml`): ninguna conexión entra a un Pod salvo por los caminos permitidos. En EKS las aplica el agente de políticas del VPC CNI.
 - Ninguna llave va en el repo: las de Rapyd salen de `.env` a un Secret y los certificados quedan fuera del repo.
 - Costo: unos US$0,55 por hora de créditos mientras el clúster está arriba. Se sube para probar y se baja al terminar.
 
@@ -159,7 +160,6 @@ Si el equipo prefiere otro escenario, estas opciones también son intercambios c
 ## 4. Límites conocidos
 
 - Una petición que ya iba en camino cuando cae un nodo puede fallar; el usuario la repite.
-- El registro acepta latidos de cualquier Pod de la red interna. Faltan NetworkPolicies que lo limiten.
 - Si los dos registros caen, el balanceador sigue con la última lista conocida; no ve réplicas nuevas hasta que un registro vuelva.
 - En AWS todos los nodos están en una sola zona, porque los discos de las bases van atados a una zona. Si cae la zona entera, cae el sistema.
 - La recarga se confirma consultando el pago al volver de Rapyd, no por webhook.
