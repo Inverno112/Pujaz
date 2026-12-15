@@ -95,6 +95,8 @@ plataforma() {
   # Operador de las copias de PostgreSQL. metrics-server ya viene como addon de EKS.
   kubectl apply --server-side -f "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v${CNPG_VERSION}/cnpg-${CNPG_VERSION}.yaml"
   kubectl -n cnpg-system rollout status deployment cnpg-controller-manager --timeout=300s
+  # Descheduler: vuelve a repartir los Pods cuando regresa un nodo caído.
+  kubectl apply -f infra/k8s/plataforma/descheduler.yaml
 }
 
 secretos() {
