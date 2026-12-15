@@ -53,3 +53,18 @@ variable "imagenes" {
     "pz-latido-sc",
   ]
 }
+
+# Repositorio de GitHub que corre el CI/CD, tal como lo firma GitHub en el token OIDC (claim
+# "sub"). El fork usa el formato inmutable: repo:<dueño>@<id dueño>/<repo>@<id repo>.
+# Se consulta con: gh api repos/dasayo/Pujaz/actions/oidc/customization/sub
+variable "ci_repositorio" {
+  description = "Prefijo del sub del token OIDC de GitHub"
+  type        = string
+  default     = "repo:dasayo@83363300/Pujaz@1407162669"
+}
+
+variable "ci_rama" {
+  description = "Única rama que puede asumir el rol del CI/CD"
+  type        = string
+  default     = "feat/despliegue-aws"
+}

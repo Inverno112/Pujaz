@@ -75,6 +75,7 @@ infra/aws.sh arriba      # ~20 min (EKS tarda ~10)
 infra/aws.sh estado      # nodos, pods, HPA, bases y la URL
 infra/aws.sh movil       # comando para compilar la app móvil contra la nube
 infra/aws.sh imagenes    # después de cambiar código (con commit): sube solo lo que cambió
+infra/aws.sh config      # vuelve a cargar secretos (.env), certificado y URLs públicas
 infra/aws.sh abajo       # borra clúster y red; deja imágenes, IP fija y certificado
 infra/aws.sh abajo-todo  # borra también las imágenes y la IP fija
 ```
@@ -91,6 +92,30 @@ infra/aws.sh abajo-todo  # borra también las imágenes y la IP fija
   reconstruye lo que cambió.
 - **`abajo`** primero borra el namespace (suelta el balanceador y los discos de las bases, que
   Terraform no conoce), luego destruye y al final lista lo que pudiera seguir cobrando: debe salir vacío.
+
+#### CI/CD con GitHub Actions (`.github/workflows/imagenes-aws.yml`)
+
+Construir las 13 imágenes en un Mac ARM y subirlas por una conexión lenta es lo más pesado del
+despliegue. Con el CI/CD, el push a `feat/despliegue-aws` basta: GitHub construye y despliega.
+
+| Job | Qué hace |
+|---|---|
+| `imagenes` (CI) | `infra/aws.sh subir`: construye en amd64 y sube a ECR solo las imágenes cuya carpeta cambió (misma etiqueta que el script local) |
+| `despliegue` (CD) | Si el clúster está prendido, `infra/aws.sh desplegar`: aplica el overlay con esas imágenes y espera. Si está apagado, no hace nada; `arriba` usará las imágenes ya subidas |
+
+- **Se dispara** con push a `feat/despliegue-aws` que cambie código (`Pz_*`), el contrato,
+  `infra/k8s`, `infra/aws.sh` o el propio workflow; también a mano desde la pestaña Actions.
+  Un push solo de documentos no lo dispara.
+- **Credenciales sin llaves:** GitHub firma un token OIDC para el job y AWS lo cambia por
+  credenciales temporales del rol `pujaz-ci` (`infra/terraform/aws/ci.tf`). El rol solo acepta la
+  rama `feat/despliegue-aws` del fork `dasayo/Pujaz`, solo puede subir a los repositorios `pz-*` de
+  ECR y entra al clúster con una entrada de acceso de EKS.
+- **Variables del repositorio** (Settings → Secrets and variables → Actions → Variables):
+  `AWS_ROL_CI` = salida `rol_ci` de Terraform; `CD_PAUSADO` = `1` para que no despliegue (por
+  ejemplo, durante las pruebas de caída), aunque igual sube imágenes.
+- **Lo que no hace:** los secretos (`.env`), el certificado y el dominio no pasan por GitHub. Se
+  cargan desde el computador con `infra/aws.sh config`, que manda pocos kilobytes. Subir o bajar el
+  clúster (`arriba`/`abajo`) también es local, porque el estado de Terraform solo está ahí.
 
 ### 4. Comprobar y probar
 

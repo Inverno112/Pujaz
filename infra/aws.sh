@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Despliegue en AWS (EKS). Uso: infra/aws.sh preparar | arriba | imagenes | config | estado | movil | abajo | abajo-todo
+# Despliegue en AWS (EKS). Uso: infra/aws.sh preparar | arriba | imagenes | subir | desplegar | config | estado | movil | abajo | abajo-todo
 #   preparar    sin clúster (sin costo por hora): repositorios de ECR, IP fija, certificado e imágenes
 #   arriba      crea el clúster (Terraform), sube las imágenes que falten y despliega Pujaz
 #   imagenes    después de cambiar código (con commit): sube las imágenes que cambiaron y despliega
+#   subir       solo construye y sube a ECR las imágenes que cambiaron (lo usa el CI)
+#   desplegar   solo aplica el overlay con las imágenes del commit y espera (lo usa el CD)
 #   config      vuelve a cargar secretos, certificado y URLs públicas (p. ej. tras crear el dominio en .env)
 #   estado      nodos, pods, HPA, bases y la URL
 #   movil       el comando para compilar la app móvil contra la nube
@@ -15,8 +17,9 @@ TF="terraform -chdir=infra/terraform/aws"
 export KUBECONFIG="$PWD/infra/terraform/aws/kubeconfig"
 CERTS="${CERTS:-$HOME/.pujaz-aws-certs}"   # fuera del repo
 # Dominio público opcional (DuckDNS apuntando a la IP fija): con él, certificado de Let's Encrypt.
-DOMINIO="$(grep -E '^DUCKDNS_DOMINIO=' .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '[:space:]"')"
+DOMINIO="$( (grep -E '^DUCKDNS_DOMINIO=' .env 2>/dev/null || true) | tail -1 | cut -d= -f2- | tr -d '[:space:]"')"
 DOMINIO="${DOMINIO:+$DOMINIO.duckdns.org}"
+DOMINIO="${PUJAZ_DOMINIO:-$DOMINIO}"   # el CI no tiene .env: le pasa el dominio completo
 LEGO="$CERTS/lego/certificates"
 CNPG_VERSION=1.30.3
 
@@ -37,6 +40,14 @@ etiqueta() {
 }
 
 ip_entrada() { $TF output -raw ip_entrada; }
+
+# IP fija y subred del balanceador. Con el clúster arriba se leen del Service del WAF (así el
+# CI, que no tiene el estado de Terraform, puede desplegar); si no existe, salen de Terraform.
+anotacion_entrada() {
+  kubectl -n pujaz get svc pz-waf-fw -o "jsonpath={.metadata.annotations.service\.beta\.kubernetes\.io/aws-load-balancer-$1}" 2>/dev/null || true
+}
+eip_entrada() { local v; v="$(anotacion_entrada eip-allocations)"; if [ -n "$v" ]; then echo "$v"; else $TF output -raw eip_entrada; fi; }
+subred_entrada() { local v; v="$(anotacion_entrada subnets)"; if [ -n "$v" ]; then echo "$v"; else $TF output -raw subred_entrada; fi; }
 
 infraestructura() {
   $TF init -input=false
@@ -129,7 +140,7 @@ desplegar() {
     n="pz-${c//_/-}"
     reemplazos+=(-e "s#image: pujaz/$n:local#image: $reg/$n:$(etiqueta "$c")#")
   done
-  reemplazos+=(-e "s#EIP_ENTRADA#$($TF output -raw eip_entrada)#" -e "s#SUBRED_ENTRADA#$($TF output -raw subred_entrada)#")
+  reemplazos+=(-e "s#EIP_ENTRADA#$(eip_entrada)#" -e "s#SUBRED_ENTRADA#$(subred_entrada)#")
   kubectl kustomize --load-restrictor LoadRestrictionsNone infra/k8s/aws | sed "${reemplazos[@]}" | kubectl apply -f -
   kubectl -n pujaz set env deployment/pz-api-ag CORS_ORIGIN="$(web)"
   kubectl -n pujaz set env deployment/pz-billetera-cl PAGOS_URL_REGRESO="$(web)/billetera/recarga"
@@ -200,7 +211,8 @@ bajar_kubernetes() {
 case "${1:-}" in
   preparar) # sin costo por hora; hacer commit antes (las etiquetas salen del commit)
     $TF init -input=false
-    $TF apply -input=false -auto-approve -target=aws_ecr_repository.imagen -target=aws_eip.entrada
+    $TF apply -input=false -auto-approve -target=aws_ecr_repository.imagen -target=aws_eip.entrada \
+      -target=aws_iam_role_policy.ci
     certificado
     certificado_publico
     imagenes
@@ -219,6 +231,13 @@ case "${1:-}" in
     ;;
   imagenes)
     imagenes
+    desplegar
+    esperar
+    ;;
+  subir)
+    imagenes
+    ;;
+  desplegar)
     desplegar
     esperar
     ;;

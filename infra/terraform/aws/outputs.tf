@@ -29,3 +29,8 @@ output "subred_entrada" {
   description = "Subred del balanceador: la misma zona de los nodos"
   value       = module.vpc.public_subnets[0]
 }
+
+output "rol_ci" {
+  description = "Rol que asume GitHub Actions (variable AWS_ROL_CI del repositorio)"
+  value       = aws_iam_role.ci.arn
+}
