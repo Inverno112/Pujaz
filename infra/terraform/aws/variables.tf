@@ -22,6 +22,12 @@ variable "tipo_nodo" {
   default     = "m7i-flex.large"
 }
 
+variable "tipo_nodo_carga" {
+  description = "Tipo de máquina del nodo de carga (k6); solo se prende durante la prueba de rendimiento"
+  type        = string
+  default     = "c7i-flex.large"
+}
+
 variable "nodos_spot" {
   description = "Nodos que van en máquinas Spot (más baratas, pero AWS puede reclamarlas). Sirve si la cuota On-Demand no alcanza para los 4 nodos, por ejemplo [\"app-2\", \"data-2\"]"
   type        = set(string)

@@ -1,13 +1,10 @@
 # Prueba de rendimiento del balanceador (P4) dentro del clúster de AWS.
-# k6 corre en data-2 (tiene solo las copias pasivas) y ataca al WAF por su Service interno con la
-# query GraphQL `items`: WAF → proxy → gateway → balanceador → catálogo. Así la conexión de quien
-# prueba no entra en la medición. El rango interno de los pods está exento del límite del WAF
+# k6 corre en el nodo "carga", aparte de los 4 de la vista (no les quita cómputo), y ataca al WAF
+# por su Service interno con la query GraphQL `items`: WAF → proxy → gateway → balanceador →
+# catálogo. Así la conexión de quien prueba no entra en la medición. El rango interno de los pods está exento del límite del WAF
 # (infra/k8s/aws/ip-confiables.conf); el tráfico de internet sigue limitado.
 #
-# Uso:
-#   kubectl -n pujaz delete job pz-carga --ignore-not-found
-#   kubectl apply -f infra/pruebas/carga/k6.yaml
-#   kubectl -n pujaz logs -f job/pz-carga
+# Uso: infra/pruebas/aws_evidencia.sh carga (prende el nodo de carga, corre esto y lo apaga).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -64,9 +61,9 @@ spec:
   template:
     spec:
       restartPolicy: Never
-      nodeSelector: {pujaz/nodo: data-2}
+      nodeSelector: {pujaz/nodo: carga}
       tolerations:
-        - {key: role, operator: Equal, value: data, effect: NoSchedule}
+        - {key: role, operator: Equal, value: carga, effect: NoSchedule}
       containers:
         - name: k6
           image: grafana/k6:latest
@@ -74,7 +71,7 @@ spec:
           env:
             - {name: NIVELES, value: "1 50 100 200 500"}
           resources:
-            requests: {cpu: 500m, memory: 512Mi}
+            requests: {cpu: 1500m, memory: 2Gi}
           volumeMounts:
             - {name: prueba, mountPath: /prueba}
       volumes:

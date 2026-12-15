@@ -1,4 +1,5 @@
-# Clúster EKS con los 4 nodos de la vista de despliegue: app-1, app-2, data-1 y data-2.
+# Clúster EKS con los 4 nodos de la vista de despliegue (app-1, app-2, data-1 y data-2) y un
+# quinto nodo, "carga", que solo se prende durante la prueba de rendimiento.
 
 data "aws_availability_zones" "disponibles" {
   state = "available"
@@ -7,11 +8,14 @@ data "aws_availability_zones" "disponibles" {
 locals {
   zonas = slice(data.aws_availability_zones.disponibles.names, 0, 2)
 
+  # taint: quién no tolera el nodo. "carga" arranca en 0 máquinas (no cobra) y
+  # infra/pruebas/aws_evidencia.sh lo sube a 1 solo mientras corre k6.
   nodos = {
-    "app-1"  = { rol = "app" }
-    "app-2"  = { rol = "app" }
-    "data-1" = { rol = "datos" }
-    "data-2" = { rol = "datos" }
+    "app-1"  = { rol = "app", tipo = var.tipo_nodo, maquinas = 1, taint = null }
+    "app-2"  = { rol = "app", tipo = var.tipo_nodo, maquinas = 1, taint = null }
+    "data-1" = { rol = "datos", tipo = var.tipo_nodo, maquinas = 1, taint = "data" }
+    "data-2" = { rol = "datos", tipo = var.tipo_nodo, maquinas = 1, taint = "data" }
+    "carga"  = { rol = "carga", tipo = var.tipo_nodo_carga, maquinas = 0, taint = "carga" }
   }
 }
 
@@ -92,12 +96,12 @@ module "eks" {
   eks_managed_node_groups = {
     for nombre, nodo in local.nodos : nombre => {
       ami_type       = "AL2023_x86_64_STANDARD"
-      instance_types = [var.tipo_nodo]
+      instance_types = [nodo.tipo]
       capacity_type  = contains(var.nodos_spot, nombre) ? "SPOT" : "ON_DEMAND"
 
-      min_size     = 1
+      min_size     = nodo.maquinas
       max_size     = 1
-      desired_size = 1
+      desired_size = nodo.maquinas
 
       # Todos en la misma zona: un disco EBS solo se monta en su zona, y un nodo
       # recreado en otra dejaría a su base sin disco.
@@ -108,14 +112,15 @@ module "eks" {
         "pujaz/nodo" = nombre
       }
 
-      # Los nodos de datos solo reciben las bases y sus copias (las que toleran el taint).
-      taints = nodo.rol == "datos" ? {
-        datos = {
+      # Los nodos de datos solo reciben las bases y sus copias, y el de carga solo k6
+      # (los que toleran el taint).
+      taints = nodo.taint == null ? {} : {
+        rol = {
           key    = "role"
-          value  = "data"
+          value  = nodo.taint
           effect = "NO_SCHEDULE"
         }
-      } : {}
+      }
 
       # Con prefijos de IP caben más pods; el kubelet debe saberlo.
       cloudinit_pre_nodeadm = [{
@@ -141,4 +146,16 @@ resource "aws_ecr_repository" "imagen" {
   name                 = each.value
   image_tag_mutability = "MUTABLE"
   force_delete         = true # que destroy no falle por las imágenes guardadas
+}
+
+# --- IP pública fija de la entrada ---
+# Se la asigna el balanceador de red (NLB) del WAF. Sobrevive a "infra/aws.sh abajo", como las
+# imágenes: la URL y el certificado son los mismos cada vez que se sube, y la app móvil se
+# compila una sola vez.
+resource "aws_eip" "entrada" {
+  domain = "vpc"
+
+  tags = {
+    Name = "${var.nombre}-entrada"
+  }
 }
