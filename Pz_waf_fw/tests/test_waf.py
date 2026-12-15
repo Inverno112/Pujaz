@@ -121,6 +121,19 @@ class ModSecurityCRS(unittest.TestCase):
                 with self.subTest(port=port, operacion=nombre):
                     self.assertEqual(self.post(port, payload, {'Authorization': f'Bearer {JWT}'}), 200)
 
+    def test_post_con_expect_100_continue_pasa(self):
+        # Dart (app móvil) y PowerShell mandan este encabezado en los POST.
+        payload = LEGITIMAS[next(iter(LEGITIMAS))]
+        for port in PORTS:
+            with self.subTest(port=port):
+                self.assertEqual(self.post(port, payload, {'Expect': '100-continue'}), 200)
+
+    def test_cabecera_prohibida_sigue_bloqueada(self):
+        for port in PORTS:
+            with self.subTest(port=port):
+                self.assertEqual(self.post(port, LEGITIMAS[next(iter(LEGITIMAS))],
+                                           {'X-HTTP-Method-Override': 'DELETE'}), 403)
+
     def test_ataques_en_el_cuerpo_se_bloquean(self):
         for port in PORTS:
             for nombre, payload in ATAQUES.items():
