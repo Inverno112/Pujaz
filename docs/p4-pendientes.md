@@ -162,7 +162,7 @@ Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
 
 ### 3.2 Detalles por corregir
 
-1. **Las fotos de la app pasan por el front web.** `pz-movil-rp` pide `/lotes/` a `pz-web-fe`; el proxy de la app no debe depender del front web. Hoy la NetworkPolicy deja ese camino abierto para que las fotos carguen. Debe ir por el gateway hacia el catálogo.
+1. ~~**Las fotos de la app pasan por el front web.**~~ Corregido: las fotos (`/lotes/<archivo>`) las sirve `Pz_catalogo_cl` desde `static/lotes/`. Los dos proxies mandan `/lotes/` a `pz-api-ag`, que las pide al catálogo por `pz-balanceador-lb`. `pz-web-fe` vuelve a recibir solo de `pz-web-rp`. Falta un validador para fotos subidas por usuarios (hoy solo hay fotos semilla).
 2. **La exención del WAF para k6 es permanente.** La red interna del clúster queda sin límite de frecuencia todo el tiempo; debería aplicarse solo mientras corre la prueba.
 3. **Reparto después de una caída.** Cuando un nodo de aplicación vuelve, los Pods se quedan en el otro. Hay que repartirlos de nuevo y repetir la búsqueda de la rodilla.
 4. **HPA en `Pz_api_ag`: por decidir.** La vigilancia de la prueba solo guardó el consumo por nodo. Hay que registrar también el consumo por Pod para ver si el gateway llega a 1 núcleo.

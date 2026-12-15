@@ -9,6 +9,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar el código fuente
 COPY src/ /app/src/
 
+# Fotos de las piezas de ejemplo (GET /lotes/<archivo>)
+COPY static/ /app/static/
+
 # Exponer el puerto
 EXPOSE 8000
 

@@ -15,10 +15,14 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname) },
   cacheComponents: true,
   partialPrefetching: true,
-  // En desarrollo, el navegador manda /graphql (HTTP) a Next.js y este lo reenvía al gateway.
+  // En desarrollo, el navegador manda /graphql (HTTP) y las fotos de los lotes (/lotes/) a
+  // Next.js y este las reenvía al gateway, que pide las fotos al catálogo.
   // En Docker lo atiende antes Nginx, que también reenvía el WebSocket.
   async rewrites() {
-    return [{ source: '/graphql', destination: GATEWAY_URL }]
+    return [
+      { source: '/graphql', destination: GATEWAY_URL },
+      { source: '/lotes/:archivo', destination: `${new URL(GATEWAY_URL).origin}/lotes/:archivo` },
+    ]
   },
 }
 

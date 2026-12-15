@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from src.api.routes import items
+from src.api.routes import items, lotes
 
 app = FastAPI(
     title="Microservicio de Catálogo - Pujaz",
@@ -8,6 +8,7 @@ app = FastAPI(
 )
 
 app.include_router(items.router)
+app.include_router(lotes.router)
 
 @app.get("/")
 def read_root():

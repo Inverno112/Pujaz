@@ -74,8 +74,6 @@ services:
     - perimetro
     - edge
     depends_on:
-      pz-web-fe:
-        condition: service_healthy
       pz-api-ag:
         condition: service_healthy
     healthcheck:

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { buildGateway } from './app.js';
 import { ConfigError, loadConfig, type Config } from './config.js';
+import { createPhotoHandler } from './infrastructure/http/lotes.js';
 import { attachWebSocket } from './server.js';
 
 function fail(message: string): never {
@@ -21,7 +22,12 @@ const config = readConfig();
 
 const { yoga, priceEvents } = buildGateway(config);
 
-const httpServer = createServer(yoga);
+// Las fotos de las piezas (/lotes/<archivo>) se atienden antes de Yoga; lo demás es GraphQL.
+const servePhoto = createPhotoHandler(config.useMocks ? null : config.msCatalogoUrl);
+const httpServer = createServer((req, res) => {
+  if (servePhoto(req, res)) return;
+  void yoga(req, res);
+});
 attachWebSocket(httpServer, yoga);
 
 httpServer.listen(config.port, () => {

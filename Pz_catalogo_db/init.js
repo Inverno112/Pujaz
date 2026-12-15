@@ -2,7 +2,7 @@ db = db.getSiblingDB('pujaz_catalogo');
 
 db.articulos.createIndex({ name: "text", description: "text", category: "text" });
 
-// Las fotos las sirve Pz_web_fe desde public/lotes/ (ver Pz_web_fe/public/lotes/CREDITOS.md).
+// Las fotos las sirve Pz_catalogo_cl desde static/lotes/ (GET /lotes/<archivo>, por el gateway; ver Pz_catalogo_cl/static/lotes/CREDITOS.md).
 db.articulos.insertMany([
   { _id: ObjectId("60d5ec49f1b2c3d4e5f60001"), name: "Reloj Vintage", category: "antigüedades", description: "Reloj de bolsillo de 1920.", images: ["/lotes/reloj-vintage.jpg"], documents: [], basePrice: 100000.00 },
   { _id: ObjectId("60d5ec49f1b2c3d4e5f60002"), name: "Pintura Abstracta", category: "arte", description: "Óleo sobre lienzo original.", images: ["/lotes/pintura-abstracta.jpg"], documents: [], basePrice: 250000.00 },
