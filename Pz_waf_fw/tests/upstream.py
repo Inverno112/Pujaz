@@ -34,6 +34,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.flush()
             self.close_connection = True
             return
+        self.reply()
+
+    def do_POST(self):
+        # Peticiones GraphQL por POST: lee el cuerpo y responde 200 si le llegó.
+        self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        self.reply()
+
+    def log_message(self, *args):
+        pass
+
+    def reply(self):
         body = json.dumps({'data': {'__typename': 'Query'}, 'headers': dict(self.headers)}).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')

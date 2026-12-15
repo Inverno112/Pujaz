@@ -41,7 +41,8 @@ spec:
             tcpSocket: {port: 8080}
             periodSeconds: 5
           resources:
-            requests: {cpu: 50m, memory: 32Mi}
+            # ModSecurity carga las ~865 reglas de OWASP CRS en memoria (unos 50 Mi en total).
+            requests: {cpu: 50m, memory: 64Mi}
           volumeMounts:
             - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
       volumes:

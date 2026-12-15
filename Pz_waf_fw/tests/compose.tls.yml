@@ -1,4 +1,5 @@
 # Entorno aislado: WAF y proxies reales; upstream HTTP/WS controlado.
+# test_tls.py prueba el canal (TLS, WSS); test_waf.py, las reglas de ModSecurity + OWASP CRS.
 services:
   test:
     image: python:3.12-alpine
@@ -6,9 +7,10 @@ services:
     network_mode: service:waf
     environment:
       TLS_TEST_PORTS: '8080,8081'
-    command: python /test/tests/test_tls.py
+    command: sh -c 'python /test/tests/test_tls.py && python /test/tests/test_waf.py'
     volumes:
       - ./test_tls.py:/test/tests/test_tls.py:ro
+      - ./test_waf.py:/test/tests/test_waf.py:ro
       - ../certs/ca.crt:/test/certs/ca.crt:ro
     depends_on:
       - waf

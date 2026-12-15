@@ -146,7 +146,7 @@ jobs:
         run: python3 Pz_waf_fw/generate_certificates.py
       - name: Construir y arrancar el canal aislado
         run: docker compose -p pujaz-tls-test -f Pz_waf_fw/tests/compose.tls.yml up -d --build --wait
-      - name: Validar Nginx y HTTPS-WSS con certificado verificado
+      - name: Validar Nginx, HTTPS-WSS y reglas de ModSecurity (OWASP CRS)
         run: |
           docker compose -p pujaz-tls-test -f Pz_waf_fw/tests/compose.tls.yml exec -T waf nginx -t
           docker compose -p pujaz-tls-test -f Pz_waf_fw/tests/compose.tls.yml run --rm test
