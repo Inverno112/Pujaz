@@ -72,7 +72,9 @@ module "eks" {
     vpc-cni = {
       before_compute = true
       # Prefijos de IP: más pods por nodo (sin esto, ~29 en m7i-flex.large).
+      # enableNetworkPolicy: aplica las NetworkPolicies de infra/k8s/base/redes.yaml.
       configuration_values = jsonencode({
+        enableNetworkPolicy = "true"
         env = {
           ENABLE_PREFIX_DELEGATION = "true"
           WARM_PREFIX_TARGET       = "1"
