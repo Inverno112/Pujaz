@@ -5,7 +5,9 @@
 #   infra/pruebas/aws_evidencia.sh vigilar <etiqueta> <s> HPA y consumo cada 15 s durante <s> segundos
 #   infra/pruebas/aws_evidencia.sh carga [etiqueta] ["niveles"] [base_ok]  prende el nodo de carga, corre k6 vigilando el HPA y lo apaga
 #                                                         (por defecto: carga, "1 50 100 200 500")
-#   infra/pruebas/aws_evidencia.sh caida <nodo> <modo>    infra/pruebas/caida_nodo.py con fotos antes y después
+#   infra/pruebas/aws_evidencia.sh caida <nodo> <modo> [etiqueta]  caida_nodo.py con fotos y el activo de cada base cada 5 s
+#   infra/pruebas/aws_evidencia.sh activos                el activo de cada base y su nodo, una vez
+#   infra/pruebas/aws_evidencia.sh activar-en <data-N>     deja el activo de todas las bases en ese nodo (switchover)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 export KUBECONFIG="${KUBECONFIG:-$PWD/infra/terraform/aws/kubeconfig}"
@@ -67,6 +69,82 @@ grupo() {
   aws eks list-nodegroups --cluster-name "$CLUSTER" --query "nodegroups[?starts_with(@, '$1-')] | [0]" --output text
 }
 
+# Una línea con el activo de cada base y su nodo (para ver el segundo de cada promoción).
+activos() {
+  local T="--request-timeout=6s" nodos pods linea c p m r
+  nodos="$(kubectl $T get nodes -L pujaz/nodo --no-headers 2>/dev/null | awk '{print $1"="$NF}')"
+  pods="$($K $T get pods -o custom-columns=N:.metadata.name,IP:.status.podIP,NODO:.spec.nodeName --no-headers 2>/dev/null)"
+  nodo_de() { local n; n="$(echo "$pods" | awk -v p="$1" '$1==p{print $3}')"; echo "$nodos" | awk -F= -v n="$n" '$1==n{print $2}'; }
+  linea="$(date +%H:%M:%S)"
+  for c in usuarios subastas billetera; do
+    p="$($K $T get cluster.postgresql.cnpg.io "pz-$c-db" -o jsonpath='{.status.currentPrimary}' 2>/dev/null)"
+    linea="$linea pg-$c=${p##*-}($(nodo_de "$p"))"
+  done
+  for c in catalogo postpuja; do
+    m=""
+    for i in 0 1; do
+      m="$($K $T exec "pz-$c-db-$i" -- mongosh --quiet --eval \
+        'rs.status().members.filter(x=>x.stateStr=="PRIMARY").map(x=>x.name.split(".")[0])[0]||"ninguno"' 2>/dev/null)" && break
+    done
+    linea="$linea mongo-$c=${m##*-}($(nodo_de "$m"))"
+  done
+  r="$($K $T exec pz-notificaciones-centinela-0 -- redis-cli -p 26379 sentinel get-master-addr-by-name notificaciones 2>/dev/null | head -1)"
+  r="${r%%.*}"   # Sentinel anuncia el nombre del Pod (pz-notificaciones-db-N.pz-notificaciones-db)
+  linea="$linea redis=${r##*-}($(nodo_de "$r"))"
+  echo "$linea"
+}
+
+# Deja el activo de cada base en un nodo de datos (switchover controlado), para que la caída de
+# ese nodo pruebe la promoción de todas las bases. Cada base elige su activo sola al arrancar.
+activar_en() {
+  local destino="$1" nodo c p m r
+  nodo="$(kubectl get nodes -l "pujaz/nodo=$destino" -o name | head -1)"; nodo="${nodo#node/}"
+  for c in usuarios subastas billetera; do
+    p="$($K get pods -l "cnpg.io/cluster=pz-$c-db,cnpg.io/podRole=instance" --field-selector "spec.nodeName=$nodo" -o name | head -1)"; p="${p#pod/}"
+    [ -n "$p" ] || { echo "pg-$c: sin instancia en $destino"; continue; }
+    if [ "$($K get cluster.postgresql.cnpg.io "pz-$c-db" -o jsonpath='{.status.currentPrimary}')" != "$p" ]; then
+      $K patch cluster.postgresql.cnpg.io "pz-$c-db" --subresource=status --type=merge -p "{\"status\":{\"targetPrimary\":\"$p\"}}" >/dev/null
+      echo "pg-$c: cambio de activo pedido hacia $p"
+    fi
+  done
+  for c in catalogo postpuja; do
+    for i in 0 1; do
+      [ "$($K get pod "pz-$c-db-$i" -o jsonpath='{.spec.nodeName}')" = "$nodo" ] && continue
+      # El miembro que no está en el destino cede el puesto si es el activo.
+      m="$($K exec "pz-$c-db-$i" -- mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null)"
+      if [ "$m" = "true" ]; then
+        $K exec "pz-$c-db-$i" -- mongosh --quiet --eval 'rs.stepDown(60)' >/dev/null 2>&1
+        echo "mongo-$c: pz-$c-db-$i cedió el puesto"
+      fi
+    done
+  done
+  r="$($K exec pz-notificaciones-centinela-0 -- redis-cli -p 26379 sentinel get-master-addr-by-name notificaciones | head -1)"
+  r="${r%%.*}"
+  if [ -n "$r" ] && [ "$($K get pod "$r" -o jsonpath='{.spec.nodeName}')" != "$nodo" ]; then
+    $K exec pz-notificaciones-centinela-0 -- redis-cli -p 26379 sentinel failover notificaciones >/dev/null
+    echo "redis: cambio de principal pedido"
+  fi
+  echo "Esperando a que cada base tenga su activo en $destino"
+  for _ in $(seq 1 36); do
+    activos | tee /dev/stderr | grep -q "($( [ "$destino" = data-1 ] && echo data-2 || echo data-1))\|()" || return 0
+    sleep 5
+  done
+  echo "Alguna base no quedó activa en $destino" >&2
+  return 1
+}
+
+# Exención del WAF para k6: la red interna no cuenta para los límites solo mientras corre la prueba.
+exencion_waf() { # 1 = poner, 0 = quitar
+  if [ "$1" = 1 ]; then
+    $K create configmap waf-listas --from-literal=ip-confiables.conf="10.20.0.0/16 1;" --dry-run=client -o yaml | kubectl apply -f -
+  else
+    $K create configmap waf-listas --from-file=infra/k8s/aws/ip-confiables.conf --dry-run=client -o yaml | kubectl apply -f -
+  fi
+  # La lista va montada como archivo suelto (subPath): el WAF la lee al arrancar.
+  $K rollout restart deployment/pz-waf-fw
+  $K rollout status deployment/pz-waf-fw --timeout=180s
+}
+
 nodo_carga() { # 1 = prender, 0 = apagar
   aws eks update-nodegroup-config --cluster-name "$CLUSTER" --nodegroup-name "$(grupo carga)" \
     --scaling-config "minSize=0,maxSize=1,desiredSize=$1" >/dev/null
@@ -78,6 +156,7 @@ vigilar() {
     titulo "HPA"
     $K get hpa --no-headers
     kubectl top nodes --no-headers
+    $K top pods --containers --no-headers 2>/dev/null | sort -k3 -h -r | head -25
     sleep 15
   done
 }
@@ -94,10 +173,11 @@ case "${1:-}" in
     niveles="${3:-1 50 100 200 500}"
     base_ok="${4:-0}"   # último nivel ya medido sin errores (para buscar la rodilla desde ahí)
     # El nodo de carga cobra solo mientras corre la prueba: se apaga pase lo que pase.
-    trap 'echo "Apagando el nodo de carga"; nodo_carga 0' EXIT
+    trap 'echo "Quitando la exención del WAF y apagando el nodo de carga"; exencion_waf 0; nodo_carga 0' EXIT
     nodo_carga 1
     echo "Esperando el nodo de carga (2-3 min)"
     until kubectl get nodes -l pujaz/nodo=carga --no-headers 2>/dev/null | grep -q ' Ready'; do sleep 10; done
+    exencion_waf 1
     foto > "$DIR/foto-antes-$et.txt" 2>&1
     $K delete job pz-carga --ignore-not-found
     sed "s/{name: NIVELES, value: \"[^\"]*\"}/{name: NIVELES, value: \"$niveles\"}/; s/{name: BASE_OK, value: \"[^\"]*\"}/{name: BASE_OK, value: \"$base_ok\"}/" infra/pruebas/carga/k6.yaml | kubectl apply -f -
@@ -114,13 +194,24 @@ case "${1:-}" in
     foto > "$DIR/foto-despues-$et.txt" 2>&1
     echo "Guardado en $DIR (k6-$et.txt, hpa-$et.txt y fotos)"
     ;;
+  activos)
+    activos
+    ;;
+  activar-en)
+    activar_en "${2:?nodo de datos: data-1 o data-2}"
+    ;;
   caida)
     nodo="${2:?nodo: app-1, app-2, data-1 o data-2}"
     modo="${3:-aws}"
     export PUJAZ_URL="${PUJAZ_URL:-https://$(terraform -chdir=infra/terraform/aws output -raw ip_entrada):8080}"
-    foto > "$DIR/foto-antes-caida-$nodo.txt" 2>&1
-    python3 infra/pruebas/caida_nodo.py "$nodo" "$modo" | tee "$DIR/caida-$nodo-$modo.txt"
-    foto > "$DIR/foto-despues-caida-$nodo.txt" 2>&1
+    et="${4:-$nodo-$modo}"
+    foto > "$DIR/foto-antes-caida-$et.txt" 2>&1
+    # Mientras dura la caída, el activo de cada base cada 5 s (con su nodo).
+    ( while :; do activos; sleep 5; done ) > "$DIR/activos-$et.txt" 2>&1 &
+    vigia=$!
+    python3 infra/pruebas/caida_nodo.py "$nodo" "$modo" | tee "$DIR/caida-$et.txt"
+    kill "$vigia" 2>/dev/null
+    foto > "$DIR/foto-despues-caida-$et.txt" 2>&1
     echo "Guardado en $DIR"
     ;;
   *)

@@ -46,5 +46,7 @@ configMapGenerator:
   - name: waf-listas
     namespace: pujaz
     files: [ip-confiables.conf]
+    # Nombre fijo: la prueba de carga lo cambia mientras corre k6.
+    options: {disableNameSuffixHash: true}
 
 # Imágenes en ECR: las fija infra/aws.sh con "kustomize edit set image" (lleva el número de cuenta).
