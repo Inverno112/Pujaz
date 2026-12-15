@@ -6,7 +6,7 @@ Estado de cada requisito del enunciado del Prototipo 4 a la fecha (14-dic-2026, 
 
 | Requisito del enunciado | Estado | Qué falta |
 |---|---|---|
-| Load Balancer | Hecho y medido | Rodilla en 1718 usuarios en EKS (2.8), con la carga cargada a un nodo. Repetición con la carga repartida y el WAF con ModSecurity, cortada: 1000 usuarios (397 peticiones/s, 1,38 s) y 1500 (422 peticiones/s, 2,31 s), ambos sin errores. Falta seguir desde 1500 (3.1). |
+| Load Balancer | Hecho y medido | **Rodilla en 3109 usuarios** en EKS, con la carga repartida en los dos nodos y el WAF con ModSecurity (techo ~410 peticiones/s). La primera medición (1718) corrió sobre medio clúster. Ver [rendimiento/analisis-eks.md](rendimiento/analisis-eks.md). |
 | Segundo patrón de rendimiento (HPA) | Hecho y probado | Subió de 2 a 4 copias con la carga y volvió a 2 sin ella (2.8). |
 | Replicación (Hot spare) | Hecho y probado | D1–D4 en EKS: 0 recargas confirmadas perdidas y ventanas con fallos de 10,6 s como máximo. Ver [confiabilidad/informe.md](confiabilidad/informe.md). |
 | Service Discovery | Hecho | — |
@@ -163,7 +163,7 @@ Evidencia completa en `docs/pruebas-aws/2026-12-14/`.
 2. ~~**Despliegue de los arreglos y pruebas de humo.**~~ Hecho, desplegado por el CI/CD desde GitHub. Por `https://pujaz.duckdns.org`: web 200, catálogo y login responden, la foto `/lotes/reloj-vintage.jpg` llega desde el catálogo (200, `image/jpeg`); inyección SQL, XSS y `../../etc/passwd` en el cuerpo de GraphQL dan 403; un Pod con la etiqueta del proxy móvil ya no llega a `pz-web-fe` y uno con la del proxy web sí; la lista de IP confiables del WAF está vacía fuera de las pruebas de carga.
 3. **Recarga con Rapyd de punta a punta:** desde la web, pagar con una tarjeta de prueba y ver el saldo nuevo.
 4. **App móvil contra la nube:** entrar, ver el catálogo con fotos y pujar (con datos móviles: la red de la universidad bloquea el 8443).
-5. **Terminar la rodilla con la carga repartida:** `infra/pruebas/aws_evidencia.sh carga rodilla-2 "2000 2500 3000 4000" 1500`. Va desde el computador, pero solo manda órdenes: corre dentro del clúster.
+5. ~~**Terminar la rodilla con la carga repartida.**~~ Hecho: **3109 usuarios**, desde 3125 aparecen errores. Los dos nodos de aplicación llegaron al 97–98 % de CPU; el WAF con ModSecurity es lo que más consume (~0,84 núcleos por copia). Ver [rendimiento/analisis-eks.md](rendimiento/analisis-eks.md).
 
 ### 3.2 Detalles por corregir
 
