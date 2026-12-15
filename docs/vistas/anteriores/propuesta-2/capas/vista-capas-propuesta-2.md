@@ -59,7 +59,7 @@ Pz_cierre_cl no tiene lógica propia. Igual que el gateway, solo invoca a un ser
 ### Por qué Pz_latido_sc va en Distribución
 Pz_latido_sc corre en el mismo Pod que su microservicio, pero no hace nada del negocio: su papel es mantener el registro al día. Por eso se dibuja en Distribución y no dentro de cada microservicio.
 
-El tier describe el papel del componente. El Pod en el que corre está en la [vista de despliegue](../opcion-B-kubernetes-en-despliegue/).
+El tier describe el papel del componente. El Pod en el que corre está en la [vista de despliegue](../opcion-B-kubernetes-en-despliegue).
 
 ### Relaciones entre tiers y componentes
 
@@ -156,7 +156,7 @@ Si la conexión ni siquiera se abrió, la petición nunca llegó, y se reintenta
 | Notificaciones | Avisos | Ver mis notificaciones | `GET /notificaciones/{userId}` | Sí |
 | | | Bienvenida, puja superada, ganada o perdida | Por eventos | — |
 
-Las rutas son las de [rest.md](../../../contrato/rest.md) §7, que ya usa el gateway. Las filas "Por eventos" no pasan por el balanceador; están para que se vea el módulo completo.
+Las rutas son las de [rest.md](../../../../contrato/rest.md) §7, que ya usa el gateway. Las filas "Por eventos" no pasan por el balanceador; están para que se vea el módulo completo.
 
 #### 4.1.3 Recorridos
 

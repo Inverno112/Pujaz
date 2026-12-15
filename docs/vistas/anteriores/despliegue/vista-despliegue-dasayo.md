@@ -2,7 +2,7 @@
 
 ## 1. Introducción
 
-Pujaz tiene **20 componentes**, los mismos de la [vista de componentes y conectores](../cc/vista-cc-broker.md):
+Pujaz tiene **20 componentes**, los mismos de la [vista de componentes y conectores](../../cc/vista-cc-broker.md):
 
 - **19 se ejecutan como contenedores Docker** en el host, coordinados por el archivo raíz `docker-compose.yml`. Compose define sus imágenes o contextos de construcción, variables de entorno, subredes, volúmenes y dependencias de arranque.
 - **`Pz_movil_fe` se ejecuta en el dispositivo Android** del usuario, como APK de Flutter.
@@ -13,12 +13,12 @@ La vista se compone de dos diagramas complementarios:
 
 | Diagrama | Qué muestra |
 | --- | --- |
-| [vista-despliegue-subredes.png](./vista-despliegue-subredes.png) ([.drawio](./vista-despliegue-subredes.drawio)) | Dónde se ejecuta cada componente: dispositivo, subred, contenedor, entorno de ejecución y puertos. |
-| [red-segmentacion.png](./red-segmentacion.png) ([.drawio](./red-segmentacion.drawio)) | Las zonas de red y los únicos caminos permitidos entre ellas, con protocolo y puerto. |
+| [vista-despliegue-subredes.png](vista-despliegue-subredes.png) ([.drawio](vista-despliegue-subredes.drawio)) | Dónde se ejecuta cada componente: dispositivo, subred, contenedor, entorno de ejecución y puertos. |
+| [red-segmentacion.png](red-segmentacion.png) ([.drawio](red-segmentacion.drawio)) | Las zonas de red y los únicos caminos permitidos entre ellas, con protocolo y puerto. |
 
 ## 2. Diagrama de despliegue
 
-![Vista de despliegue de Pujaz por subredes](./vista-despliegue-subredes.png)
+![Vista de despliegue de Pujaz por subredes](vista-despliegue-subredes.png)
 
 A la izquierda están los componentes de software y a la derecha los nodos donde se ejecutan. Cada componente apunta a su entorno de ejecución con una flecha punteada `deployed_in`.
 
@@ -47,7 +47,7 @@ El único contenedor con puertos publicados es `pz-waf-fw` (`8080` web y `8081` 
 
 ## 3. Segmentación de red por zonas
 
-![Segmentación de red de Pujaz por zonas](./red-segmentacion.png)
+![Segmentación de red de Pujaz por zonas](red-segmentacion.png)
 
 Todas las subredes internas se declaran con `internal: true`, así que ninguna tiene salida a Internet por sí misma; la exposición se limita a los puertos publicados del WAF.
 

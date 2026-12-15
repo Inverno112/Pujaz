@@ -2,7 +2,7 @@
 
 ## Descripción
 
-Esta vista muestra la **estructura en capas** de Pujaz: grupos de piezas del sistema que ofrecen un conjunto coherente de servicios, unidos por una relación *allowed-to-use* en un solo sentido. Usa los nombres de componentes de la [vista C&C](../cc/vista-cc-broker.md).
+Esta vista muestra la **estructura en capas** de Pujaz: grupos de piezas del sistema que ofrecen un conjunto coherente de servicios, unidos por una relación *allowed-to-use* en un solo sentido. Usa los nombres de componentes de la [vista C&C](../../cc/vista-cc-broker.md).
 
 **Elementos**
 
@@ -69,7 +69,7 @@ Todas las flechas apuntan de quien usa a quien es usado. No llevan el nombre de 
 | Lógica de negocio | Pz_subastas_cl, Pz_billetera_cl, Pz_usuarios_cl, Pz_catalogo_cl, Pz_postpuja_cl, Pz_notificaciones_cl, Pz_cierre_cl | Un contenedor por componente en la red interna |
 | Datos | Pz_subastas_db, Pz_billetera_db, Pz_usuarios_db, Pz_catalogo_db, Pz_postpuja_db, Pz_notificaciones_db, Pz_eventos_mq | Un contenedor por base y el broker, en la red interna |
 
-El navegador web no es un tier: igual que en la [vista C&C](../cc/vista-cc-broker.md), es un actor externo que entra por Pz_waf_fw.
+El navegador web no es un tier: igual que en la [vista C&C](../../cc/vista-cc-broker.md), es un actor externo que entra por Pz_waf_fw.
 
 | Desde | Hacia | Relación | Por qué |
 |---|---|---|---|
@@ -160,7 +160,7 @@ En cada tabla, **"Usa a"** dice a qué pieza pasa la petición: en la misma laye
 
 **Recorrido de una petición móvil:** entra por *Terminación TLS* → pasa las cuatro piezas de *Filtrado* → *Reenvío al proxy del canal* → sale a **Pz_movil_rp**.
 
-El detalle del canal cifrado (escenario de seis partes, táctica y patrón) está en [canal-seguro.md](../../canal-seguro.md).
+El detalle del canal cifrado (escenario de seis partes, táctica y patrón) está en [canal-seguro.md](../../../seguridad/canal-seguro.md).
 
 ### 3.3 Pz_web_rp · proxy inverso (tier Perímetro)
 
@@ -319,10 +319,10 @@ El detalle del canal cifrado (escenario de seis partes, táctica y patrón) est�
 ## 4. Patrones
 
 - **Estructura en capas:** el patrón de esta vista. Se usa de forma estricta (*allowed-to-use*) entre tiers y entre las layers de cada componente, y de forma relajada (*allowed-to-use-below*) solo en los casos marcados.
-- **Cliente-servidor y SOFEA sobre microservicios** (ver [estilos arquitectónicos](../../estilos_arquitectonicos.md)): los tiers de Cliente, Presentación web, Orquestación y Lógica de negocio son la forma física de esos estilos. La presentación es un cliente separado y el gateway es el único servidor de datos que ve.
-- **Secure Channel con terminación TLS en el perímetro** (ver [canal seguro](../../canal-seguro.md)): el cifrado va del cliente a Pz_waf_fw, que lo termina en su layer Canal seguro. Desde ahí hacia adentro el tráfico va por la red interna, separada por zonas.
+- **Cliente-servidor y SOFEA sobre microservicios** (ver [estilos arquitectónicos](../../../arquitectura/estilos_arquitectonicos.md)): los tiers de Cliente, Presentación web, Orquestación y Lógica de negocio son la forma física de esos estilos. La presentación es un cliente separado y el gateway es el único servidor de datos que ve.
+- **Secure Channel con terminación TLS en el perímetro** (ver [canal seguro](../../../seguridad/canal-seguro.md)): el cifrado va del cliente a Pz_waf_fw, que lo termina en su layer Canal seguro. Desde ahí hacia adentro el tráfico va por la red interna, separada por zonas.
 - **Proxy inverso:** Pz_web_rp y Pz_movil_rp separan los dos canales detrás del WAF y deciden a dónde va cada ruta. Por eso están en el tier Perímetro y no en Presentación.
-- **El gateway como orquestador** (ver [vista C&C](../cc/vista-cc-broker.md)): Pz_api_ag no tiene reglas de negocio propias; coordina a los microservicios. Por eso tiene su propio tier, **Orquestación**, y su capa del medio se llama Orquestación.
+- **El gateway como orquestador** (ver [vista C&C](../../cc/vista-cc-broker.md)): Pz_api_ag no tiene reglas de negocio propias; coordina a los microservicios. Por eso tiene su propio tier, **Orquestación**, y su capa del medio se llama Orquestación.
 
 ## 5. Restricciones y observaciones
 
@@ -338,5 +338,5 @@ El detalle del canal cifrado (escenario de seis partes, táctica y patrón) est�
 3. **Pz_billetera_cl todavía atiende la responsabilidad de usuarios de la entrega 1,** que ahora le corresponde a Pz_usuarios_cl.
 4. **Pz_catalogo_cl conserva un endpoint heredado con datos fijos,** que no usa ningún otro componente.
 5. **En Pz_api_ag, la pieza *Delegación directa* reúne las operaciones de perfil, billetera, entregas y notificaciones, que solo pasan la llamada a un servicio.** La coordinación de varios servicios está en la autenticación, la puja, la creación de ítems, la composición de consultas y el precio en vivo.
-6. **Pz_waf_fw está hecho con Nginx y reglas propias,** no con ModSecurity y OWASP CRS como propone la [vista C&C](../cc/vista-cc-broker.md). Esta vista describe lo que hay hoy en el código.
+6. **Pz_waf_fw está hecho con Nginx y reglas propias,** no con ModSecurity y OWASP CRS como propone la [vista C&C](../../cc/vista-cc-broker.md). Esta vista describe lo que hay hoy en el código.
 7. **Pz_waf_fw, Pz_web_rp y Pz_movil_rp no tienen código de aplicación:** son configuración de Nginx. Sus piezas se nombran por lo que hace cada bloque de la configuración.

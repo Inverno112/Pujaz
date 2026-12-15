@@ -2,7 +2,7 @@
 
 ## Descripción
 
-Esta vista es la [vista de capas actual](../../capas/vista-capas.md) completa, con los tres componentes nuevos del Prototipo 4 agregados:
+Esta vista es la [vista de capas actual](../anteriores/capas/vista-capas.md) completa, con los tres componentes nuevos del Prototipo 4 agregados:
 - **`Pz_balanceador_lb`:** balanceador de carga.
 - **`Pz_registro_sd`:** registro de servicios (Service Discovery).
 - **`Pz_latido_sc`:** latido de cada réplica (Health Endpoint Monitoring).
@@ -18,7 +18,7 @@ La vista actual no se modifica; esta es una copia aparte.
 
 Los tiers Cliente, Perímetro y Presentación web, y el interior de los demás microservicios, quedan igual. Los elementos, las relaciones (*allowed-to-use* y *allowed-to-use-below*) y las restricciones también son los de la vista actual.
 
-**La [descomposición funcional](../descomposicion/vista-descomposicion-funcional.md) sigue con sus 7 módulos.** Solo cambia por dentro Billetera, que suma el submódulo *Recargas con pasarela de pagos*. Ver la sección 3.
+**La [descomposición funcional](../anteriores/descomposicion/vista-descomposicion-funcional.md) sigue con sus 7 módulos.** Solo cambia por dentro Billetera, que suma el submódulo *Recargas con pasarela de pagos*. Ver la sección 3.
 
 ## Diagrama
 
@@ -165,7 +165,7 @@ Si la conexión ni siquiera se abrió, la petición nunca llegó, y se reintenta
 | Notificaciones | Avisos | Ver mis notificaciones | `GET /notificaciones/{userId}` | Sí |
 | | | Bienvenida, puja superada, ganada o perdida | Por eventos | — |
 
-Las rutas son las de [rest.md](../../../contrato/rest.md) §7, que ya usa el gateway. Las filas "Por eventos" no pasan por el balanceador; están para que se vea el módulo completo.
+Las rutas son las de [rest.md](../../contrato/rest.md) §7, que ya usa el gateway. Las filas "Por eventos" no pasan por el balanceador; están para que se vea el módulo completo.
 
 #### 4.1.3 Recorridos
 
@@ -291,7 +291,7 @@ No cambian por dentro. Solo cambia a dónde apuntan:
 
 ### 4.5 Pz_billetera_cl · recargas con la pasarela de pagos (tier Lógica de negocio)
 
-Es el escenario de interoperabilidad (ver [interoperabilidad-pagos.md](../../../interoperabilidad-pagos.md)). Las piezas de antes siguen igual; se suman cinco, una o dos por layer. La billetera habla con la pasarela a través de un **puerto**, y cada pasarela es un **adaptador** (arquitectura hexagonal). Cambiar de pasarela es cambiar la variable `PASARELA`: no toca las reglas, el contrato ni el front.
+Es el escenario de interoperabilidad (ver [interoperabilidad-pagos.md](../../entrega-p4/interoperabilidad-pagos.md)). Las piezas de antes siguen igual; se suman cinco, una o dos por layer. La billetera habla con la pasarela a través de un **puerto**, y cada pasarela es un **adaptador** (arquitectura hexagonal). Cambiar de pasarela es cambiar la variable `PASARELA`: no toca las reglas, el contrato ni el front.
 
 | Layer | Pieza | Qué hace | Usa a |
 |---|---|---|---|
