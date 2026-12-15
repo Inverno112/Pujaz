@@ -6,14 +6,17 @@ class AppConfig {
     required this.wsUrl,
   });
 
+  // Por defecto apunta al despliegue en AWS (certificado de Let's Encrypt).
+  // Para el entorno local (emulador Android): --dart-define=PUJAZ_GRAPHQL_HTTP=https://10.0.2.2:8081/graphql
+  // y --dart-define=PUJAZ_GRAPHQL_WS=wss://10.0.2.2:8081/graphql.
   factory AppConfig.fromEnvironment() {
     const httpUrl = String.fromEnvironment(
       'PUJAZ_GRAPHQL_HTTP',
-      defaultValue: 'https://10.0.2.2:8081/graphql',
+      defaultValue: 'https://pujaz.duckdns.org:8443/graphql',
     );
     const wsUrl = String.fromEnvironment(
       'PUJAZ_GRAPHQL_WS',
-      defaultValue: 'wss://10.0.2.2:8081/graphql',
+      defaultValue: 'wss://pujaz.duckdns.org:8443/graphql',
     );
     return const AppConfig(httpUrl: httpUrl, wsUrl: wsUrl);
   }
