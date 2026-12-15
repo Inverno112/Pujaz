@@ -43,7 +43,9 @@ El camino principal es **AWS con EKS**. El de **GKE** queda documentado más aba
 | 4 grupos de nodos de 1 nodo `m7i-flex.large` (2 vCPU, 8 GB) | `app-1`, `app-2`, `data-1`, `data-2`, con las etiquetas `pujaz/rol` y `pujaz/nodo` |
 | Taint `role=data:NoSchedule` en `data-1` y `data-2` | Solo las bases y sus copias van ahí |
 | Complementos: VPC CNI (con prefijos de IP), CoreDNS, kube-proxy, Pod Identity, driver de discos EBS y metrics-server | Red de los pods, DNS, discos de las bases y métricas del HPA |
+| Grupo de nodos `carga` (`c7i-flex.large`), en 0 máquinas | Solo se prende durante la prueba de rendimiento, para que k6 no le quite cómputo a los 4 nodos de la vista |
 | Repositorios de ECR | Imágenes propias |
+| IP elástica de la entrada | Dirección fija del balanceador: la URL y el certificado son los mismos cada vez que se sube |
 
 - **Cuotas de la cuenta:** los 4 nodos On-Demand suman 8 vCPU. La cuota inicial del plan gratuito
   era de 5; se pidió subirla en Service Quotas (código `L-1216C47A`) y AWS la aprobó. Si una cuenta
@@ -55,19 +57,25 @@ El camino principal es **AWS con EKS**. El de **GKE** queda documentado más aba
 ### 3. Subir, revisar y bajar
 
 ```bash
-infra/aws.sh arriba      # 20-30 min la primera vez (EKS tarda ~10 min; las imágenes, según el Mac)
+infra/aws.sh preparar    # sin clúster: repositorios, IP fija, certificado e imágenes (lo lento)
+infra/aws.sh arriba      # ~20 min (EKS tarda ~10)
 infra/aws.sh estado      # nodos, pods, HPA, bases y la URL
-infra/aws.sh imagenes    # después de cambiar código (hacer commit antes: la etiqueta es el commit)
-infra/aws.sh abajo       # borra clúster y red; deja las imágenes en ECR para la próxima vez
-infra/aws.sh abajo-todo  # borra también las imágenes
+infra/aws.sh movil       # comando para compilar la app móvil contra la nube
+infra/aws.sh imagenes    # después de cambiar código (con commit): sube solo lo que cambió
+infra/aws.sh abajo       # borra clúster y red; deja imágenes, IP fija y certificado
+infra/aws.sh abajo-todo  # borra también las imágenes y la IP fija
 ```
 
-- **Entrada:** un balanceador de red de AWS (NLB) hacia el WAF de cada nodo app. Su nombre cambia
-  cada vez que se sube; el script genera el certificado con ese nombre (fuera del repo, en
-  `~/.pujaz-aws-certs`) y pone `CORS_ORIGIN` y `PAGOS_URL_REGRESO`. El navegador muestra la
-  advertencia de certificado autofirmado.
+- **Entrada:** un balanceador de red de AWS (NLB) con la IP elástica fija, en la subred de los
+  nodos, hacia el WAF de cada nodo app. Web en `https://<IP>:8080` y app móvil en `:8081`. El
+  certificado se genera una vez para esa IP (fuera del repo, en `~/.pujaz-aws-certs`) y se reutiliza;
+  el script pone `CORS_ORIGIN` y `PAGOS_URL_REGRESO` con la IP. El navegador muestra la advertencia
+  de certificado autofirmado; la app móvil confía en la CA que se le pasa al compilar.
+- **App móvil:** se compila una vez con lo que imprime `infra/aws.sh movil` (URL y CA) y sirve en
+  cada subida mientras no se borre la IP fija (`abajo-todo`).
 - **Imágenes:** se construyen en `linux/amd64` (los nodos son x86). En un Mac ARM usa emulación y
-  tarda; solo se construyen las que no estén en ECR con la etiqueta del commit actual.
+  tarda. La etiqueta de cada una es la huella de su carpeta en el último commit: solo se
+  reconstruye lo que cambió.
 - **`abajo`** primero borra el namespace (suelta el balanceador y los discos de las bases, que
   Terraform no conoce), luego destruye y al final lista lo que pudiera seguir cobrando: debe salir vacío.
 
@@ -102,14 +110,16 @@ repositorios de ECR y sube las imágenes; es lo más lento). Después, con el cl
 |---|---|---|---|
 | 1 | Subir | `infra/aws.sh arriba` | ~20 min |
 | 2 | Humo: estado completo y la web (entrar, catálogo, pujar, recargar con Rapyd) | `infra/pruebas/aws_evidencia.sh foto inicial` | ~10 min |
-| 3 | Rendimiento del balanceador + HPA (k6 dentro del clúster, niveles 1–500) | `infra/pruebas/aws_evidencia.sh carga` | ~15 min |
+| 3 | Rendimiento del balanceador + HPA (k6 en el nodo `carga`, niveles 1–500) | `infra/pruebas/aws_evidencia.sh carga` | ~18 min |
 | 4 | Caída de `app-1` | `infra/pruebas/aws_evidencia.sh caida app-1 aws` | ~8 min |
 | 5 | Caída de `data-1` (Hot spare): lecturas y recargas continuas; el saldo debe subir exactamente lo confirmado | `infra/pruebas/aws_evidencia.sh caida data-1 aws` | ~15 min |
 | 6 | Foto final y bajar | `infra/pruebas/aws_evidencia.sh foto final` y `infra/aws.sh abajo` | ~10 min |
 
 - La evidencia queda en `docs/pruebas-aws/<fecha>/`.
-- k6 corre en `data-2` (solo copias pasivas) contra el Service interno del WAF: la conexión de quien
-  prueba no entra en la medición. El rango interno de la VPC está exento del límite del WAF
+- k6 corre en un quinto nodo, `carga`, aparte de los 4 de la vista: no les quita cómputo. El script
+  lo prende (2–3 min), corre la prueba y lo apaga aunque algo falle. Ataca el Service interno del
+  WAF, así que la conexión de quien prueba no entra en la medición; no pasa por el NLB de AWS, pero
+  sí por el balanceador propio (`Pz_balanceador_lb`), que es el que se mide. El rango interno de la VPC está exento del límite del WAF
   (`infra/k8s/aws/ip-confiables.conf`); el tráfico de internet sigue limitado.
 - **Regla de corte:** si algo falla y no se arregla en ~15 min, se guarda el error, se baja y se
   arregla sin el clúster prendido.

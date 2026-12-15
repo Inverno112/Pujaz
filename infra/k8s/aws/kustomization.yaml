@@ -16,6 +16,10 @@ patches:
         value:
           service.beta.kubernetes.io/aws-load-balancer-type: nlb
           service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+          # IP fija y subred (la zona de los nodos): infra/aws.sh cambia estos marcadores por los
+          # valores de Terraform al desplegar.
+          service.beta.kubernetes.io/aws-load-balancer-eip-allocations: EIP_ENTRADA
+          service.beta.kubernetes.io/aws-load-balancer-subnets: SUBRED_ENTRADA
       - {op: add, path: /spec/type, value: LoadBalancer}
       # Cada nodo atiende solo con su WAF: el NLB descarta el nodo que no lo tenga.
       - {op: add, path: /spec/externalTrafficPolicy, value: Local}

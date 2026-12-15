@@ -3,7 +3,7 @@
 # Uso:
 #   infra/pruebas/aws_evidencia.sh foto <etiqueta>        estado completo (nodos, pods, bases, réplicas)
 #   infra/pruebas/aws_evidencia.sh vigilar <etiqueta> <s> HPA y consumo cada 15 s durante <s> segundos
-#   infra/pruebas/aws_evidencia.sh carga                  corre k6 (infra/pruebas/carga) vigilando el HPA
+#   infra/pruebas/aws_evidencia.sh carga                  prende el nodo de carga, corre k6 vigilando el HPA y lo apaga
 #   infra/pruebas/aws_evidencia.sh caida <nodo> <modo>    infra/pruebas/caida_nodo.py con fotos antes y después
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -11,6 +11,8 @@ export KUBECONFIG="${KUBECONFIG:-$PWD/infra/terraform/aws/kubeconfig}"
 DIR="docs/pruebas-aws/$(date +%Y-%m-%d)"
 mkdir -p "$DIR"
 K="kubectl -n pujaz"
+
+CLUSTER="${PUJAZ_CLUSTER:-pujaz}"
 
 titulo() { printf '\n===== %s (%s) =====\n' "$1" "$(date +%H:%M:%S)"; }
 
@@ -59,6 +61,16 @@ foto() {
   done
 }
 
+# Grupo de nodos de un nodo de la vista (Terraform les pone un sufijo al nombre).
+grupo() {
+  aws eks list-nodegroups --cluster-name "$CLUSTER" --query "nodegroups[?starts_with(@, '$1-')] | [0]" --output text
+}
+
+nodo_carga() { # 1 = prender, 0 = apagar
+  aws eks update-nodegroup-config --cluster-name "$CLUSTER" --nodegroup-name "$(grupo carga)" \
+    --scaling-config "minSize=0,maxSize=1,desiredSize=$1" >/dev/null
+}
+
 vigilar() {
   local hasta=$(( $(date +%s) + $1 ))
   while [ "$(date +%s)" -lt "$hasta" ]; do
@@ -77,6 +89,11 @@ case "${1:-}" in
     vigilar "${3:-300}" 2>&1 | tee "$DIR/hpa-${2:-vigilar}.txt"
     ;;
   carga)
+    # El nodo de carga cobra solo mientras corre la prueba: se apaga pase lo que pase.
+    trap 'echo "Apagando el nodo de carga"; nodo_carga 0' EXIT
+    nodo_carga 1
+    echo "Esperando el nodo de carga (2-3 min)"
+    until kubectl get nodes -l pujaz/nodo=carga --no-headers 2>/dev/null | grep -q ' Ready'; do sleep 10; done
     foto > "$DIR/foto-antes-carga.txt" 2>&1
     $K delete job pz-carga --ignore-not-found
     kubectl apply -f infra/pruebas/carga/k6.yaml
@@ -92,7 +109,7 @@ case "${1:-}" in
   caida)
     nodo="${2:?nodo: app-1, app-2, data-1 o data-2}"
     modo="${3:-aws}"
-    export PUJAZ_URL="${PUJAZ_URL:-https://$($K get svc pz-waf-fw -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'):8080}"
+    export PUJAZ_URL="${PUJAZ_URL:-https://$(terraform -chdir=infra/terraform/aws output -raw ip_entrada):8080}"
     foto > "$DIR/foto-antes-caida-$nodo.txt" 2>&1
     python3 infra/pruebas/caida_nodo.py "$nodo" "$modo" | tee "$DIR/caida-$nodo-$modo.txt"
     foto > "$DIR/foto-despues-caida-$nodo.txt" 2>&1
