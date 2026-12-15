@@ -108,14 +108,20 @@ activar_en() {
     fi
   done
   for c in catalogo postpuja; do
+    # Prioridad 2 al miembro del nodo destino y 1 al otro: Mongo lo elige activo y lo mantiene.
+    m=""
     for i in 0 1; do
-      [ "$($K get pod "pz-$c-db-$i" -o jsonpath='{.spec.nodeName}')" = "$nodo" ] && continue
-      # El miembro que no está en el destino cede el puesto si es el activo.
-      m="$($K exec "pz-$c-db-$i" -- mongosh --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null)"
-      if [ "$m" = "true" ]; then
-        $K exec "pz-$c-db-$i" -- mongosh --quiet --eval 'rs.stepDown(60)' >/dev/null 2>&1
-        echo "mongo-$c: pz-$c-db-$i cedió el puesto"
-      fi
+      [ "$($K get pod "pz-$c-db-$i" -o jsonpath='{.spec.nodeName}')" = "$nodo" ] && m="pz-$c-db-$i"
+    done
+    [ -n "$m" ] || { echo "mongo-$c: sin miembro en $destino"; continue; }
+    for i in 0 1; do
+      $K exec "pz-$c-db-$i" -- mongosh --quiet --eval "
+        if (db.hello().isWritablePrimary) {
+          const cfg = rs.conf();
+          cfg.members.forEach(x => { if (!x.arbiterOnly) x.priority = x.host.startsWith('$m.') ? 2 : 1; });
+          rs.reconfig(cfg);
+          print('mongo-$c: prioridad para $m');
+        }" 2>/dev/null
     done
   done
   r="$($K exec pz-notificaciones-centinela-0 -- redis-cli -p 26379 sentinel get-master-addr-by-name notificaciones | head -1)"

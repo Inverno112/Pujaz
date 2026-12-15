@@ -1,0 +1,22 @@
+saldo inicial de ana@correo.com: 500,186
+ 10.0 s  data-1 tumbado (aws-golpe)
+data-1: el grupo de nodos pone otra máquina
+
+peticiones: 1063  fallos: 5  lentas (>1 s): 6
+fallos entre 12.4 s y 22.9 s → ventana de 10.6 s
+tramo más largo sin respuestas buenas: 5.4 s
+tipos de falla: {'TimeoutError': 5}
+la más lenta: 5.2 s
+
+recargas confirmadas: 166  sin confirmar: 7
+saldo final: 500,352  (subió 166)
+OK: el saldo subió exactamente lo confirmado; no se perdió ninguna escritura
+
+segundo  ok  fallos
+      8   6       0
+      9   5       0
+     10   6       0
+     11   6       0
+     12   2       3
+     13   0       0
+     17   1       2
